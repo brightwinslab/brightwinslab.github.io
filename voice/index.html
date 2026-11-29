@@ -86,6 +86,16 @@ kbd{font:12px Rubik,sans-serif;border:1px solid var(--line);border-radius:5px;pa
  <form id="f-consent" class="card" novalidate>
   <p class="consent" id="c-text" style="max-height:none"></p>
   <label for="c-name">Your name</label><input id="c-name" type="text" autocomplete="name" required>
+  <label for="c-bg">What kind of Yiddish do you speak?</label>
+  <select id="c-bg" required><option value="">Choose…</option>
+   <option>Chabad / Lubavitch</option>
+   <option>Litvish (Lithuanian)</option>
+   <option>Poilish / Galitzianer (Polish, Galician)</option>
+   <option>Hungarian / Satmar</option>
+   <option>Ukrainish (Ukrainian, Volhynian)</option>
+   <option>Standard / YIVO (learned in school)</option>
+   <option>Mixed or not sure</option>
+  </select>
   <p class="err" id="c-err" role="alert"></p>
   <button class="primary" type="submit" id="c-submit">Start</button>
  </form>
@@ -236,9 +246,11 @@ $('f-consent').addEventListener('submit', async ev => {
   ev.preventDefault();
   const name = $('c-name').value.trim(), err = m => $('c-err').textContent = m;
   if (!name) return err('Please enter your name.');
+  const background = $('c-bg').value;
+  if (!background) return err('Please choose what kind of Yiddish you speak.');
   err(''); $('c-submit').disabled = true;
   try {
-    const j = await call({ action:'register', name, consent_version:S.consentVersion });
+    const j = await call({ action:'register', name, background, consent_version:S.consentVersion });
     store.set(KEY, j.speaker_id); S.speaker = { id:j.speaker_id, name }; S.lines = arrange(S.lines); show('mic');
   } catch (e) { err(e.message); }
   $('c-submit').disabled = false;
