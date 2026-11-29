@@ -82,25 +82,13 @@ kbd{font:12px Rubik,sans-serif;border:1px solid var(--line);border-radius:5px;pa
 
 <section id="v-consent" class="hidden">
  <h1>Help build a Yiddish voice</h1>
- <p>You'll read short Yiddish sentences aloud, one at a time. Your recordings will help make a warm, natural Chabad Yiddish voice for children's apps.</p>
+ <p>You'll read short Yiddish sentences aloud, one at a time.</p>
  <form id="f-consent" class="card" novalidate>
-  <div class="grid2">
-   <div><label for="c-name">Full name *</label><input id="c-name" type="text" autocomplete="name" required></div>
-   <div><label for="c-contact">Phone or email</label><input id="c-contact" type="text" autocomplete="email"></div>
-   <div><label for="c-gender">You are</label><select id="c-gender"><option value="">Choose…</option><option>man</option><option>woman</option><option>boy</option><option>girl</option></select></div>
-   <div><label for="c-age">Age</label><select id="c-age"><option value="">Choose…</option><option>under 18</option><option>18-29</option><option>30-49</option><option>50+</option></select></div>
-  </div>
-  <label for="c-bg">Your Yiddish</label>
-  <select id="c-bg"><option value="">Choose…</option><option>Chabad Yiddish from home</option><option>Other Yiddish from home</option><option>Learned it later</option></select>
-  <div id="c-guardian-wrap" class="hidden"><label for="c-guardian">Parent or guardian's full name *</label><input id="c-guardian" type="text"></div>
-  <label>Consent</label>
-  <div class="consent" id="c-text"></div>
-  <label class="check"><input id="c-agree" type="checkbox"> <span id="c-agree-label">I have read this and I agree.</span></label>
-  <label for="c-sign">Signature: type your full name *</label><input id="c-sign" type="text">
+  <p class="consent" id="c-text" style="max-height:none"></p>
+  <label for="c-name">Your name</label><input id="c-name" type="text" autocomplete="name" required>
   <p class="err" id="c-err" role="alert"></p>
-  <button class="primary" type="submit" id="c-submit">Agree and continue</button>
+  <button class="primary" type="submit" id="c-submit">Start</button>
  </form>
- <p class="small muted" style="margin-top:12px">Already signed up on this device? Just open your link again and you'll pick up where you left off.</p>
 </section>
 
 <section id="v-mic" class="hidden">
@@ -237,20 +225,14 @@ async function start(){
 }
 
 /* ---------- consent ---------- */
-$('c-age').addEventListener('change', () => $('c-guardian-wrap').classList.toggle('hidden', $('c-age').value !== 'under 18'));
 $('f-consent').addEventListener('submit', async ev => {
   ev.preventDefault();
-  const v = id => $(id).value.trim();
-  const err = m => $('c-err').textContent = m;
-  if (!v('c-name')) return err('Please enter your full name.');
-  if ($('c-age').value === 'under 18' && !v('c-guardian')) return err('A parent or guardian must fill in their name for anyone under 18.');
-  if (!$('c-agree').checked) return err('Please tick the box to agree.');
-  if (!v('c-sign')) return err('Please type your full name as a signature.');
+  const name = $('c-name').value.trim(), err = m => $('c-err').textContent = m;
+  if (!name) return err('Please enter your name.');
   err(''); $('c-submit').disabled = true;
   try {
-    const j = await call({ action:'register', name:v('c-name'), contact:v('c-contact'), gender:v('c-gender'), age_range:v('c-age'),
-      background:v('c-bg'), guardian_name:v('c-guardian'), signature:v('c-sign'), agree:true, consent_version:S.consentVersion });
-    store.set(KEY, j.speaker_id); S.speaker = { id:j.speaker_id, name:v('c-name') }; S.lines = arrange(S.lines); show('mic');
+    const j = await call({ action:'register', name, consent_version:S.consentVersion });
+    store.set(KEY, j.speaker_id); S.speaker = { id:j.speaker_id, name }; S.lines = arrange(S.lines); show('mic');
   } catch (e) { err(e.message); }
   $('c-submit').disabled = false;
 });
@@ -472,7 +454,7 @@ async function admin(speakerId){
     if (!speakerId) return;
     const s = j.speakers.find(x => x.id === speakerId) || {};
     $('a-name').textContent = s.name || ''; $('a-detail').classList.remove('hidden');
-    $('a-consent').textContent = `Consent ${s.consent_version || ''} signed "${s.signature || ''}"` + (s.guardian_name ? ` with guardian ${s.guardian_name}` : '') + ` on ${s.consent_at ? new Date(s.consent_at).toLocaleString() : ''}`;
+    $('a-consent').textContent = `Notice ${s.consent_version || ''} accepted` + (s.signature ? `, signed "${s.signature}"` : '') + ` on ${s.consent_at ? new Date(s.consent_at).toLocaleString() : ''}`;
     const rb = $('a-recs'); rb.textContent = '';
     for (const r of j.recordings || []) {
       const tr = document.createElement('tr');
