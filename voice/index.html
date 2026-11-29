@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Yiddish Voice Recorder · Bright Wins Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Noto+Sans+Hebrew:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, careful, kind; a booth you trust with your voice.
+   IDEA: a script stand in a recording booth, one line on the stand, an on-air lamp.
+   PICTURE: the big line card with the lamp and live level meter.
+   COLOUR and TYPE: white and charcoal, one on-air red; Rubik for UI, Noto Sans Hebrew for the lines.
+   LAYOUT: one column, stand on top, controls under the thumb, details folded away. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f3f0,#121216);--card:light-dark(#ffffff,#1d1d23);--ink:light-dark(#1b1b21,#ecebf0);
+ --soft:light-dark(#5d5c66,#a6a5b0);--line:light-dark(#dddbd5,#33333c);--red:#e0322b;--redsoft:light-dark(#fde8e6,#3a1917);
+ --ok:light-dark(#1d7a46,#5fd193);--warn:light-dark(#9a5b00,#f3b451);--field:light-dark(#fbfaf8,#17171c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--card)}
+header b{font-weight:700}header span{color:var(--soft);font-size:14px}
+.lamp{width:14px;height:14px;border-radius:50%;background:var(--line);flex:none;transition:background .2s,box-shadow .2s}
+.lamp.on{background:var(--red);box-shadow:0 0 0 6px var(--redsoft)}
+main{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 120px}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.1;margin:8px 0 12px;text-wrap:balance}
+h2{font-size:20px;margin:24px 0 8px}
+p{margin:0 0 12px}.muted{color:var(--soft)}.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+label{display:block;font-weight:500;margin:14px 0 6px}
+input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}.check input{width:22px;height:22px;margin-top:2px;flex:none}
+.consent{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:14px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px}
+button{font:inherit;font-weight:500;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #6aa0ff;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rec{background:var(--red);color:#fff;border-color:var(--red);min-width:150px;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+@media(max-width:560px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.err{color:var(--red);font-weight:500;min-height:1.5em}
+.stand{position:relative;padding:26px 20px 18px}
+.stand .id{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;gap:8px}
+.yi{direction:rtl;text-align:right;font-family:"Noto Sans Hebrew",Rubik,sans-serif;font-weight:500;font-size:clamp(28px,6.4vw,44px);line-height:1.45;margin:18px 0 8px;unicode-bidi:plaintext}
+.en{color:var(--soft);font-size:15px}
+.meter{height:12px;border-radius:6px;background:var(--field);border:1px solid var(--line);overflow:hidden;margin-top:16px}
+.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .06s linear}
+.meter i.hot{background:var(--red)}
+.status{min-height:1.6em;font-weight:500;margin-top:10px}.status.good{color:var(--ok)}.status.bad{color:var(--warn)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 4px}.bar i{display:block;height:100%;background:var(--ink);width:0}
+.controls{position:sticky;bottom:0;margin-top:16px;padding:14px 0;background:linear-gradient(transparent,var(--bg) 18%)}
+.note{margin-top:14px}
+details{margin-top:18px}summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;border:1px solid var(--line);white-space:nowrap}
+.banner{border-radius:12px;padding:12px 14px;background:var(--redsoft);margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td .yi{font-size:20px;margin:0}audio{width:240px;max-width:100%;height:36px}
+a{color:inherit}
+.hidden{display:none!important}
+kbd{font:12px Rubik,sans-serif;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+@media(prefers-reduced-motion:reduce){.lamp,.meter i{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header><div class="lamp" id="lamp"></div><div><b>Yiddish voice recorder</b><br><span>Bright Wins Lab</span></div></header>
+<main>
+
+<section id="v-loading"><p class="muted">Loading…</p></section>
+
+<section id="v-bad" class="hidden">
+ <h1>This link isn't working</h1>
+ <p>Please ask the person who sent it to you for a new link.</p>
+ <p class="muted small" id="bad-detail"></p>
+</section>
+
+<section id="v-consent" class="hidden">
+ <h1>Help build a Yiddish voice</h1>
+ <p>You'll read short Yiddish sentences aloud, one at a time. Your recordings will help make a warm, natural Chabad Yiddish voice for children's apps.</p>
+ <form id="f-consent" class="card" novalidate>
+  <div class="grid2">
+   <div><label for="c-name">Full name *</label><input id="c-name" type="text" autocomplete="name" required></div>
+   <div><label for="c-contact">Phone or email</label><input id="c-contact" type="text" autocomplete="email"></div>
+   <div><label for="c-gender">You are</label><select id="c-gender"><option value="">Choose…</option><option>man</option><option>woman</option><option>boy</option><option>girl</option></select></div>
+   <div><label for="c-age">Age</label><select id="c-age"><option value="">Choose…</option><option>under 18</option><option>18-29</option><option>30-49</option><option>50+</option></select></div>
+  </div>
+  <label for="c-bg">Your Yiddish</label>
+  <select id="c-bg"><option value="">Choose…</option><option>Chabad Yiddish from home</option><option>Other Yiddish from home</option><option>Learned it later</option></select>
+  <div id="c-guardian-wrap" class="hidden"><label for="c-guardian">Parent or guardian's full name *</label><input id="c-guardian" type="text"></div>
+  <label>Consent</label>
+  <div class="consent" id="c-text"></div>
+  <label class="check"><input id="c-agree" type="checkbox"> <span id="c-agree-label">I have read this and I agree.</span></label>
+  <label for="c-sign">Signature: type your full name *</label><input id="c-sign" type="text">
+  <p class="err" id="c-err" role="alert"></p>
+  <button class="primary" type="submit" id="c-submit">Agree and continue</button>
+ </form>
+ <p class="small muted" style="margin-top:12px">Already signed up on this device? Just open your link again and you'll pick up where you left off.</p>
+</section>
+
+<section id="v-mic" class="hidden">
+ <h1>Quick sound check</h1>
+ <div class="card">
+  <ol class="small" style="padding-inline-start:20px;margin-top:0">
+   <li>Find a quiet, soft room: a closet with clothes, or carpet and curtains. No fan, fridge hum or air conditioner.</li>
+   <li>Use earphones' mic or a USB mic if you have one, about a hand's width from your mouth.</li>
+   <li>Press <b>Start</b>, allow the microphone, then stay silent for 3 seconds.</li>
+  </ol>
+  <div class="meter"><i id="m-level"></i></div>
+  <p class="status" id="m-status"></p>
+  <div class="row"><button class="primary" id="m-start">Start</button><button id="m-next" class="hidden">Continue to recording</button></div>
+ </div>
+</section>
+
+<section id="v-rec" class="hidden">
+ <div id="r-break" class="banner hidden">You've been recording for a while. Take a short break and drink some water; a tired voice sounds different. <button id="r-break-ok" style="min-height:36px;margin-top:6px">OK</button></div>
+ <div class="row" style="justify-content:space-between"><span id="r-who" class="small muted"></span><span id="r-queue" class="pill">All saved</span></div>
+ <div class="bar"><i id="r-bar"></i></div>
+ <p class="small muted" id="r-count"></p>
+ <div class="card stand">
+  <div class="id"><span id="r-id"></span><span id="r-topic"></span></div>
+  <div class="yi" id="r-yi" lang="yi"></div>
+  <div class="en" id="r-en"></div>
+  <div class="meter"><i id="r-level"></i></div>
+  <p class="status" id="r-status"></p>
+ </div>
+ <div class="controls">
+  <div class="row">
+   <button class="rec" id="b-rec">● Record</button>
+   <button id="b-play" disabled>▶ Play</button>
+   <button class="primary" id="b-save" disabled>Save &amp; next</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+   <button id="b-prev">‹ Back</button><button id="b-skip">Skip</button><button id="b-next">Next ›</button>
+  </div>
+ </div>
+ <div class="note">
+  <label for="r-note" style="margin-top:0">Wording sounds wrong? Say it the natural way and write what you said:</label>
+  <textarea id="r-note" placeholder="Optional"></textarea>
+ </div>
+ <details open>
+  <summary>How to read</summary>
+  <ul class="small">
+   <li>Chabad ("Russian") Yiddish, the way you'd talk to a child at home. Say Hebrew words the way you normally do.</li>
+   <li>Warm, clear and calm. Not a performance. Keep the same voice, speed and distance every time.</li>
+   <li>Press Record, wait a moment, read the line, wait a moment, then press Stop.</li>
+   <li>Listen back. If you stumbled, press Record again to redo it.</li>
+   <li>Take a break every 20 to 30 minutes.</li>
+   <li>Keyboard: <kbd>Space</kbd> record/stop, <kbd>Enter</kbd> save &amp; next, <kbd>P</kbd> play.</li>
+  </ul>
+ </details>
+ <p class="small" style="margin-top:18px"><a href="#" id="r-switch">Not you? Switch to a different person</a></p>
+</section>
+
+<section id="v-done" class="hidden">
+ <h1>A groyser dank!</h1>
+ <p>You've finished every line that's ready right now. More lines will be added; open your link again later to continue.</p>
+ <p class="muted" id="d-stats"></p>
+ <button id="d-back">Go back to the lines</button>
+</section>
+
+<section id="v-admin" class="hidden">
+ <h1>Recordings</h1>
+ <p class="muted small" id="a-total"></p>
+ <div class="card" style="padding:8px 14px"><table class="stack"><thead><tr><th>Speaker</th><th>Details</th><th>Lines</th><th>Minutes</th><th></th></tr></thead><tbody id="a-speakers"></tbody></table></div>
+ <div id="a-detail" class="hidden">
+  <h2 id="a-name"></h2>
+  <p class="small muted" id="a-consent"></p>
+  <div class="card" style="padding:8px 14px"><table class="stack"><thead><tr><th>ID</th><th>Line</th><th>Audio</th><th>Check</th><th>Mark</th></tr></thead><tbody id="a-recs"></tbody></table></div>
+  <h2>Notes and skips</h2><div id="a-notes" class="small"></div>
+ </div>
+</section>
+
+</main>
+<script>
+{
+const FN = 'https://rveysygfeegmqxgbrtvq.supabase.co/functions/v1/voice-recorder';
+const RATE = 24000, PREROLL = 0.3, BREAK_MS = 25 * 60 * 1000;
+const KEY = 'bwl-voice-speaker';
+const $ = id => document.getElementById(id);
+const views = ['loading','bad','consent','mic','rec','done','admin'];
+const show = v => views.forEach(n => $('v-' + n).classList.toggle('hidden', n !== v));
+const store = { get(k){ try { return localStorage.getItem(k) } catch { return null } }, set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k,v) } catch {} } };
+const db = x => x > 0 ? 20 * Math.log10(x) : -120;
+
+const hash = decodeURIComponent(location.hash.slice(1)) || new URLSearchParams(location.search).get('k') || '';
+const isAdmin = hash.startsWith('admin-');
+const code = isAdmin ? hash.slice(6) : hash;
+
+async function call(body){
+  const r = await fetch(FN, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ code, ...body }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error || 'Network problem'); e.status = r.status; throw e; }
+  return j;
+}
+
+let S = { lines:[], done:new Set(), skipped:new Set(), idx:0, speaker:null, consentVersion:'', started:Date.now(), sessionMs:0 };
+
+/* ---------- start ---------- */
+async function start(){
+  if (!code) { $('bad-detail').textContent = 'The link has no access code.'; return show('bad'); }
+  if (isAdmin) return admin();
+  try {
+    const j = await call({ action:'lines', speaker_id: store.get(KEY) || undefined });
+    S.lines = j.lines || []; S.consentVersion = j.consent_version;
+    $('c-text').textContent = j.consent_text || '';
+    if (j.speaker) { S.speaker = j.speaker; (j.done||[]).forEach(id => S.done.add(id)); (j.skipped||[]).forEach(id => S.skipped.add(id)); show('mic'); }
+    else { store.set(KEY, null); show('consent'); }
+  } catch (e) { $('bad-detail').textContent = e.message; show('bad'); }
+}
+
+/* ---------- consent ---------- */
+$('c-age').addEventListener('change', () => $('c-guardian-wrap').classList.toggle('hidden', $('c-age').value !== 'under 18'));
+$('f-consent').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const v = id => $(id).value.trim();
+  const err = m => $('c-err').textContent = m;
+  if (!v('c-name')) return err('Please enter your full name.');
+  if ($('c-age').value === 'under 18' && !v('c-guardian')) return err('A parent or guardian must fill in their name for anyone under 18.');
+  if (!$('c-agree').checked) return err('Please tick the box to agree.');
+  if (!v('c-sign')) return err('Please type your full name as a signature.');
+  err(''); $('c-submit').disabled = true;
+  try {
+    const j = await call({ action:'register', name:v('c-name'), contact:v('c-contact'), gender:v('c-gender'), age_range:v('c-age'),
+      background:v('c-bg'), guardian_name:v('c-guardian'), signature:v('c-sign'), agree:true, consent_version:S.consentVersion });
+    store.set(KEY, j.speaker_id); S.speaker = { id:j.speaker_id, name:v('c-name') }; show('mic');
+  } catch (e) { err(e.message); }
+  $('c-submit').disabled = false;
+});
+
+/* ---------- audio engine ---------- */
+const A = { ctx:null, stream:null, analyser:null, rate:48000, rec:false, chunks:[], pre:[], preLen:0, take:null, raf:0 };
+const WORKLET = `class P extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('cap',P)`;
+async function openMic(){
+  if (A.ctx) { await A.ctx.resume(); return; }
+  A.stream = await navigator.mediaDevices.getUserMedia({ audio:{ channelCount:1, echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+  const AC = window.AudioContext || window.webkitAudioContext;
+  A.ctx = new AC(); A.rate = A.ctx.sampleRate; await A.ctx.resume();
+  const src = A.ctx.createMediaStreamSource(A.stream);
+  A.analyser = A.ctx.createAnalyser(); A.analyser.fftSize = 2048; src.connect(A.analyser);
+  const onChunk = c => {
+    if (A.rec) { A.chunks.push(c); return; }
+    A.pre.push(c); A.preLen += c.length;
+    while (A.preLen - A.pre[0].length > PREROLL * A.rate) A.preLen -= A.pre.shift().length;
+  };
+  const mute = A.ctx.createGain(); mute.gain.value = 0; mute.connect(A.ctx.destination);
+  try {
+    const url = URL.createObjectURL(new Blob([WORKLET], { type:'application/javascript' }));
+    await A.ctx.audioWorklet.addModule(url);
+    const node = new AudioWorkletNode(A.ctx, 'cap', { numberOfInputs:1, numberOfOutputs:1, channelCount:1 });
+    node.port.onmessage = e => onChunk(e.data); src.connect(node); node.connect(mute);
+  } catch {
+    const sp = A.ctx.createScriptProcessor(4096, 1, 1);
+    sp.onaudioprocess = e => onChunk(new Float32Array(e.inputBuffer.getChannelData(0)));
+    src.connect(sp); sp.connect(mute);
+  }
+  meterLoop();
+}
+let meterEl = null;
+function meterLoop(){
+  const buf = new Float32Array(A.analyser.fftSize);
+  const tick = () => {
+    A.analyser.getFloatTimeDomainData(buf);
+    let p = 0; for (const x of buf) p = Math.max(p, Math.abs(x));
+    if (meterEl) { const pct = Math.max(0, Math.min(100, (db(p) + 60) / 60 * 100)); meterEl.style.width = pct + '%'; meterEl.classList.toggle('hot', p > 0.89); }
+    A.raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+function joinChunks(list){ const n = list.reduce((s,c) => s + c.length, 0), out = new Float32Array(n); let o = 0; for (const c of list) { out.set(c, o); o += c.length; } return out; }
+function analyse(x, rate){
+  let peak = 0; for (const v of x) peak = Math.max(peak, Math.abs(v));
+  const f = Math.round(rate * 0.02), rms = [];
+  for (let i = 0; i + f <= x.length; i += f) { let s = 0; for (let j = i; j < i + f; j++) s += x[j] * x[j]; rms.push(Math.sqrt(s / f)); }
+  rms.sort((a,b) => a - b);
+  const noise = rms.length ? rms[Math.floor(rms.length * 0.1)] : 0;
+  return { peakDb: db(peak), noiseDb: db(noise), ms: Math.round(x.length / rate * 1000) };
+}
+async function resample(x, from, to){
+  if (from === to) return x;
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const oc = new OAC(1, Math.ceil(x.length * to / from), to);
+  const b = oc.createBuffer(1, x.length, from); b.getChannelData(0).set(x);
+  const s = oc.createBufferSource(); s.buffer = b; s.connect(oc.destination); s.start();
+  return (await oc.startRendering()).getChannelData(0);
+}
+function wav(x, rate){
+  const buf = new ArrayBuffer(44 + x.length * 2), d = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) d.setUint8(o + i, s.charCodeAt(i)); };
+  w(0,'RIFF'); d.setUint32(4, 36 + x.length * 2, true); w(8,'WAVE'); w(12,'fmt '); d.setUint32(16,16,true); d.setUint16(20,1,true); d.setUint16(22,1,true);
+  d.setUint32(24, rate, true); d.setUint32(28, rate * 2, true); d.setUint16(32,2,true); d.setUint16(34,16,true); w(36,'data'); d.setUint32(40, x.length * 2, true);
+  for (let i = 0, o = 44; i < x.length; i++, o += 2) { const v = Math.max(-1, Math.min(1, x[i])); d.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
+  return new Blob([buf], { type:'audio/wav' });
+}
+
+/* ---------- sound check ---------- */
+$('m-start').addEventListener('click', async () => {
+  meterEl = $('m-level'); const st = $('m-status'); st.className = 'status';
+  try { await openMic(); } catch { st.className = 'status bad'; st.textContent = 'The microphone is blocked. Allow it in your browser settings, then press Start again.'; return; }
+  $('m-start').disabled = true; st.textContent = 'Stay silent… 3';
+  A.chunks = []; A.rec = true;
+  for (const n of [2,1]) { await new Promise(r => setTimeout(r, 1000)); st.textContent = 'Stay silent… ' + n; }
+  await new Promise(r => setTimeout(r, 1000)); A.rec = false;
+  const m = analyse(joinChunks(A.chunks), A.rate); A.chunks = [];
+  S.noiseDb = m.noiseDb;
+  if (m.noiseDb > -45) { st.className = 'status bad'; st.textContent = `It's noisy here (${m.noiseDb.toFixed(0)} dB). Try a quieter spot, then press Start again.`; }
+  else { st.className = 'status good'; st.textContent = `Quiet enough (${m.noiseDb.toFixed(0)} dB). Now say a few words: the green bar should reach about the middle.`; }
+  $('m-start').disabled = false; $('m-start').textContent = 'Test again'; $('m-next').classList.remove('hidden');
+});
+$('m-next').addEventListener('click', () => { S.started = Date.now(); enterRec(); });
+
+/* ---------- recording ---------- */
+const queue = []; let busy = false, failures = 0;
+function firstOpen(){ const i = S.lines.findIndex(l => !S.done.has(l.id) && !S.skipped.has(l.id)); return i; }
+function enterRec(){
+  meterEl = $('r-level'); $('r-who').textContent = 'Recording as ' + S.speaker.name;
+  const i = firstOpen(); if (i < 0) return finish();
+  S.idx = i; renderLine(); show('rec');
+}
+function renderLine(){
+  const l = S.lines[S.idx]; if (!l) return;
+  $('r-id').textContent = l.id; $('r-topic').textContent = l.topic || '';
+  $('r-yi').textContent = l.text_yi; $('r-en').textContent = l.meaning_en || '';
+  $('r-note').value = ''; A.take = null;
+  const st = $('r-status'); st.className = 'status';
+  st.textContent = S.done.has(l.id) ? 'Already saved. Record again to replace it.' : S.skipped.has(l.id) ? 'You skipped this one. You can still record it.' : '';
+  $('b-play').disabled = $('b-save').disabled = true;
+  $('b-prev').disabled = S.idx === 0; $('b-next').disabled = S.idx >= S.lines.length - 1;
+  const n = S.done.size, t = S.lines.length;
+  $('r-bar').style.width = (t ? n / t * 100 : 0) + '%';
+  $('r-count').textContent = `${n} of ${t} lines saved · line ${S.idx + 1}`;
+}
+async function toggleRec(){
+  const b = $('b-rec'), st = $('r-status');
+  if (!A.rec) {
+    try { await openMic(); } catch { st.className = 'status bad'; st.textContent = 'The microphone is blocked. Allow it in your browser settings.'; return; }
+    stopPlayback();
+    A.chunks = A.pre.slice(); A.rec = true; $('lamp').classList.add('on');
+    b.textContent = '■ Stop'; st.className = 'status'; st.textContent = 'Recording… read the line, then wait a moment and press Stop.';
+    $('b-play').disabled = $('b-save').disabled = true; return;
+  }
+  await new Promise(r => setTimeout(r, 250));
+  A.rec = false; $('lamp').classList.remove('on'); b.textContent = '● Record again';
+  const raw = joinChunks(A.chunks); A.chunks = [];
+  const m = analyse(raw, A.rate);
+  const pcm = await resample(raw, A.rate, RATE);
+  A.take = { blob: wav(pcm, RATE), ...m };
+  const issues = [];
+  if (m.ms < 900) issues.push('Very short. Did the whole line get in?');
+  if (m.peakDb > -1) issues.push('Too loud: move back a little and record again.');
+  else if (m.peakDb < -26) issues.push('Too quiet: move a bit closer and record again.');
+  if (m.noiseDb > -45) issues.push('Background noise is high.');
+  st.className = 'status ' + (issues.length ? 'bad' : 'good');
+  st.textContent = issues.length ? issues.join(' ') : 'Sounds good. Play it back, or Save & next.';
+  $('b-play').disabled = $('b-save').disabled = false;
+}
+let player = null;
+function stopPlayback(){ if (player) { player.pause(); URL.revokeObjectURL(player.src); player = null; } }
+function play(){ if (!A.take) return; stopPlayback(); player = new Audio(URL.createObjectURL(A.take.blob)); player.play().catch(() => {}); }
+function save(){
+  const l = S.lines[S.idx]; if (!A.take || A.rec) return;
+  queue.push({ line: l.id, take: A.take, note: $('r-note').value.trim() });
+  S.done.add(l.id); S.skipped.delete(l.id); S.sessionMs += A.take.ms;
+  pump(); go(+1, true);
+}
+function go(d, openOnly){
+  if (A.rec) return;
+  let i = S.idx + d;
+  if (openOnly) { while (i < S.lines.length && S.done.has(S.lines[i].id)) i++; if (i >= S.lines.length) { const f = firstOpen(); if (f < 0) return finish(); i = f; } }
+  if (i < 0 || i >= S.lines.length) return;
+  S.idx = i; stopPlayback(); renderLine(); breakCheck();
+}
+async function skip(){
+  const l = S.lines[S.idx]; if (A.rec) return;
+  S.skipped.add(l.id); const note = $('r-note').value.trim();
+  call({ action:'note', speaker_id:S.speaker.id, line_id:l.id, note, skipped:true }).catch(() => {});
+  go(+1, true);
+}
+function queueLabel(){
+  const q = $('r-queue');
+  q.textContent = queue.length ? (failures ? `Waiting for internet… ${queue.length} to save` : `Saving ${queue.length}…`) : 'All saved ✓';
+}
+async function pump(){
+  queueLabel(); if (busy || !queue.length) return; busy = true;
+  const it = queue[0];
+  const fd = new FormData();
+  fd.append('code', code); fd.append('speaker_id', S.speaker.id); fd.append('line_id', it.line);
+  fd.append('duration_ms', it.take.ms); fd.append('sample_rate', RATE); fd.append('peak_db', it.take.peakDb.toFixed(1)); fd.append('noise_db', it.take.noiseDb.toFixed(1));
+  if (it.note) fd.append('note', it.note);
+  fd.append('file', it.take.blob, it.line + '.wav');
+  try {
+    const r = await fetch(FN, { method:'POST', body:fd });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); if (r.status >= 400 && r.status < 500) { queue.shift(); S.done.delete(it.line); alertStatus(j.error || 'Could not save ' + it.line); } else throw 0; }
+    else queue.shift();
+    failures = 0;
+  } catch { failures++; }
+  busy = false; queueLabel();
+  if (queue.length) setTimeout(pump, failures ? Math.min(30000, 2000 * failures) : 0);
+  else if ($('v-done').classList.contains('hidden') === false) finish();
+}
+function alertStatus(m){ const st = $('r-status'); st.className = 'status bad'; st.textContent = m; renderCount(); }
+function renderCount(){ const n = S.done.size, t = S.lines.length; $('r-bar').style.width = (t ? n/t*100 : 0) + '%'; $('r-count').textContent = `${n} of ${t} lines saved · line ${S.idx + 1}`; }
+function breakCheck(){ if (Date.now() - S.started > BREAK_MS) { $('r-break').classList.remove('hidden'); } }
+$('r-break-ok').addEventListener('click', () => { $('r-break').classList.add('hidden'); S.started = Date.now(); });
+function finish(){
+  const min = (S.sessionMs / 60000).toFixed(1);
+  $('d-stats').textContent = `${S.done.size} lines saved in total. About ${min} minutes recorded today.` + (queue.length ? ' Still saving the last few, please keep this page open.' : '');
+  show('done');
+}
+$('d-back').addEventListener('click', () => { S.idx = 0; renderLine(); show('rec'); });
+$('b-rec').addEventListener('click', toggleRec);
+$('b-play').addEventListener('click', play);
+$('b-save').addEventListener('click', save);
+$('b-prev').addEventListener('click', () => go(-1));
+$('b-next').addEventListener('click', () => go(+1));
+$('b-skip').addEventListener('click', skip);
+$('r-switch').addEventListener('click', ev => { ev.preventDefault(); if (queue.length) return alertStatus('Please wait until everything is saved.'); store.set(KEY, null); location.reload(); });
+document.addEventListener('keydown', ev => {
+  if ($('v-rec').classList.contains('hidden') || ev.target.matches('textarea,input,select')) return;
+  if (ev.code === 'Space') { ev.preventDefault(); toggleRec(); }
+  else if (ev.key === 'Enter' && !$('b-save').disabled) { ev.preventDefault(); save(); }
+  else if (ev.key === 'p' || ev.key === 'P') play();
+});
+window.addEventListener('beforeunload', ev => { if (queue.length || A.rec) { ev.preventDefault(); ev.returnValue = ''; } });
+window.addEventListener('online', () => { failures = 0; pump(); });
+
+/* ---------- admin ---------- */
+async function admin(speakerId){
+  try {
+    const j = await call({ action:'admin', speaker_id: speakerId });
+    show('admin');
+    const tb = $('a-speakers'); tb.textContent = '';
+    let tot = 0, mins = 0;
+    for (const s of j.speakers) {
+      tot += s.count; mins += s.ms / 60000;
+      const tr = document.createElement('tr');
+      const cells = [s.name, [s.gender, s.age_range, s.background, s.contact].filter(Boolean).join(' · '), s.count + (s.bad ? ` (${s.bad} bad)` : ''), (s.ms/60000).toFixed(1)];
+      cells.forEach(t => { const td = document.createElement('td'); td.textContent = t; tr.append(td); });
+      const td = document.createElement('td'), b = document.createElement('button'); b.textContent = 'Listen'; b.style.minHeight = '36px';
+      b.addEventListener('click', () => admin(s.id)); td.append(b); tr.append(td); tb.append(tr);
+    }
+    $('a-total').textContent = `${j.speakers.length} speakers · ${tot} recordings · ${mins.toFixed(1)} minutes · about ${(mins * 60 * RATE * 2 / 1e6).toFixed(0)} MB`;
+    if (!speakerId) return;
+    const s = j.speakers.find(x => x.id === speakerId) || {};
+    $('a-name').textContent = s.name || ''; $('a-detail').classList.remove('hidden');
+    $('a-consent').textContent = `Consent ${s.consent_version || ''} signed "${s.signature || ''}"` + (s.guardian_name ? ` with guardian ${s.guardian_name}` : '') + ` on ${s.consent_at ? new Date(s.consent_at).toLocaleString() : ''}`;
+    const rb = $('a-recs'); rb.textContent = '';
+    for (const r of j.recordings || []) {
+      const tr = document.createElement('tr');
+      const td = t => { const c = document.createElement('td'); if (t != null) c.textContent = t; tr.append(c); return c; };
+      td(r.line_id);
+      const lc = td(); const yi = document.createElement('div'); yi.className = 'yi'; yi.textContent = r.text_yi || ''; lc.append(yi);
+      if (r.note) { const n = document.createElement('div'); n.className = 'small muted'; n.textContent = 'Note: ' + r.note; lc.append(n); }
+      const ac = td(); if (r.url && r.url.startsWith('https://')) { const au = document.createElement('audio'); au.controls = true; au.preload = 'none'; au.src = r.url; ac.append(au); }
+      td(`${(r.duration_ms/1000).toFixed(1)}s · peak ${r.peak_db} dB · noise ${r.noise_db} dB · take ${r.takes}`);
+      const mc = td();
+      for (const st of ['good','bad']) {
+        const b = document.createElement('button'); b.textContent = st === 'good' ? '✓ Good' : '✕ Bad'; b.style.minHeight = '36px'; b.style.marginInlineEnd = '6px';
+        if (r.status === st) b.className = 'primary';
+        b.addEventListener('click', async () => { await call({ action:'admin_status', recording_id:r.id, status: r.status === st ? 'new' : st }); admin(speakerId); });
+        mc.append(b);
+      }
+      rb.append(tr);
+    }
+    const nb = $('a-notes'); nb.textContent = '';
+    for (const n of j.notes || []) { const p = document.createElement('p'); p.textContent = `${n.line_id}${n.skipped ? ' (skipped)' : ''}: ${n.note}`; nb.append(p); }
+    if (!(j.notes || []).length) nb.textContent = 'None.';
+  } catch (e) { $('bad-detail').textContent = e.message; show('bad'); }
+}
+
+start();
+}
+</script>
+</body>
+</html>
