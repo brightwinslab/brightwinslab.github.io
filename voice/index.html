@@ -102,6 +102,16 @@ kbd{font:12px Rubik,sans-serif;border:1px solid var(--line);border-radius:5px;pa
  </form>
 </section>
 
+<section id="v-dialect" class="hidden">
+ <h1>One quick question</h1>
+ <form id="f-dialect" class="card" novalidate>
+  <label for="d-bg" style="margin-top:0">What kind of Yiddish do you speak?</label>
+  <select id="d-bg" required></select>
+  <p class="err" id="d-err" role="alert"></p>
+  <button class="primary" type="submit" id="d-submit">Continue</button>
+ </form>
+</section>
+
 <section id="v-mic" class="hidden">
  <h1>Quick sound check</h1>
  <div class="card">
@@ -191,7 +201,7 @@ const FN = 'https://rveysygfeegmqxgbrtvq.supabase.co/functions/v1/voice-recorder
 const BATCH = 10, RATE = 24000, PREROLL = 0.3, BREAK_MS = 25 * 60 * 1000;
 const KEY = 'bwl-voice-speaker';
 const $ = id => document.getElementById(id);
-const views = ['loading','bad','consent','mic','rec','batch','done','admin'];
+const views = ['loading','bad','consent','dialect','mic','rec','batch','done','admin'];
 const show = v => views.forEach(n => $('v-' + n).classList.toggle('hidden', n !== v));
 const store = { get(k){ try { return localStorage.getItem(k) } catch { return null } }, set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k,v) } catch {} } };
 const db = x => x > 0 ? 20 * Math.log10(x) : -120;
@@ -207,7 +217,7 @@ async function call(body){
   return j;
 }
 
-let S = { lines:[], counts:{}, done:new Set(), skipped:new Set(), idx:0, speaker:null, consentVersion:'', started:Date.now(), sessionMs:0, saves:0, batchCount:0 };
+let S = { lines:[], counts:{}, countsAll:{}, done:new Set(), skipped:new Set(), idx:0, speaker:null, consentVersion:'', started:Date.now(), sessionMs:0, saves:0, batchCount:0 };
 
 /* Order: lines with the fewest recordings by anyone come first, in random order among equals,
    so people spread out over the script; once every line has one recording, second copies start.
@@ -217,13 +227,13 @@ function arrange(list){
   const open = [], skipped = [], done = [];
   for (const l of list) (S.done.has(l.id) ? done : S.skipped.has(l.id) ? skipped : open).push(l);
   const key = new Map(open.map(l => [l.id, rnd()]));
-  open.sort((a,b) => ((S.counts[a.id] || 0) - (S.counts[b.id] || 0)) || (key.get(a.id) - key.get(b.id)));
+  open.sort((a,b) => ((S.counts[a.id] || 0) - (S.counts[b.id] || 0)) || ((S.countsAll[a.id] || 0) - (S.countsAll[b.id] || 0)) || (key.get(a.id) - key.get(b.id)));
   return [...open, ...skipped, ...done];
 }
 async function refreshOrder(){
   try {
     const j = await call({ action:'lines', speaker_id:S.speaker.id });
-    S.counts = j.counts || {};
+    S.counts = j.counts || {}; S.countsAll = j.counts_all || {};
     const seen = new Set(S.lines.slice(0, S.idx + 1).map(l => l.id));
     const fresh = (j.lines || []).filter(l => !seen.has(l.id));
     S.lines = [...S.lines.slice(0, S.idx + 1), ...arrange(fresh)];
@@ -237,9 +247,9 @@ async function start(){
   if (isAdmin) return admin();
   try {
     const j = await call({ action:'lines', speaker_id: store.get(KEY) || undefined });
-    S.lines = j.lines || []; S.counts = j.counts || {}; S.consentVersion = j.consent_version;
+    S.lines = j.lines || []; S.counts = j.counts || {}; S.countsAll = j.counts_all || {}; S.consentVersion = j.consent_version;
     $('c-text').textContent = j.consent_text || '';
-    if (j.speaker) { S.speaker = j.speaker; (j.done||[]).forEach(id => S.done.add(id)); (j.skipped||[]).forEach(id => S.skipped.add(id)); S.lines = arrange(S.lines); show('mic'); }
+    if (j.speaker) { S.speaker = j.speaker; (j.done||[]).forEach(id => S.done.add(id)); (j.skipped||[]).forEach(id => S.skipped.add(id)); S.lines = arrange(S.lines); show(j.speaker.background ? 'mic' : 'dialect'); }
     else { store.set(KEY, null); show('consent'); }
   } catch (e) { $('bad-detail').textContent = e.message; show('bad'); }
 }
@@ -254,10 +264,29 @@ $('f-consent').addEventListener('submit', async ev => {
   err(''); $('c-submit').disabled = true;
   try {
     const j = await call({ action:'register', name, background, consent_version:S.consentVersion });
-    store.set(KEY, j.speaker_id); S.speaker = { id:j.speaker_id, name }; S.lines = arrange(S.lines); show('mic');
+    store.set(KEY, j.speaker_id); S.speaker = { id:j.speaker_id, name }; await reloadState(); show('mic');
   } catch (e) { err(e.message); }
   $('c-submit').disabled = false;
 });
+
+$('d-bg').innerHTML = $('c-bg').innerHTML;
+$('f-dialect').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const background = $('d-bg').value, err = m => $('d-err').textContent = m;
+  if (!background) return err('Please choose what kind of Yiddish you speak.');
+  err(''); $('d-submit').disabled = true;
+  try { await call({ action:'dialect', speaker_id:S.speaker.id, background }); await reloadState(); show('mic'); }
+  catch (e) { err(e.message); }
+  $('d-submit').disabled = false;
+});
+async function reloadState(){
+  try {
+    const j = await call({ action:'lines', speaker_id:S.speaker.id });
+    S.lines = j.lines || []; S.counts = j.counts || {}; S.countsAll = j.counts_all || {};
+    S.done = new Set(j.done || []); S.skipped = new Set(j.skipped || []);
+  } catch {}
+  S.lines = arrange(S.lines);
+}
 
 /* ---------- audio engine ---------- */
 const A = { ctx:null, stream:null, analyser:null, rate:48000, rec:false, chunks:[], pre:[], preLen:0, take:null, raf:0 };
@@ -486,7 +515,7 @@ async function admin(speakerId){
       b.addEventListener('click', () => admin(s.id)); td.append(b); tr.append(td); tb.append(tr);
     }
     const cv = j.coverage || {};
-    $('a-total').textContent = `Lines recorded at least once: ${cv.covered_once ?? 0} of ${cv.lines ?? 0} · twice or more: ${cv.covered_twice ?? 0}. ${j.speakers.length} speakers · ${tot} recordings · ${mins.toFixed(1)} minutes · about ${(mins * 60 * RATE * 2 / 1e6).toFixed(0)} MB`;
+    $('a-total').textContent = `Of ${cv.lines ?? 0} lines: Litvish ${cv.litvish ?? 0} · Polish ${cv.poilish ?? 0} · both ${cv.both ?? 0} · any ${cv.covered_once ?? 0}. ${j.speakers.length} speakers · ${tot} recordings · ${mins.toFixed(1)} minutes · about ${(mins * 60 * RATE * 2 / 1e6).toFixed(0)} MB`;
     if (!speakerId) return;
     const s = j.speakers.find(x => x.id === speakerId) || {};
     $('a-name').textContent = s.name || ''; $('a-detail').classList.remove('hidden');
