@@ -199,7 +199,29 @@ async function call(body){
   return j;
 }
 
-let S = { lines:[], done:new Set(), skipped:new Set(), idx:0, speaker:null, consentVersion:'', started:Date.now(), sessionMs:0 };
+let S = { lines:[], counts:{}, done:new Set(), skipped:new Set(), idx:0, speaker:null, consentVersion:'', started:Date.now(), sessionMs:0, saves:0 };
+
+/* Order: lines with the fewest recordings by anyone come first, in random order among equals,
+   so people spread out over the script; once every line has one recording, second copies start.
+   This person's own skipped lines come after, their already-recorded lines last. */
+function rnd(){ try { return crypto.getRandomValues(new Uint32Array(1))[0] / 2**32 } catch { return Math.random() } }
+function arrange(list){
+  const open = [], skipped = [], done = [];
+  for (const l of list) (S.done.has(l.id) ? done : S.skipped.has(l.id) ? skipped : open).push(l);
+  const key = new Map(open.map(l => [l.id, rnd()]));
+  open.sort((a,b) => ((S.counts[a.id] || 0) - (S.counts[b.id] || 0)) || (key.get(a.id) - key.get(b.id)));
+  return [...open, ...skipped, ...done];
+}
+async function refreshOrder(){
+  try {
+    const j = await call({ action:'lines', speaker_id:S.speaker.id });
+    S.counts = j.counts || {};
+    const seen = new Set(S.lines.slice(0, S.idx + 1).map(l => l.id));
+    const fresh = (j.lines || []).filter(l => !seen.has(l.id));
+    S.lines = [...S.lines.slice(0, S.idx + 1), ...arrange(fresh)];
+    renderCount();
+  } catch {}
+}
 
 /* ---------- start ---------- */
 async function start(){
@@ -207,9 +229,9 @@ async function start(){
   if (isAdmin) return admin();
   try {
     const j = await call({ action:'lines', speaker_id: store.get(KEY) || undefined });
-    S.lines = j.lines || []; S.consentVersion = j.consent_version;
+    S.lines = j.lines || []; S.counts = j.counts || {}; S.consentVersion = j.consent_version;
     $('c-text').textContent = j.consent_text || '';
-    if (j.speaker) { S.speaker = j.speaker; (j.done||[]).forEach(id => S.done.add(id)); (j.skipped||[]).forEach(id => S.skipped.add(id)); show('mic'); }
+    if (j.speaker) { S.speaker = j.speaker; (j.done||[]).forEach(id => S.done.add(id)); (j.skipped||[]).forEach(id => S.skipped.add(id)); S.lines = arrange(S.lines); show('mic'); }
     else { store.set(KEY, null); show('consent'); }
   } catch (e) { $('bad-detail').textContent = e.message; show('bad'); }
 }
@@ -228,7 +250,7 @@ $('f-consent').addEventListener('submit', async ev => {
   try {
     const j = await call({ action:'register', name:v('c-name'), contact:v('c-contact'), gender:v('c-gender'), age_range:v('c-age'),
       background:v('c-bg'), guardian_name:v('c-guardian'), signature:v('c-sign'), agree:true, consent_version:S.consentVersion });
-    store.set(KEY, j.speaker_id); S.speaker = { id:j.speaker_id, name:v('c-name') }; show('mic');
+    store.set(KEY, j.speaker_id); S.speaker = { id:j.speaker_id, name:v('c-name') }; S.lines = arrange(S.lines); show('mic');
   } catch (e) { err(e.message); }
   $('c-submit').disabled = false;
 });
@@ -367,6 +389,7 @@ function save(){
   queue.push({ line: l.id, take: A.take, note: $('r-note').value.trim() });
   S.done.add(l.id); S.skipped.delete(l.id); S.sessionMs += A.take.ms;
   pump(); go(+1, true);
+  if (++S.saves % 15 === 0) refreshOrder();
 }
 function go(d, openOnly){
   if (A.rec) return;
@@ -444,7 +467,8 @@ async function admin(speakerId){
       const td = document.createElement('td'), b = document.createElement('button'); b.textContent = 'Listen'; b.style.minHeight = '36px';
       b.addEventListener('click', () => admin(s.id)); td.append(b); tr.append(td); tb.append(tr);
     }
-    $('a-total').textContent = `${j.speakers.length} speakers · ${tot} recordings · ${mins.toFixed(1)} minutes · about ${(mins * 60 * RATE * 2 / 1e6).toFixed(0)} MB`;
+    const cv = j.coverage || {};
+    $('a-total').textContent = `Lines recorded at least once: ${cv.covered_once ?? 0} of ${cv.lines ?? 0} · twice or more: ${cv.covered_twice ?? 0}. ${j.speakers.length} speakers · ${tot} recordings · ${mins.toFixed(1)} minutes · about ${(mins * 60 * RATE * 2 / 1e6).toFixed(0)} MB`;
     if (!speakerId) return;
     const s = j.speakers.find(x => x.id === speakerId) || {};
     $('a-name').textContent = s.name || ''; $('a-detail').classList.remove('hidden');
