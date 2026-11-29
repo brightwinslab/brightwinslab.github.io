@@ -145,6 +145,13 @@ kbd{font:12px Rubik,sans-serif;border:1px solid var(--line);border-radius:5px;pa
  <p class="small" style="margin-top:18px"><a href="#" id="r-switch">Not you? Switch to a different person</a></p>
 </section>
 
+<section id="v-batch" class="hidden">
+ <h1 id="bt-title">10 lines done!</h1>
+ <p id="bt-text"></p>
+ <p class="small muted" id="bt-save"></p>
+ <div class="row" id="bt-buttons"><button class="primary" id="bt-more">Do another 10</button><button id="bt-stop">Stop for now</button></div>
+</section>
+
 <section id="v-done" class="hidden">
  <h1>A groyser dank!</h1>
  <p>You've finished every line that's ready right now. More lines will be added; open your link again later to continue.</p>
@@ -168,10 +175,10 @@ kbd{font:12px Rubik,sans-serif;border:1px solid var(--line);border-radius:5px;pa
 <script>
 {
 const FN = 'https://rveysygfeegmqxgbrtvq.supabase.co/functions/v1/voice-recorder';
-const RATE = 24000, PREROLL = 0.3, BREAK_MS = 25 * 60 * 1000;
+const BATCH = 10, RATE = 24000, PREROLL = 0.3, BREAK_MS = 25 * 60 * 1000;
 const KEY = 'bwl-voice-speaker';
 const $ = id => document.getElementById(id);
-const views = ['loading','bad','consent','mic','rec','done','admin'];
+const views = ['loading','bad','consent','mic','rec','batch','done','admin'];
 const show = v => views.forEach(n => $('v-' + n).classList.toggle('hidden', n !== v));
 const store = { get(k){ try { return localStorage.getItem(k) } catch { return null } }, set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k,v) } catch {} } };
 const db = x => x > 0 ? 20 * Math.log10(x) : -120;
@@ -187,7 +194,7 @@ async function call(body){
   return j;
 }
 
-let S = { lines:[], counts:{}, done:new Set(), skipped:new Set(), idx:0, speaker:null, consentVersion:'', started:Date.now(), sessionMs:0, saves:0 };
+let S = { lines:[], counts:{}, done:new Set(), skipped:new Set(), idx:0, speaker:null, consentVersion:'', started:Date.now(), sessionMs:0, saves:0, batchCount:0 };
 
 /* Order: lines with the fewest recordings by anyone come first, in random order among equals,
    so people spread out over the script; once every line has one recording, second copies start.
@@ -335,9 +342,7 @@ function renderLine(){
   st.textContent = S.done.has(l.id) ? 'Already saved. Record again to replace it.' : S.skipped.has(l.id) ? 'You skipped this one. You can still record it.' : '';
   $('b-play').disabled = $('b-save').disabled = true;
   $('b-prev').disabled = S.idx === 0; $('b-next').disabled = S.idx >= S.lines.length - 1;
-  const n = S.done.size, t = S.lines.length;
-  $('r-bar').style.width = (t ? n / t * 100 : 0) + '%';
-  $('r-count').textContent = `${n} of ${t} lines saved · line ${S.idx + 1}`;
+  renderCount();
 }
 async function toggleRec(){
   const b = $('b-rec'), st = $('r-status');
@@ -370,8 +375,17 @@ function save(){
   const l = S.lines[S.idx]; if (!A.take || A.rec) return;
   queue.push({ line: l.id, take: A.take, note: $('r-note').value.trim() });
   S.done.add(l.id); S.skipped.delete(l.id); S.sessionMs += A.take.ms;
-  pump(); go(+1, true);
-  if (++S.saves % 15 === 0) refreshOrder();
+  pump(); if (++S.saves % 15 === 0) refreshOrder();
+  afterLine();
+}
+function afterLine(){ if (++S.batchCount >= BATCH) return batchDone(); go(+1, true); }
+function batchDone(){
+  stopPlayback();
+  const left = S.lines.filter(l => !S.done.has(l.id) && !S.skipped.has(l.id)).length;
+  if (!left) return finish();
+  $('bt-title').textContent = `${BATCH} lines done!`;
+  $('bt-text').textContent = `Thank you. You've saved ${S.done.size} lines so far. Would you like to do another ${BATCH}?`;
+  $('bt-buttons').classList.remove('hidden'); queueLabel(); show('batch');
 }
 function go(d, openOnly){
   if (A.rec) return;
@@ -384,11 +398,12 @@ async function skip(){
   const l = S.lines[S.idx]; if (A.rec) return;
   S.skipped.add(l.id); const note = $('r-note').value.trim();
   call({ action:'note', speaker_id:S.speaker.id, line_id:l.id, note, skipped:true }).catch(() => {});
-  go(+1, true);
+  afterLine();
 }
 function queueLabel(){
   const q = $('r-queue');
   q.textContent = queue.length ? (failures ? `Waiting for internet… ${queue.length} to save` : `Saving ${queue.length}…`) : 'All saved ✓';
+  $('bt-save').textContent = queue.length ? 'Still saving your last recordings, please keep this page open…' : 'All your recordings are saved.';
 }
 async function pump(){
   queueLabel(); if (busy || !queue.length) return; busy = true;
@@ -409,7 +424,7 @@ async function pump(){
   else if ($('v-done').classList.contains('hidden') === false) finish();
 }
 function alertStatus(m){ const st = $('r-status'); st.className = 'status bad'; st.textContent = m; renderCount(); }
-function renderCount(){ const n = S.done.size, t = S.lines.length; $('r-bar').style.width = (t ? n/t*100 : 0) + '%'; $('r-count').textContent = `${n} of ${t} lines saved · line ${S.idx + 1}`; }
+function renderCount(){ const b = Math.min(S.batchCount + 1, BATCH); $('r-bar').style.width = (S.batchCount / BATCH * 100) + '%'; $('r-count').textContent = `Line ${b} of ${BATCH}`; }
 function breakCheck(){ if (Date.now() - S.started > BREAK_MS) { $('r-break').classList.remove('hidden'); } }
 $('r-break-ok').addEventListener('click', () => { $('r-break').classList.add('hidden'); S.started = Date.now(); });
 function finish(){
@@ -417,6 +432,12 @@ function finish(){
   $('d-stats').textContent = `${S.done.size} lines saved in total. About ${min} minutes recorded today.` + (queue.length ? ' Still saving the last few, please keep this page open.' : '');
   show('done');
 }
+$('bt-more').addEventListener('click', async () => { S.batchCount = 0; S.started = Date.now(); await refreshOrder(); show('rec'); go(+1, true); });
+$('bt-stop').addEventListener('click', () => {
+  $('bt-title').textContent = 'A groyser dank!';
+  $('bt-text').textContent = `You've saved ${S.done.size} lines. You can close this page now. Open your link again anytime to do another ${BATCH}.`;
+  $('bt-buttons').classList.add('hidden'); queueLabel();
+});
 $('d-back').addEventListener('click', () => { S.idx = 0; renderLine(); show('rec'); });
 $('b-rec').addEventListener('click', toggleRec);
 $('b-play').addEventListener('click', play);
