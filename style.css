@@ -191,7 +191,7 @@ footer .follow-mini{margin:0}
   .hero .appicon{width:68px;height:68px}
   .gallery figure{flex-basis:200px}.gallery img{width:200px}
 }
-@media (max-width:400px){.btn.sm{padding:9px 13px;font-size:14px}.brand span{font-size:18px}.brand svg{width:32px;height:32px}}
+@media (max-width:400px){.btn.sm{padding:9px 13px;font-size:14px}.brand span{font-size:18px}.brand .mark{width:32px;height:32px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 /* polish pass */
@@ -227,3 +227,11 @@ footer .follow-mini{margin:0}
 .btn{white-space:nowrap}
 @media (max-width:640px){.hero .appicon,.hero .follow-mini{display:none}}
 @media (max-width:380px){.brand span,.brand b{font-size:15px}}
+
+/* Bright Wins Lab wordmark: the "wi" is the logo (Dec 2026) */
+.wm{font-family:'Baloo 2',sans-serif;font-weight:700;white-space:nowrap;color:#12204a}
+.brand .wm{font-weight:700}
+.wm .wi{width:1.07em;height:.91em;vertical-align:-.04em;overflow:visible;margin:0 -.03em 0 .01em}
+.wm em{font-style:normal;color:#1d4fb8}
+.wm-foot{font-size:22px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
