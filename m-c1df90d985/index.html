@@ -5,6 +5,12 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#6d1f33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maamar">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#15110f);--ink:light-dark(#1c1416,#f3ecea);--mute:light-dark(#6f6366,#b5a8aa);--top:light-dark(#6d1f33,#3d0f1c);--line:light-dark(#e4d9db,#3a2f31);--card:light-dark(#faf6f6,#211a1b);--acc:light-dark(#0d7a70,#3fd1c2);--good:light-dark(#d6efe7,#16433c);--warn:light-dark(#fbebc8,#4b3a12);--bad:light-dark(#f8d9dc,#5a1d26);--slot:light-dark(#e9e1e2,#3a3133)}
@@ -75,6 +81,23 @@ input,select{font:inherit;font-size:16px;padding:10px;border:2px solid var(--lin
 .chip.g{background:var(--good)}.chip.y{background:var(--warn)}.chip.r{background:var(--bad)}
 dialog{border:0;border-radius:14px;padding:20px;max-width:420px;background:var(--bg);color:var(--ink)}
 [hidden]{display:none!important}
+.wd.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+.wd.miss.pop{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
+.btn{transition:transform .08s,box-shadow .15s}.btn:active{transform:scale(.96)}
+.pri{box-shadow:0 4px 0 light-dark(#095a52,#1f8c80)}.pri:active{box-shadow:0 1px 0 light-dark(#095a52,#1f8c80);transform:translateY(3px)}
+.steps i{transition:background .4s}
+.reps button{transition:transform .15s,background .2s}.reps button.d{transform:scale(1.08)}
+.done{animation:rise .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rise{0%{transform:translateY(20px) scale(.8);opacity:0}100%{transform:none;opacity:1}}
+.card,#slot>*{animation:fade .35s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.toast{position:fixed;left:50%;top:24%;transform:translate(-50%,0);background:var(--acc);color:light-dark(#fff,#062a26);font:800 26px Heebo,sans-serif;padding:12px 26px;border-radius:40px;z-index:51;animation:toast 1.4s forwards;pointer-events:none}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,20px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+.big-ring{display:flex;align-items:center;gap:16px}
+@media(prefers-reduced-motion:reduce){.wd.pop,.done,.card,#slot>*,.toast{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><div class="w">
@@ -88,6 +111,7 @@ dialog{border:0;border-radius:14px;padding:20px;max-width:420px;background:var(-
 <button role="tab" data-v="settings">Settings</button>
 </nav></div></header>
 <main class="w" id="main"><p id="boot">Loading…</p></main>
+<canvas id="fx"></canvas>
 <dialog id="dlg"><p id="dlgT"></p><div class="row"><button class="btn pri" id="dlgY">Yes</button><button class="btn" id="dlgN">Cancel</button></div></dialog>
 <script>
 /* ---------- private loader: everything sits in Supabase behind the code in the link ---------- */
@@ -107,6 +131,33 @@ const SBDB={doc:id=>({
   async get(){const r=await fetch(SB+'/rest/v1/progress?id=eq.'+encodeURIComponent(id)+'&select=data',{headers:H()});if(!r.ok)throw new Error('load '+r.status);const j=await r.json();return{exists:j.length>0,data:()=>j[0]&&j[0].data}},
   async set(obj){const r=await fetch(SB+'/rest/v1/progress',{method:'POST',headers:{...H(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id,data:obj,updated:obj.updated||0})});if(!r.ok)throw new Error('save '+r.status)}
 })};
+/* ---------- sound + confetti ---------- */
+const FX=(()=>{
+  let ac=null,on=true;try{on=localStorage.getItem('zev-maamar-snd')!=='0'}catch(e){}
+  const ctx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac};
+  function tone(f,t0,d,type='sine',v=.18,f2){const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime+t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,a.currentTime+t0+d);g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(v,a.currentTime+t0+.012);g.gain.exponentialRampToValueAtTime(.0008,a.currentTime+t0+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
+  let last=0;
+  const S={
+    tick(){const n=performance.now();if(n-last<70)return;last=n;tone(1320+Math.random()*180,0,.09,'triangle',.07)},
+    tap(){tone(660,0,.08,'triangle',.12)},
+    help(){tone(330,0,.18,'sine',.12,240)},
+    chime(){[784,988,1175].forEach((f,i)=>tone(f,i*.09,.35,'triangle',.13))},
+    soft(){[523,659].forEach((f,i)=>tone(f,i*.1,.3,'sine',.12))},
+    fanfare(){[[523,0],[659,.12],[784,.24],[1047,.38],[784,.56],[1047,.68]].forEach(([f,t],i)=>tone(f,t,i>4?.7:.22,'square',.07));[262,392,523].forEach(f=>tone(f,.68,.8,'triangle',.08))},
+    drum(){for(let i=0;i<14;i++)tone(140+i*4,i*.05,.06,'sawtooth',.05)}
+  };
+  const cv=()=>document.getElementById('fx');let parts=[],raf=0;
+  function confetti(n=80,y=.35){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=cv();if(!c)return;c.width=innerWidth;c.height=innerHeight;
+    const cols=['#3fd1c2','#ffffff','#f0a3b4','#ffd166','#6d1f33','#0d7a70'];
+    for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*120,y:innerHeight*y,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:4+Math.random()*5,c:cols[i%cols.length],a:Math.random()*6,va:(Math.random()-.5)*.4,life:90+Math.random()*50});
+    if(!raf)raf=requestAnimationFrame(step)}
+  function step(){const c=cv(),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);parts=parts.filter(p=>p.life-->0&&p.y<c.height+20);
+    for(const p of parts){p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.globalAlpha=Math.min(1,p.life/30);g.fillRect(-p.r,-p.r/2,p.r*2,p.r);g.restore()}
+    raf=parts.length?requestAnimationFrame(step):0;if(!raf)g.clearRect(0,0,c.width,c.height)}
+  function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1500)}
+  return{play:k=>{if(on&&S[k])try{S[k]()}catch(e){}},confetti,toast,get on(){return on},set on(v){on=v;try{localStorage.setItem('zev-maamar-snd',v?'1':'0')}catch(e){}}};
+})();
+document.addEventListener('pointerdown',()=>{try{FX.play('')}catch(e){}},{once:true});
 /* Chrome's own speech recognition, Hebrew */
 const WSDICT=(()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;
   let rec=null,want=false,P=[],F=[],S=[];const st=(state,reason)=>S.forEach(f=>f({state,reason}));
@@ -352,6 +403,8 @@ function checkEnd(){
   for(let k=cur.a;k<cur.b;k++){const r=cur.res[k];const ci=W[k].c;errs[ci]=(errs[ci]||0)+(r==='miss'?1:r==='unc'?.34:0);if(r==='miss')cnt.miss++;if(r==='unc')cnt.unc++}
   const d=dayLog(); d.err+=cnt.miss;
   const done=cur.onDone; const c=cur; c.finished=true; c.cnt=cnt; c.errs=errs;
+  if(cnt.miss===0&&cnt.unc===0){setTimeout(()=>{FX.play('chime');FX.confetti(70);FX.toast(['Perfect!','Excellent!','Yasher koach!','Amazing!'][Math.floor(Math.random()*4)])},250)}
+  else if(cnt.miss===0){setTimeout(()=>{FX.play('soft');FX.toast('Very good!')},250)} else setTimeout(()=>FX.play('soft'),250);
   drawTest();
   if(done)done(c);
 }
@@ -369,7 +422,7 @@ function wordHTML(k,state,hint){
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function paintWords(){
   const box=document.getElementById('words'); if(!box||!cur)return;
-  let h='';
+  let h='';const newly=[];cur.seen=cur.seen||{};
   if(cur.ctx){h+=`<span class="ctx">${esc(W.slice(cur.ctx[0],cur.ctx[1]).map(x=>x.t).join(' '))}</span> `}
   for(let k=cur.a;k<cur.b;k++){
     let st=cur.res[k]||cur.partialRes[k];
@@ -378,10 +431,12 @@ function paintWords(){
       else if(k===cur.pos&&cur.res[k+'h'])st='h';
     }
     let html=wordHTML(k,st,cur.hint);
+    if((st==='ok'||st==='unc'||st==='miss')&&!cur.seen[k]){cur.seen[k]=1;html=html.replace('class="wd','class="wd pop');newly.push(st)}
     if(k===cur.pos&&!cur.finished)html=html.replace('class="wd','class="wd cur');
     h+=html+' ';
   }
   box.innerHTML=h;
+  if(newly.includes('miss'))FX.play('help');else if(newly.length)FX.play('tick');
   const hd=document.getElementById('heard'); if(hd)hd.textContent=cur.heard?('Heard: '+cur.heard):'';
   const pr=document.getElementById('tprog'); if(pr)pr.style.width=(100*(cur.pos-cur.a)/(cur.b-cur.a))+'%';
 }
@@ -466,7 +521,9 @@ function vToday(){
   const rWords=rev.reduce((s,p)=>{const r=learnedRange(p);return s+(r?r[1]-r[0]:0)},0);
   const allDone=nextNewChunk()<0;
   const st=onTrack();
-  let h=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${fmt(t)}</h2>${chip(st)}</div>`;
+  const pct=learnedWords()/TOTAL,R=34,L=2*Math.PI*R;
+  let h=`<div class="big-ring card"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--slot)" stroke-width="10"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-pct)}" transform="rotate(-90 42 42)" style="transition:stroke-dashoffset 1s"/><text x="42" y="48" text-anchor="middle" font-size="18" font-weight="800" fill="currentColor">${Math.round(pct*100)}%</text></svg>
+   <div style="flex:1"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${fmt(t)}</h2>${chip(st)}</div><div class="muted">${learnedWords()} of ${TOTAL} words${streakN()>1?` · ${streakN()} days in a row`:''}</div></div></div>`;
   if(!rev.length&&!nw.length){
     h+=`<p class="done" style="margin-top:20px">${allDone?'You know the whole maamar!':'All done for today.'}</p>
     <p>${allDone?'Keep it fresh: run through one אות a day until Pesach.':'Come back tomorrow for the next words.'}</p>
@@ -488,6 +545,7 @@ function vToday(){
   main.innerHTML=h;
   bind('#go',()=>runSession(rev,nw));
 }
+function streakN(){const t=today();let n=0,s=t;if(!S.days[s]||!(S.days[s].sec>30||S.days[s].nw))s=add(s,-1);for(let i=0;i<400;i++){if(dow(s)===6){s=add(s,-1);continue}const d=S.days[s];if(d&&(d.sec>30||d.nw||d.rv)){n++;s=add(s,-1)}else break}return n}
 function chip(st){if(!st)return'';return `<span class="chip ${st.c}">${st.t}</span>`}
 function onTrack(){
   const t=today(); if(t>S.target)return null;
@@ -526,6 +584,7 @@ function runSession(rev,nw){
   const finish=()=>{
     busy=false;
     const d=dayLog(); if(nw.length)d.newDone=1; save();
+    FX.play('drum');setTimeout(()=>{FX.play('fanfare');FX.confetti(220,.3)},750);
     main.innerHTML=`<p class="done">Well done, Zev!</p><p>${nw.length?`You learned ${nw.reduce((s,c)=>s+C[c].b-C[c].a,0)} new words today. `:''}You now know ${learnedWords()} of ${TOTAL} words.</p><div class="row"><button class="btn pri" id="home">Back to Today</button><button class="btn" id="pr">See progress</button></div>`;
     bind('#home',()=>go('today'));bind('#pr',()=>go('progress'));setSub();
   };
@@ -545,7 +604,7 @@ function learnStep(ci,done){
       <div class="reps">${[1,2,3].map(n=>`<button class="${reps>=n?'d':''}" data-n="${n}" aria-label="Time ${n}">${n}</button>`).join('')}</div>
       <div class="row" style="margin-top:16px"><button class="btn pri" id="nx" ${reps<3?'disabled style="opacity:.5"':''}>Now hide some words</button></div>`;
       bind('#hear',()=>play(c.a,c.b));bind('#slow',()=>play(c.a,c.b,true));
-      document.querySelectorAll('.reps button').forEach(b=>b.onclick=()=>{reps=Math.max(reps,+b.dataset.n);draw()});
+      document.querySelectorAll('.reps button').forEach(b=>b.onclick=()=>{reps=Math.max(reps,+b.dataset.n);FX.play(reps>=3?'soft':'tap');draw()});
       bind('#nx',()=>{if(reps>=3){stage=1;draw()}});
     } else if(stage===1){
       const ws=W.slice(c.a,c.b).map((x,i)=>i%2===1?`<span class="wd fl">${esc(first(x.t))}…</span>`:`<span class="wd">${esc(x.t)}</span>`).join(' ');
@@ -628,7 +687,7 @@ function readAlong(a,b){
 function vProgress(){
   const lw=learnedWords(),t=today(),st=onTrack();
   const strong=W.filter(w=>level(w.c)>=3).length;
-  const days=Object.keys(S.days).sort(),streak=(()=>{let n=0,s=t;if(!S.days[s]||!S.days[s].sec)s=add(s,-1);while(true){if(dow(s)===6){s=add(s,-1);continue}const d=S.days[s];if(d&&(d.sec>30||d.nw||d.rv)){n++;s=add(s,-1)}else break}return n})();
+  const days=Object.keys(S.days).sort(),streak=streakN(),_unused=(()=>{let n=0,s=t;if(!S.days[s]||!S.days[s].sec)s=add(s,-1);while(true){if(dow(s)===6){s=add(s,-1);continue}const d=S.days[s];if(d&&(d.sec>30||d.nw||d.rv)){n++;s=add(s,-1)}else break}return n})();
   const wk=[...Array(14)].map((_,j)=>add(t,j-13));
   const mins=wk.map(s=>Math.round(((S.days[s]||{}).sec||0)/60));
   const mx=Math.max(10,...mins);
@@ -705,11 +764,13 @@ function vSettings(){
   <label for="fr">Fridays</label><select id="fr"><option value="review">Review only</option><option value="learn">New words too</option></select>
   <label for="kn">Zev already knows it through…</label>
   <div class="row"><select id="kn" style="flex:1"><option value="">(choose a paragraph)</option>${popts}</select><button class="btn" id="knb">Mark as known</button></div>
+  <label style="font-weight:600"><input type="checkbox" id="snd" ${FX.on?'checked':''} style="min-height:0"> Sound effects on this device</label>
   <h3 style="margin-top:28px">Today's numbers</h3>
   <p class="note">${quota()} new words a day keeps you on schedule. Saving: ${db?'synced to every device that opens this link':'this device only right now (offline)'}.</p>
   <h3 style="margin-top:28px">Start over</h3>
   <button class="btn" id="rs">Erase all progress</button>`;
   const fr=document.getElementById('fr');fr.value=S.fri;
+  const sn=document.getElementById('snd');sn.onchange=()=>{FX.on=sn.checked;if(sn.checked)FX.play('chime')};
   fr.onchange=()=>{S.fri=fr.value;save();setSub()};
   const tg=document.getElementById('tg');tg.onchange=()=>{if(/^\d{4}-\d\d-\d\d$/.test(tg.value)){S.target=tg.value;save();setSub()}};
   bind('#knb',()=>{const v=document.getElementById('kn').value;if(v==='')return;const t=today();
