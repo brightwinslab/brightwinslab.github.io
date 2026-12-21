@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Zev's maamar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#6d1f33">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15110f);--ink:light-dark(#1c1416,#f3ecea);--mute:light-dark(#6f6366,#b5a8aa);--top:light-dark(#6d1f33,#3d0f1c);--line:light-dark(#e4d9db,#3a2f31);--card:light-dark(#faf6f6,#211a1b);--acc:light-dark(#0d7a70,#3fd1c2);--good:light-dark(#d6efe7,#16433c);--warn:light-dark(#fbebc8,#4b3a12);--bad:light-dark(#f8d9dc,#5a1d26);--slot:light-dark(#e9e1e2,#3a3133)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--top);color:#fff;padding:14px 16px 0}
+.w{max-width:860px;margin:auto}
+h1{font:900 30px/1.05 "Frank Ruhl Libre",serif;margin:0}
+.sub{opacity:.85;margin:4px 0 12px;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;border:0;color:#fff;opacity:.75;padding:10px 14px;border-bottom:4px solid transparent;font-weight:600;min-height:44px}
+nav button[aria-selected=true]{opacity:1;border-color:#fff}
+main{padding:18px 16px 60px}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:10px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:48px;padding:10px 18px;border:2px solid var(--line);background:var(--card);font-weight:600}
+.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#062a26)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.he{font-family:"Frank Ruhl Libre",serif;direction:rtl;text-align:right}
+.big{font-size:clamp(26px,6.4vw,40px);line-height:1.6;font-weight:700}
+.mid{font-size:clamp(21px,4.8vw,28px);line-height:1.75;font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat b{display:block;font:800 34px/1.1 Heebo,sans-serif}
+.stat span{color:var(--mute);font-size:14px}
+.bar{height:12px;background:var(--slot);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.muted{color:var(--mute)}
+h2{font:800 22px/1.2 Heebo,sans-serif;margin:22px 0 8px}
+h3{margin:14px 0 6px;font-size:17px}
+.wd{display:inline-block;margin:0 .14em;padding:0 .08em;border-radius:6px;transition:background .2s}
+.wd.cur{box-shadow:0 3px 0 var(--acc)}
+.wd.ok{background:var(--good)}
+.wd.unc{background:var(--warn)}
+.wd.miss{background:var(--bad)}
+.wd.hid{color:transparent;background:var(--slot);user-select:none}
+.wd.fl{color:var(--mute)}
+.ctx{color:var(--mute);font-size:.8em}
+.steps{display:flex;gap:6px;margin:8px 0 2px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--slot)}
+.steps i.d{background:var(--acc)}
+.reps{display:flex;gap:10px}
+.reps button{width:52px;height:52px;border-radius:50%;border:3px solid var(--acc);background:none;font-weight:800}
+.reps button.d{background:var(--acc);color:light-dark(#fff,#062a26)}
+.mic{border-radius:30px}
+.mic.on{background:#c62a3f;border-color:#c62a3f;color:#fff}
+.heard{min-height:1.6em;color:var(--mute);font-size:14px;direction:rtl;text-align:right}
+.strip{display:flex;flex-wrap:wrap;gap:3px;direction:rtl}
+.strip i{width:14px;height:22px;border-radius:3px;background:var(--slot)}
+.strip i.l1{background:var(--bad)}.strip i.l2{background:var(--warn)}.strip i.l3{background:light-dark(#8fd3c6,#2a7f73)}.strip i.l4{background:var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:5px}
+.para{padding:8px 10px;border-radius:10px;cursor:pointer}
+.para:hover{background:var(--card)}
+.para .s0{color:var(--mute)}.para .s1{background:var(--bad)}.para .s2{background:var(--warn)}
+.ot{font:800 20px "Frank Ruhl Libre",serif;direction:rtl;text-align:right;margin:20px 0 6px;color:light-dark(#6d1f33,#f0a3b4)}
+.week{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.week .he{font-size:18px}
+label{display:block;margin:10px 0 4px;font-weight:600}
+input,select{font:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.pages img{width:100%;border:1px solid var(--line);border-radius:8px;margin-bottom:12px;background:#fff}
+.note{font-size:14px;color:var(--mute)}
+.done{font:900 32px/1.2 "Frank Ruhl Libre",serif;color:var(--acc)}
+.hist{display:flex;align-items:flex-end;gap:4px;height:80px}
+.hist div{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px}
+.chip{display:inline-block;padding:2px 10px;border-radius:20px;font-size:14px;font-weight:600}
+.chip.g{background:var(--good)}.chip.y{background:var(--warn)}.chip.r{background:var(--bad)}
+dialog{border:0;border-radius:14px;padding:20px;max-width:420px;background:var(--bg);color:var(--ink)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="w">
+<h1 class="he" style="text-align:left;direction:ltr">Zev's maamar <span class="he" style="font-weight:700">· איתא במדרש תילים</span></h1>
+<p class="sub" id="sub">Loading your progress…</p>
+<nav role="tablist">
+<button role="tab" data-v="today" aria-selected="true">Today</button>
+<button role="tab" data-v="practice">Practice</button>
+<button role="tab" data-v="progress">Progress</button>
+<button role="tab" data-v="text">Text</button>
+<button role="tab" data-v="settings">Settings</button>
+</nav></div></header>
+<main class="w" id="main"><p id="boot">Loading…</p></main>
+<dialog id="dlg"><p id="dlgT"></p><div class="row"><button class="btn pri" id="dlgY">Yes</button><button class="btn" id="dlgN">Cancel</button></div></dialog>
+<script>
+/* ---------- private loader: everything sits in Supabase behind the code in the link ---------- */
+const SB='https://mwoiwjtxasuaukducaxo.supabase.co',AK='sb_publishable_OE9nOZC2s79KO69KMRz3Aw_-FSZQ-xW';
+let KEY=(location.hash||'').slice(1);
+try{if(KEY)localStorage.setItem('zev-maamar-key',KEY);else KEY=localStorage.getItem('zev-maamar-key')||''}catch(e){}
+const H=()=>({apikey:AK,Authorization:'Bearer '+AK,'x-maamar-key':KEY});
+let AUDIO_URL='',PAGES={};
+async function blobOf(path,type){
+  const url=SB+'/storage/v1/object/authenticated/maamar/'+path;
+  let c=null;try{c=await caches.open('zev-maamar')}catch(e){}
+  let r=c&&await c.match(url);
+  if(!r){r=await fetch(url,{headers:H()});if(!r.ok)throw new Error('file '+r.status);if(c)try{await c.put(url,r.clone())}catch(e){}}
+  return URL.createObjectURL(new Blob([await r.arrayBuffer()],{type}));
+}
+const SBDB={doc:id=>({
+  async get(){const r=await fetch(SB+'/rest/v1/progress?id=eq.'+encodeURIComponent(id)+'&select=data',{headers:H()});if(!r.ok)throw new Error('load '+r.status);const j=await r.json();return{exists:j.length>0,data:()=>j[0]&&j[0].data}},
+  async set(obj){const r=await fetch(SB+'/rest/v1/progress',{method:'POST',headers:{...H(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id,data:obj,updated:obj.updated||0})});if(!r.ok)throw new Error('save '+r.status)}
+})};
+/* Chrome's own speech recognition, Hebrew */
+const WSDICT=(()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;
+  let rec=null,want=false,P=[],F=[],S=[];const st=(state,reason)=>S.forEach(f=>f({state,reason}));
+  const mk=()=>{rec=new R();rec.lang='he-IL';rec.continuous=true;rec.interimResults=true;
+    rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)F.forEach(f=>f({text:' '+t}));else interim+=t}P.forEach(f=>f({text:interim}))};
+    rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;st('idle','not_granted')}};
+    rec.onend=()=>{if(want){try{rec.start()}catch(e){want=false;st('idle','upstream_error')}}else st('idle','stopped')};};
+  return{start(){want=true;if(!rec)mk();try{rec.start()}catch(e){}st('listening');return Promise.resolve()},
+    async stop(){want=false;try{rec&&rec.stop()}catch(e){}},active:()=>want,
+    onPartial:f=>{P.push(f)},onFinal:f=>{F.push(f)},onState:f=>{S.push(f)}};
+})();
+(async()=>{
+  const box=document.getElementById('boot');
+  if(!KEY){box.textContent='This page needs its private link.';return}
+  try{
+    const r=await fetch(SB+'/rest/v1/content?id=eq.maamar&select=data',{headers:H()});
+    const j=r.ok?await r.json():[];
+    if(!j.length){box.textContent='This link is not valid.';return}
+    box.textContent='Loading the recording…';
+    try{AUDIO_URL=await blobOf('maamar.mp3','audio/mpeg')}catch(e){console.log(e)}
+    for(const n of [1,2,3,4])blobOf('page'+n+'.jpg','image/jpeg').then(u=>{PAGES[n]=u}).catch(()=>{});
+    main(j[0].data.text,j[0].data.times);
+  }catch(e){box.textContent='Could not load. Check the internet connection and reload.'}
+})();
+function main(RAW,TM){
+/* ---------- text model ---------- */
+const W=[],P=[],C=[];
+RAW.forEach(([ot,txt],pi)=>{
+  const toks=txt.split(/\s+/).filter(Boolean),ws=[];
+  toks.forEach(t=>{ if(t==='–'&&ws.length){ws[ws.length-1]+=' –'} else ws.push(t) });
+  const a=W.length;
+  ws.forEach(t=>W.push({t,p:pi,c:-1}));
+  P.push({ot,a,b:W.length,first:pi===0||RAW[pi-1][0]!==ot});
+  // phrases
+  let ph=[],cur=[];
+  ws.forEach((t,i)=>{cur.push(a+i); if(/[,.?:;\]–]$/.test(t)||/[,.?:;]["\]]$/.test(t)){ph.push(cur);cur=[]}});
+  if(cur.length)ph.push(cur);
+  const merged=[];
+  ph.forEach(x=>{ const last=merged[merged.length-1]; if(last&&(last.length<4||x.length<3)&&last.length+x.length<=9) last.push(...x); else merged.push(x) });
+  merged.forEach(x=>{
+    const n=Math.ceil(x.length/8),sz=Math.ceil(x.length/n);
+    for(let i=0;i<x.length;i+=sz){const ids=x.slice(i,i+sz);C.push({p:pi,a:ids[0],b:ids[ids.length-1]+1})}
+  });
+});
+C.forEach((c,ci)=>{for(let k=c.a;k<c.b;k++)W[k].c=ci});
+const TOTAL=W.length;
+
+/* ---------- dates ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const today=()=>ds(new Date());
+const dow=s=>pd(s).getDay();
+const fmt=s=>pd(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const fmtS=s=>pd(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+
+/* ---------- state ---------- */
+const KEY='zev-maamar-v1';
+const fresh=()=>({v:1,start:today(),target:'2027-03-23',pesach:'2027-04-21',fri:'review',ch:{},days:{},updated:0});
+let S=fresh();
+try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l&&l.v===1)S=l}catch(e){}
+let db=null,saving=false,pending=false,saveT=null;
+function save(){
+  S.updated=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  clearTimeout(saveT);saveT=setTimeout(push,1200);
+}
+async function push(){
+  if(!db)return; if(saving){pending=true;return}
+  saving=true;
+  try{await db.doc('progress/zev').set(JSON.parse(JSON.stringify(S)))}catch(e){console.log('save failed',e)}
+  saving=false; if(pending){pending=false;push()}
+}
+(async()=>{
+  try{
+    const c=SBDB;
+    const t=setTimeout(()=>setSub(),10000);
+    const snap=await c.doc('progress/zev').get();
+    clearTimeout(t); db=c;
+    if(snap.exists){const r=snap.data(); if(r&&r.v===1&&(r.updated||0)>(S.updated||0)){S=JSON.parse(JSON.stringify(r));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}; if(!busy)render()}else if((S.updated||0)>(r.updated||0))push()}
+    else if(S.updated) push();
+  }catch(e){console.log('db',e)}
+  setSub();
+})();
+
+/* ---------- scheduling ---------- */
+const learned=ci=>!!S.ch[ci];
+function level(ci){const c=S.ch[ci];if(!c)return 0;if(c.e>0||c.iv<=1)return c.iv>1?2:1;return c.iv>=7?4:3}
+const learnedWords=()=>W.filter(w=>learned(w.c)).length;
+const isLearnDay=s=>{const d=dow(s);return d!==6&&!(d===5&&S.fri!=='learn')};
+function learnDays(from,to){let n=0;for(let s=from;s<=to;s=add(s,1))if(isLearnDay(s))n++;return n}
+const nextNewChunk=()=>{for(let i=0;i<C.length;i++)if(!learned(i))return i;return -1};
+function quota(){
+  const t=today(),rem=TOTAL-learnedWords(); if(rem<=0)return 0;
+  const day=S.days[t]||{}; const startFrom=day.newDone?add(t,1):t;
+  const n=learnDays(startFrom,S.target);
+  return Math.ceil(rem/Math.max(1,n));
+}
+function newChunksFor(q){
+  const out=[];let w=0;
+  for(let i=nextNewChunk();i>=0&&i<C.length&&w<q;i++){if(learned(i))continue;out.push(i);w+=C[i].b-C[i].a}
+  // finish the paragraph if only a little is left
+  if(out.length){let last=out[out.length-1],extra=0,j=last+1;while(j<C.length&&C[j].p===C[last].p){extra+=C[j].b-C[j].a;j++}
+    if(extra>0&&extra<=6)for(let k=last+1;k<j;k++)out.push(k)}
+  return out;
+}
+function dueParas(cap){
+  const t=today(),byP={};
+  Object.entries(S.ch).forEach(([ci,c])=>{if(c.due<=t){const p=C[ci].p;if(!byP[p]||c.due<byP[p])byP[p]=c.due}});
+  const ps=Object.keys(byP).map(Number).sort((x,y)=>byP[x]<byP[y]?-1:byP[x]>byP[y]?1:x-y);
+  const out=[];let w=0;
+  for(const p of ps){const r=learnedRange(p);if(!r)continue;const n=r[1]-r[0];if(w&&w+n>cap)break;out.push(p);w+=n}
+  return out;
+}
+function learnedRange(p){let a=-1,b=-1;C.forEach((c,i)=>{if(c.p===p&&learned(i)){if(a<0)a=c.a;b=c.b}});return a<0?null:[a,b]}
+function grade(errs){ // errs: map chunk -> error score
+  const t=today();
+  Object.entries(errs).forEach(([ci,e])=>{
+    const c=S.ch[ci]; if(!c)return;
+    c.e=e; c.n=(c.n||0)+1;
+    if(e>=1){c.iv=1}else if(e>0){c.iv=Math.max(1,Math.round(c.iv*1.2))}else{c.iv=Math.min(30,Math.max(2,Math.round(c.iv*2.3)))}
+    c.due=add(t,c.iv);
+  });
+}
+function dayLog(){const t=today();return S.days[t]||(S.days[t]={sec:0,nw:0,rv:0,err:0})}
+
+/* ---------- speech: hearing (TTS) ---------- */
+let tts=null,heVoice=null,rate=0.85;
+window.claude?.use?.('tts').then(t=>{tts=t}).catch(()=>{});
+function pickVoice(){try{heVoice=speechSynthesis.getVoices().find(v=>/^he|^iw/i.test(v.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+const AU=new Audio(AUDIO_URL);AU.preload='auto';let auStop=null,auOK=true,auWatch=null;
+AU.onerror=()=>{auOK=false};if(!AUDIO_URL)auOK=false;
+try{AU.preservesPitch=true}catch(e){}
+function play(a,b,slow,onTick){
+  if(!auOK){speak(W.slice(a,b).map(x=>x.t).join(' '));return}
+  try{speechSynthesis.cancel()}catch(e){}
+  clearInterval(auWatch);
+  AU.playbackRate=slow?0.75:1;
+  AU.currentTime=Math.max(0,TM[a]-0.12); auStop=TM[b]-0.05;
+  AU.play().catch(()=>{auOK=false;speak(W.slice(a,b).map(x=>x.t).join(' '))});
+  auWatch=setInterval(()=>{if(onTick)onTick(AU.currentTime);if(AU.currentTime>=auStop||AU.paused){AU.pause();clearInterval(auWatch);if(onTick)onTick(-1)}},60);
+}
+function stopAudio(){clearInterval(auWatch);try{AU.pause()}catch(e){}}
+function speak(text){
+  text=text.replace(/[״"\[\]]/g,'').replace(/–/g,',');
+  if(heVoice){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=heVoice;u.lang=heVoice.lang;u.rate=rate;speechSynthesis.speak(u);return}catch(e){}}
+  if(tts){tts.speak(text,{language:'he',rate:Math.max(.7,rate)}).catch(e=>flash('Could not play audio here'));return}
+  flash('No Hebrew voice on this device. Read it from the text.');
+}
+
+/* ---------- speech: listening ---------- */
+let dict=null,dictHe=true;
+Promise.resolve(WSDICT).then(d=>{dict=d;if(d){d.onPartial(({text})=>onHeard(text,false));d.onFinal(({text})=>onHeard(text,true));d.onState(({state,reason})=>{listening=state!=='idle';if(reason==='unavailable')dictHe=false;drawMic()})} if(cur)drawMic()}).catch(()=>{});
+let listening=false;
+
+const strip=s=>s.replace(/[\u0591-\u05C7]/g,'').replace(/[^\u05D0-\u05EA]/g,'').replace(/[ךםןףץ]/g,c=>({ך:'כ',ם:'מ',ן:'נ',ף:'פ',ץ:'צ'}[c]));
+const skel=s=>{const x=strip(s);return x.length<=1?x:x[0]+x.slice(1).replace(/[ויא]/g,'').replace(/ה$/,'')};
+const lenient=t=>/[״׳]/.test(t)||/כולי/.test(t.replace(/[\u0591-\u05C7]/g,''));
+const first=t=>{const m=t.match(/[\u05D0-\u05EA][\u0591-\u05C7]*/);return m?m[0]:t[0]};
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]}
+// sound classes: ignore vowels/silent letters, group letters that sound alike (incl. Ashkenazi tav = s)
+const SC={ב:'B',ו:'',פ:'P',ג:'G',ד:'D',ז:'Z',ח:'K',כ:'K',ק:'K',ט:'T',ת:'T',ס:'S',ש:'S',צ:'C',ל:'L',מ:'M',נ:'N',ר:'R',א:'',ה:'',ע:'',י:''};
+const snd=s=>{const x=strip(s);let o='';for(const c of x){const v=SC[c];if(v===undefined)continue;if(v&&o[o.length-1]!==v)o+=v}return o};
+const near={TS:.3,ST:.3,SZ:.4,ZS:.4,CS:.4,SC:.4,TD:.5,DT:.5,BP:.4,PB:.4,KG:.5,GK:.5,MN:.5,NM:.5,BV:.3};
+function wlev(a,b){const m=a.length,n=b.length;let p=[];for(let j=0;j<=n;j++)p[j]=j;for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++){const x=a[i-1],y=b[j-1];q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(x===y?0:(near[x+y]??1)))}p=q}return p[n]}
+function sim(spoken,target){
+  if(lenient(target))return 1;
+  const a=snd(spoken),b=snd(target);
+  if(!b)return strip(spoken)===strip(target)?1:0;
+  if(!a)return 0;
+  if(a===b)return 1;
+  let best=1-wlev(a,b)/Math.max(a.length,b.length);
+  // a leading prefix letter (ו ה ב ל ש מ כ) may be added or dropped by the recognizer
+  if(b.length>2)best=Math.max(best,1-(wlev(a,b.slice(1))+.3)/Math.max(a.length,b.length-1));
+  if(a.length>2)best=Math.max(best,1-(wlev(a.slice(1),b)+.3)/Math.max(a.length-1,b.length));
+  return best;
+}
+const same=(s,t)=>sim(s,t)>=(snd(t).length<=2?0.7:0.6);
+
+/* ---------- test engine ---------- */
+let cur=null,busy=false;
+// cur: {a,b,pos,res:{}, hint:'fl'|'blank', show:bool, onDone, startPos, committed:{pos,res}}
+function startTest(a,b,opts={}){
+  cur={a,b,pos:a,res:{},hint:opts.hint||'blank',onDone:opts.onDone,title:opts.title||'',ctx:opts.ctx,heard:'',lastMove:Date.now(),helpLvl:0,partialPos:a,partialRes:{}};
+  drawTest();
+}
+function mark(k,r){cur.res[k]=r}
+function advanceTo(k,r){ // mark words from pos..k-1 unclear (skipped), k as r
+  for(let i=cur.pos;i<k;i++)if(!cur.res[i])cur.res[i]='unc';
+  cur.res[k]=r; cur.pos=k+1; cur.lastMove=Date.now(); cur.helpLvl=0;
+}
+function feed(tokens,commit){
+  let pos=cur.pos,miss=0; const res={};
+  for(let t=0;t<tokens.length&&pos<cur.b;t++){
+    const tk=tokens[t],two=t+1<tokens.length?tk+tokens[t+1]:null;
+    let hit=-1,used2=false;
+    for(let k=0;k<5&&pos+k<cur.b;k++){
+      const w=W[pos+k].t;
+      if(same(tk,w)){hit=k;break}
+      if(two&&same(two,w)&&snd(tk).length<snd(w).length){hit=k;used2=true;break}
+    }
+    if(hit>=0){for(let i=pos;i<pos+hit;i++)if(!cur.res[i])res[i]='unc';res[pos+hit]=cur.res[pos+hit]||'ok';pos+=hit+1;miss=0;if(used2)t++}
+    else if(++miss>=2){ // keep pace with him even when a word isn't recognized
+      if(!cur.res[pos])res[pos]='unc';pos++;miss=0;
+    }
+  }
+  if(commit){Object.assign(cur.res,res);if(pos>cur.pos){cur.pos=pos;cur.lastMove=Date.now();cur.helpLvl=0}cur.partialRes={};cur.partialPos=cur.pos}
+  else{cur.partialRes=res;cur.partialPos=pos}
+}
+function onHeard(text,final){
+  if(!cur)return;
+  if(final&&/[a-z]{2}/i.test(text)&&!/[\u05D0-\u05EA]/.test(text)){cur.eng=(cur.eng||0)+1;if(cur.eng>=2){dictHe=false;if(dict)dict.stop().catch(()=>{});flash('This device is hearing English, not Hebrew. Use the Knew it / Missed it buttons.');drawMic();return}}
+  const toks=text.trim().split(/\s+/).filter(Boolean);
+  cur.heard=final?((cur.heardF||'')+' '+text).trim().split(/\s+/).slice(-12).join(' '):((cur.heardF||'')+' '+text).trim().split(/\s+/).slice(-12).join(' ');
+  if(final)cur.heardF=cur.heard;
+  feed(toks,final); paintWords(); checkEnd();
+}
+function help(){ // first press: first letter; second: reveal word
+  if(!cur||cur.pos>=cur.b)return;
+  if(cur.helpLvl===0){cur.helpLvl=1;cur.res[cur.pos+'h']=1;paintWords();return}
+  const k=cur.pos; advanceTo(k,'miss'); speakWord(k); paintWords(); checkEnd();
+}
+function speakWord(k){ if(cur&&cur.say)play(k,k+1) }
+function selfOk(){if(!cur||cur.pos>=cur.b)return;advanceTo(cur.pos,cur.res[cur.pos+'h']?'unc':'ok');paintWords();checkEnd()}
+function selfPhrase(ok){ // mark rest of current chunk
+  if(!cur||cur.pos>=cur.b)return;const c=W[cur.pos].c,end=Math.min(cur.b,C[c].b);
+  for(let k=cur.pos;k<end;k++)advanceTo(k,ok?(cur.res[k+'h']?'unc':'ok'):'miss');paintWords();checkEnd();
+}
+let ticker=setInterval(()=>{ // auto help while listening
+  if(!cur||!listening||cur.pos>=cur.b)return;
+  const idle=Date.now()-cur.lastMove;
+  if(cur.partialPos>cur.pos)return;
+  if(idle>4500&&cur.helpLvl===0){cur.helpLvl=1;cur.res[cur.pos+'h']=1;paintWords()}
+  else if(idle>8000&&cur.helpLvl===1){help()}
+},500);
+let secT=setInterval(()=>{if(busy&&document.visibilityState==='visible'){dayLog().sec++;if(dayLog().sec%15===0)save()}},1000);
+function checkEnd(){
+  if(cur.pos<cur.b)return;
+  if(listening&&dict)dict.stop().catch(()=>{});
+  const errs={},cnt={miss:0,unc:0};
+  for(let k=cur.a;k<cur.b;k++){const r=cur.res[k];const ci=W[k].c;errs[ci]=(errs[ci]||0)+(r==='miss'?1:r==='unc'?.34:0);if(r==='miss')cnt.miss++;if(r==='unc')cnt.unc++}
+  const d=dayLog(); d.err+=cnt.miss;
+  const done=cur.onDone; const c=cur; c.finished=true; c.cnt=cnt; c.errs=errs;
+  drawTest();
+  if(done)done(c);
+}
+function wordHTML(k,state,hint){
+  const w=W[k].t; let cls='wd',txt=w;
+  if(state==='ok'||state==='unc'||state==='miss'){cls+=' '+state}
+  else if(state==='show'){}
+  else{ // hidden
+    if(hint==='fl'||state==='h'){cls+=' fl';txt=first(w)+'…'}
+    else cls+=' hid';
+  }
+  if(state==='cur')cls+=' cur';
+  return `<span class="${cls}" data-k="${k}">${esc(txt)}</span>`;
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function paintWords(){
+  const box=document.getElementById('words'); if(!box||!cur)return;
+  let h='';
+  if(cur.ctx){h+=`<span class="ctx">${esc(W.slice(cur.ctx[0],cur.ctx[1]).map(x=>x.t).join(' '))}</span> `}
+  for(let k=cur.a;k<cur.b;k++){
+    let st=cur.res[k]||cur.partialRes[k];
+    if(!st){
+      if(cur.peek)st='show';
+      else if(k===cur.pos&&cur.res[k+'h'])st='h';
+    }
+    let html=wordHTML(k,st,cur.hint);
+    if(k===cur.pos&&!cur.finished)html=html.replace('class="wd','class="wd cur');
+    h+=html+' ';
+  }
+  box.innerHTML=h;
+  const hd=document.getElementById('heard'); if(hd)hd.textContent=cur.heard?('Heard: '+cur.heard):'';
+  const pr=document.getElementById('tprog'); if(pr)pr.style.width=(100*(cur.pos-cur.a)/(cur.b-cur.a))+'%';
+}
+function drawMic(){
+  const m=document.getElementById('mic'); if(!m)return;
+  const ok=dict&&dictHe; m.hidden=!ok;
+  const n=document.getElementById('nomic'); if(n)n.hidden=!!ok;
+  m.classList.toggle('on',listening); m.textContent=listening?'Listening… tap to stop':'Say it (microphone)';
+}
+function toggleMic(){
+  if(!dict)return;
+  if(listening){dict.stop().catch(()=>{});return}
+  cur.lastMove=Date.now();
+  dict.start({language:'he-IL'}).catch(e=>{ if(e&&e.code==='unavailable'){dictHe=false;flash('Hebrew listening is not available here. Use the self-check buttons.')} else if(e&&e.code==='not_granted')flash('Microphone is blocked for this page. Use the self-check buttons.'); drawMic()});
+}
+function drawTest(){
+  const T=cur;
+  const res=T.finished?`<div class="card"><b>${T.cnt.miss===0&&T.cnt.unc===0?'Perfect!':T.cnt.miss===0?'Very good':'Done'}</b> · ${T.b-T.a} words · ${T.cnt.miss} needed help · ${T.cnt.unc} unclear</div>`:'';
+  slot.innerHTML=`
+   ${T.title?`<h2>${esc(T.title)}</h2>`:''}
+   <div class="bar" style="margin:6px 0 12px"><i id="tprog" style="width:0"></i></div>
+   <div id="words" class="he mid"></div>
+   <div class="heard" id="heard"></div>
+   ${res}
+   <div class="row" ${T.finished?'hidden':''} style="margin-top:10px">
+     <button class="btn pri mic" id="mic" hidden>Say it (microphone)</button>
+     <button class="btn" id="help">Next word</button><button class="btn" id="hearT">Hear this part</button>
+   </div>
+   <div ${T.finished?'hidden':''}>
+   <p class="note" id="nomic" style="margin:10px 0 4px">Say it out loud, then check yourself:</p>
+   <div class="row">
+     <button class="btn" id="okw">Knew this word</button>
+     <button class="btn" id="okp">Knew this phrase</button>
+     <button class="btn" id="badp">Missed this phrase</button>
+   </div>
+   <div class="row" style="margin-top:10px">
+     <label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="fl" ${T.hint==='fl'?'checked':''} style="min-height:0"> First-letter hints</label>
+     <label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="say" ${T.say?'checked':''} style="min-height:0"> Play the word when I need help</label>
+   </div></div>
+   <div class="row" style="margin-top:14px" id="after"></div>`;
+  bind('#mic',toggleMic);bind('#help',help);bind('#hearT',()=>{if(listening&&dict)dict.stop().catch(()=>{});play(T.a,T.b)});bind('#okw',selfOk);bind('#okp',()=>selfPhrase(true));bind('#badp',()=>selfPhrase(false));
+  const fl=document.getElementById('fl');if(fl)fl.onchange=()=>{T.hint=fl.checked?'fl':'blank';paintWords()};
+  const sy=document.getElementById('say');if(sy)sy.onchange=()=>{T.say=sy.checked};
+  paintWords();drawMic();
+}
+let slot=null;
+const bind=(sel,fn)=>{const e=document.querySelector(sel);if(e)e.onclick=fn};
+let flashT;function flash(m){const s=document.getElementById('sub');s.textContent=m;clearTimeout(flashT);flashT=setTimeout(setSub,5000)}
+
+/* ---------- views ---------- */
+const main=document.getElementById('main');
+let view='today';
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+function go(v){
+  if(busy&&v!==view&&!confirmLeave())return;
+  if(listening&&dict)dict.stop().catch(()=>{});
+  busy=false;cur=null;view=v;stopAudio();
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  render();
+}
+function confirmLeave(){return true}
+function setSub(){
+  const lw=learnedWords(),pct=Math.round(100*lw/TOTAL);
+  document.getElementById('sub').textContent=`${lw} of ${TOTAL} words learned (${pct}%) · goal ${fmtS(S.target)}, well before Pesach`+(db?'':' · offline, saved on this device');
+}
+function render(){setSub();({today:vToday,practice:vPractice,progress:vProgress,text:vText,settings:vSettings})[view]()}
+
+/* ---- Today ---- */
+function planToday(){
+  const t=today(),d=S.days[t]||{};
+  const dayOfWeek=dow(t);
+  const cap=dayOfWeek===5?300:110;
+  const rev=dueParas(cap);
+  const nw=(isLearnDay(t)&&!d.newDone)?newChunksFor(quota()):[];
+  return {rev,nw};
+}
+function vToday(){
+  const t=today(),d=S.days[t]||{},dw=dow(t);
+  if(dw===6){main.innerHTML=`<p class="done">Good Shabbos!</p><p>No practice today.</p>`;return}
+  const {rev,nw}=planToday();
+  const nWords=nw.reduce((s,c)=>s+C[c].b-C[c].a,0);
+  const rWords=rev.reduce((s,p)=>{const r=learnedRange(p);return s+(r?r[1]-r[0]:0)},0);
+  const allDone=nextNewChunk()<0;
+  const st=onTrack();
+  let h=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${fmt(t)}</h2>${chip(st)}</div>`;
+  if(!rev.length&&!nw.length){
+    h+=`<p class="done" style="margin-top:20px">${allDone?'You know the whole maamar!':'All done for today.'}</p>
+    <p>${allDone?'Keep it fresh: run through one אות a day until Pesach.':'Come back tomorrow for the next words.'}</p>
+    <div class="row"><button class="btn pri" id="extra">Extra practice</button>${!allDone&&isLearnDay(t)?'<button class="btn" id="ahead">Learn ahead</button>':''}</div>`;
+    main.innerHTML=h;
+    bind('#extra',()=>go('practice'));
+    bind('#ahead',()=>{const q=Math.max(8,quota());runSession([],newChunksFor(q))});
+    return;
+  }
+  h+=`<div class="card"><p style="margin:0 0 8px">About 10 minutes:</p><ol style="margin:0;padding-inline-start:22px">
+   ${rev.length?`<li><b>Review</b>: ${rev.length} paragraph${rev.length>1?'s':''} (${rWords} words) you learned before</li>`:''}
+   ${nw.length?`<li><b>New</b>: ${nWords} words in ${nw.length} short phrase${nw.length>1?'s':''}. Hear it, repeat it, then say it from memory.</li>`:''}
+   ${nw.length?`<li><b>Link it</b>: say the paragraph from the beginning through the new words</li>`:''}
+  </ol>
+  ${nw.length?`<p class="he mid" style="margin:12px 0 0">${esc(W.slice(C[nw[0]].a,Math.min(C[nw[0]].a+8,C[nw[nw.length-1]].b)).map(x=>x.t).join(' '))}…</p>`:''}
+  </div>
+  <button class="btn pri" id="go" style="width:100%;font-size:18px">Start today's session</button>
+  ${dw===5&&S.fri==='review'?'<p class="note">Friday is a review day: no new words, a bigger review.</p>':''}`;
+  main.innerHTML=h;
+  bind('#go',()=>runSession(rev,nw));
+}
+function chip(st){if(!st)return'';return `<span class="chip ${st.c}">${st.t}</span>`}
+function onTrack(){
+  const t=today(); if(t>S.target)return null;
+  const total=learnDays(S.start,S.target),done=learnDays(S.start,add(t,-1));
+  const expect=Math.round(TOTAL*done/Math.max(1,total)),lw=learnedWords(),diff=lw-expect;
+  if(diff>=-5)return{c:'g',t:diff>15?`Ahead by ${diff} words`:'On track'};
+  if(diff>=-40)return{c:'y',t:`Behind by ${-diff} words`};
+  return{c:'r',t:`Behind by ${-diff} words`};
+}
+
+/* session runner */
+function runSession(rev,nw){
+  busy=true;
+  const steps=[];
+  rev.forEach(p=>steps.push({k:'rev',p}));
+  nw.forEach((c,i)=>{steps.push({k:'learn',c}); const last=i===nw.length-1||C[nw[i+1]].p!==C[c].p; if(last)steps.push({k:'chain',c})});
+  let i=0;
+  const frame=()=>{
+    main.innerHTML=`<div class="steps">${steps.map((s,j)=>`<i class="${j<i?'d':''}"></i>`).join('')}</div><div id="slot"></div>`;
+    slot=document.getElementById('slot');
+  };
+  const next=()=>{
+    if(i>=steps.length){finish();return}
+    const s=steps[i];frame();
+    const after=fn=>{const a=document.getElementById('after');a.innerHTML=`<button class="btn pri" id="nx">${i+1<steps.length?'Next':'Finish'}</button><button class="btn" id="again">Try again</button>`;bind('#nx',()=>{fn&&fn();i++;next()});bind('#again',()=>{next()})};
+    if(s.k==='rev'){
+      const r=learnedRange(s.p);
+      startTest(r[0],r[1],{title:`Review · paragraph ${s.p+1}`,hint:'blank',onDone:c=>after(()=>{grade(c.errs);dayLog().rv+=r[1]-r[0];save()})});
+    } else if(s.k==='learn'){
+      learnStep(s.c,()=>{i++;next()});
+    } else {
+      const c=C[s.c],pa=P[c.p].a,a=Math.max(pa,c.b-45);
+      startTest(a,c.b,{title:'Link it: from the beginning',hint:'fl',ctx:a>pa?[pa,a]:null,onDone:x=>after(()=>{grade(x.errs);save()})});
+    }
+  };
+  const finish=()=>{
+    busy=false;
+    const d=dayLog(); if(nw.length)d.newDone=1; save();
+    main.innerHTML=`<p class="done">Well done, Zev!</p><p>${nw.length?`You learned ${nw.reduce((s,c)=>s+C[c].b-C[c].a,0)} new words today. `:''}You now know ${learnedWords()} of ${TOTAL} words.</p><div class="row"><button class="btn pri" id="home">Back to Today</button><button class="btn" id="pr">See progress</button></div>`;
+    bind('#home',()=>go('today'));bind('#pr',()=>go('progress'));setSub();
+  };
+  next();
+}
+function learnStep(ci,done){
+  const c=C[ci],prevC=ci>0&&C[ci-1].p===c.p?C[ci-1]:null;
+  const text=W.slice(c.a,c.b).map(x=>x.t).join(' ');
+  let stage=0,reps=0;
+  const draw=()=>{
+    if(stage===0){
+      slot.innerHTML=`<h2>New words · hear and repeat</h2>
+      ${prevC?`<p class="he ctx mid" style="margin:0">${esc(W.slice(prevC.a,prevC.b).map(x=>x.t).join(' '))}</p>`:''}
+      <p class="he big" style="margin:4px 0 16px">${esc(text)}</p>
+      <div class="row"><button class="btn" id="hear">Hear it</button><button class="btn" id="slow">Hear it slowly</button></div>
+      <p class="note" style="margin:16px 0 6px">Read it out loud 3 times. Tap a circle after each time.</p>
+      <div class="reps">${[1,2,3].map(n=>`<button class="${reps>=n?'d':''}" data-n="${n}" aria-label="Time ${n}">${n}</button>`).join('')}</div>
+      <div class="row" style="margin-top:16px"><button class="btn pri" id="nx" ${reps<3?'disabled style="opacity:.5"':''}>Now hide some words</button></div>`;
+      bind('#hear',()=>play(c.a,c.b));bind('#slow',()=>play(c.a,c.b,true));
+      document.querySelectorAll('.reps button').forEach(b=>b.onclick=()=>{reps=Math.max(reps,+b.dataset.n);draw()});
+      bind('#nx',()=>{if(reps>=3){stage=1;draw()}});
+    } else if(stage===1){
+      const ws=W.slice(c.a,c.b).map((x,i)=>i%2===1?`<span class="wd fl">${esc(first(x.t))}…</span>`:`<span class="wd">${esc(x.t)}</span>`).join(' ');
+      const ws2=W.slice(c.a,c.b).map((x,i)=>i===0?`<span class="wd">${esc(x.t)}</span>`:`<span class="wd fl">${esc(first(x.t))}…</span>`).join(' ');
+      slot.innerHTML=`<h2>Fill in the missing words</h2>
+      <p class="note">Say the whole phrase out loud. Then try with only first letters.</p>
+      <p class="he big" id="fz">${ws}</p>
+      <div class="row"><button class="btn" id="peek">Peek</button><button class="btn" id="hear">Hear it</button><button class="btn pri" id="nx">Only first letters</button></div>`;
+      let s2=false;
+      bind('#peek',()=>{document.getElementById('fz').textContent=text;setTimeout(()=>{const f=document.getElementById('fz');if(f)f.innerHTML=s2?ws2:ws},1500)});
+      bind('#hear',()=>play(c.a,c.b));
+      bind('#nx',()=>{if(!s2){s2=true;document.getElementById('fz').innerHTML=ws2;document.getElementById('nx').textContent='Say it from memory'}else{stage=2;draw()}});
+    } else {
+      // recall test, then mark learned
+      const t=today();
+      S.ch[ci]=S.ch[ci]||{d:t,iv:1,e:0,n:0,due:add(t,1)};
+      dayLog().nw+=c.b-c.a; save();
+      startTest(c.a,c.b,{title:'Now from memory',hint:'blank',ctx:prevC?[prevC.a,prevC.b]:null,onDone:x=>{
+        const a=document.getElementById('after');a.innerHTML=`<button class="btn pri" id="nx">Next</button><button class="btn" id="again">Practice it again</button>`;
+        bind('#nx',()=>{const e=Object.values(x.errs)[0]||0;S.ch[ci].e=e;S.ch[ci].iv=1;S.ch[ci].due=add(today(),1);save();done()});
+        bind('#again',()=>{stage=0;reps=0;draw()});
+      }});
+    }
+  };
+  draw();
+}
+
+/* ---- Practice ---- */
+function vPractice(){
+  const opts=[`<option value="learned">Everything I've learned so far</option>`];
+  ['א׳','ב׳','ג׳'].forEach(o=>opts.push(`<option value="ot:${o}">אות ${o} (whole)</option>`));
+  P.forEach((p,i)=>opts.push(`<option value="p:${i}">¶${i+1} · ${esc(W.slice(p.a,p.a+4).map(x=>x.t).join(' '))}…</option>`));
+  opts.push(`<option value="all">The whole maamar</option>`);
+  main.innerHTML=`<h2>Practice anything</h2>
+  <label for="rng">What to practice</label><select id="rng" style="width:100%">${opts.join('')}</select>
+  <label>How</label>
+  <div class="row">
+   <button class="btn" data-m="read">Read along</button>
+   <button class="btn" data-m="fl">Say it with first letters</button>
+   <button class="btn pri" data-m="blank">Test me (no hints)</button>
+  </div>
+  <p class="note" style="margin-top:14px">Tip: tap a paragraph in the Text tab to jump straight to it.</p>
+  <div id="slot"></div>`;
+  slot=document.getElementById('slot');
+  if(pendingRange){document.getElementById('rng').value=pendingRange;pendingRange=null}
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+    const v=document.getElementById('rng').value; let a,b2;
+    if(v==='learned'){const lw=W.findIndex(w=>!learned(w.c));a=0;b2=lw<0?TOTAL:lw;if(b2===0){flash('Nothing learned yet. Start with Today.');return}}
+    else if(v==='all'){a=0;b2=TOTAL}
+    else if(v.startsWith('ot:')){const ps=P.filter(p=>p.ot==='אות '+v.slice(3)||p.ot===v.slice(3)||p.ot.endsWith(v.slice(3)));a=ps[0].a;b2=ps[ps.length-1].b}
+    else{const p=P[+v.slice(2)];a=p.a;b2=p.b}
+    busy=true;
+    if(b.dataset.m==='read')readAlong(a,b2);
+    else startTest(a,b2,{hint:b.dataset.m,onDone:x=>{
+      const g={};Object.entries(x.errs).forEach(([ci,e])=>{if(S.ch[ci])g[ci]=e});grade(g);dayLog().rv+=b2-a;save();
+      document.getElementById('after').innerHTML=`<button class="btn pri" id="again">Again</button>`;bind('#again',()=>startTest(a,b2,{hint:b.dataset.m,onDone:cur.onDone}));
+    }});
+    slot.scrollIntoView({behavior:'smooth'});
+  });
+}
+let pendingRange=null;
+function readAlong(a,b){
+  const chunks=[];for(let k=a;k<b;){const c=C[W[k].c];chunks.push([Math.max(a,c.a),Math.min(b,c.b)]);k=c.b}
+  let i=0;
+  const draw=()=>{
+    slot.innerHTML=`<h2>Read along</h2><p class="he mid">${chunks.map(([x,y],j)=>`<span class="wd ${j===i?'ok':''}" data-j="${j}">${esc(W.slice(x,y).map(w=>w.t).join(' '))}</span>`).join(' ')}</p>
+    <div class="row"><button class="btn" id="pv">Previous phrase</button><button class="btn" id="hr">Hear this phrase</button><button class="btn" id="nx">Next phrase</button><button class="btn pri" id="all">Play from here to the end</button></div><p class="note">Recording from chabad.org. The highlight follows the reader.</p>`;
+    bind('#pv',()=>{i=Math.max(0,i-1);draw()});bind('#nx',()=>{i=Math.min(chunks.length-1,i+1);draw()});
+    bind('#hr',()=>play(chunks[i][0],chunks[i][1]));
+    bind('#all',()=>{const b=document.getElementById('all');if(b.dataset.on){stopAudio();b.dataset.on='';b.textContent='Play from here to the end';return}
+      b.dataset.on='1';b.textContent='Stop';
+      play(chunks[i][0],chunks[chunks.length-1][1],false,t=>{if(t<0){const x=document.getElementById('all');if(x){x.dataset.on='';x.textContent='Play from here to the end'}return}
+        let j=chunks.findIndex(([x,y])=>t<TM[y]-0.05);if(j<0)j=chunks.length-1;
+        if(j!==i){i=j;slot.querySelectorAll('[data-j]').forEach(e=>e.classList.toggle('ok',+e.dataset.j===i));const e=slot.querySelector(`[data-j="${i}"]`);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}})});
+    slot.querySelectorAll('[data-j]').forEach(e=>e.onclick=()=>{i=+e.dataset.j;draw()});
+  };draw();
+}
+
+/* ---- Progress ---- */
+function vProgress(){
+  const lw=learnedWords(),t=today(),st=onTrack();
+  const strong=W.filter(w=>level(w.c)>=3).length;
+  const days=Object.keys(S.days).sort(),streak=(()=>{let n=0,s=t;if(!S.days[s]||!S.days[s].sec)s=add(s,-1);while(true){if(dow(s)===6){s=add(s,-1);continue}const d=S.days[s];if(d&&(d.sec>30||d.nw||d.rv)){n++;s=add(s,-1)}else break}return n})();
+  const wk=[...Array(14)].map((_,j)=>add(t,j-13));
+  const mins=wk.map(s=>Math.round(((S.days[s]||{}).sec||0)/60));
+  const mx=Math.max(10,...mins);
+  const finish=projected();
+  let h=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Progress</h2>${chip(st)}</div>
+  <div class="stat card">
+   <div><b>${lw}</b><span>of ${TOTAL} words learned</span></div>
+   <div><b>${strong}</b><span>words solid (reviewed well)</span></div>
+   <div><b>${streak}</b><span>day streak (Shabbos skipped)</span></div>
+   <div><b>${fmtS(finish)}</b><span>projected finish · goal ${fmtS(S.target)}</span></div>
+  </div>
+  <div class="bar" style="height:16px"><i style="width:${100*lw/TOTAL}%"></i></div>
+  <h3>How well each phrase is known</h3>`;
+  ['א׳','ב׳','ג׳'].forEach(o=>{
+    const cs=C.map((c,i)=>i).filter(i=>P[C[i].p].ot.endsWith(o));
+    h+=`<div class="ot">אות ${o}</div><div class="strip">${cs.map(i=>`<i class="l${level(i)}" title="¶${C[i].p+1}"></i>`).join('')}</div>`;
+  });
+  h+=`<div class="legend"><span><i style="background:var(--slot)"></i>Not yet</span><span><i style="background:var(--bad)"></i>Needs work</span><span><i style="background:var(--warn)"></i>Learning</span><span><i style="background:light-dark(#8fd3c6,#2a7f73)"></i>Good</span><span><i style="background:var(--acc)"></i>Solid</span></div>
+  <h3>Minutes practiced, last 2 weeks</h3>
+  <div class="hist">${mins.map((m,j)=>`<div style="height:${100*m/mx}%" title="${fmtS(wk[j])}: ${m} min"></div>`).join('')}</div>
+  <div class="row muted" style="justify-content:space-between;font-size:13px"><span>${fmtS(wk[0])}</span><span>Today</span></div>
+  <h2>Schedule to ${fmtS(S.target)}</h2>
+  <p class="note">New words on ${S.fri==='learn'?'Sunday to Friday':'Sunday to Thursday'}${S.fri==='review'?', review on Friday':''}. After the goal date, review every day until Pesach (${fmtS(S.pesach)}).</p>
+  ${scheduleHTML()}`;
+  main.innerHTML=h;
+}
+function projected(){
+  let rem=TOTAL-learnedWords(),s=today(); if(rem<=0)return s;
+  const d=S.days[s]||{}; if(d.newDone)s=add(s,1);
+  const q=quota();let n=0;
+  while(rem>0&&n<400){if(isLearnDay(s))rem-=q;if(rem>0)s=add(s,1);n++}
+  return s;
+}
+function scheduleHTML(){
+  // simulate forward with current quota
+  let s=today(); const d0=S.days[s]||{}; if(d0.newDone)s=add(s,1);
+  const q=quota(); let k=W.findIndex(w=>!learned(w.c)); if(k<0)return '<p>Everything is learned. Just review until Pesach.</p>';
+  const weeks=[];let wkStart=null,wa=null,n=0;
+  while(k<TOTAL&&n<200){
+    if(isLearnDay(s)){
+      let w=0;const a=k;while(k<TOTAL&&w<q){const c=C[W[k].c];w+=c.b-k;k=c.b}
+      const ws=add(s,-dow(s));
+      if(wkStart!==ws){weeks.push({ws,a,b:k});wkStart=ws}else weeks[weeks.length-1].b=k;
+    }
+    s=add(s,1);n++;
+  }
+  return weeks.map(x=>`<div class="week"><div><b>Week of ${fmtS(x.ws)}</b><br><span class="note">words ${x.a+1}–${x.b} · ¶${W[x.a].p+1}–${W[x.b-1].p+1}</span></div><div class="he">${esc(W.slice(x.a,x.a+5).map(w=>w.t).join(' '))}…</div></div>`).join('');
+}
+
+/* ---- Text ---- */
+function vText(){
+  let h=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">The maamar</h2><button class="btn" id="pg">${showPages?'Show typed text':'Show booklet pages'}</button></div>`;
+  if(showPages){
+    h+=`<p class="note">Your booklet, with nekudos. Use it to check pronunciation.</p><div class="pages">${[1,2,3,4].map(n=>`<img src="${PAGES[n]||''}" alt=""Booklet page ${n}" loading="lazy">`).join('')}</div>`;
+  } else {
+    h+=`<p class="note">Tap any paragraph to practice it. Shading shows what still needs work.</p>`;
+    P.forEach((p,i)=>{
+      if(p.first)h+=`<div class="ot">${esc(p.ot)}</div>`;
+      h+=`<div class="para he mid" data-p="${i}">${W.slice(p.a,p.b).map((w,k)=>{const l=level(w.c);return `<span class="${l===0?'s0':l===1?'s1':l===2?'s2':''}">${esc(w.t)}</span>`}).join(' ')}</div>`;
+    });
+  }
+  main.innerHTML=h;
+  bind('#pg',()=>{showPages=!showPages;vText()});
+  main.querySelectorAll('[data-p]').forEach(e=>e.onclick=()=>{pendingRange='p:'+e.dataset.p;go('practice')});
+}
+let showPages=false;
+
+/* ---- Settings ---- */
+function vSettings(){
+  const popts=P.map((p,i)=>`<option value="${i}">¶${i+1} · ${esc(W.slice(p.a,p.a+4).map(x=>x.t).join(' '))}…</option>`).join('');
+  main.innerHTML=`<h2>Settings</h2>
+  <label for="tg">Know the whole maamar by</label><input type="date" id="tg" value="${S.target}">
+  <p class="note">Pesach begins the night of ${fmt(S.pesach)}. The time after this date is for review.</p>
+  <label for="fr">Fridays</label><select id="fr"><option value="review">Review only</option><option value="learn">New words too</option></select>
+  <label for="kn">Zev already knows it through…</label>
+  <div class="row"><select id="kn" style="flex:1"><option value="">(choose a paragraph)</option>${popts}</select><button class="btn" id="knb">Mark as known</button></div>
+  <h3 style="margin-top:28px">Today's numbers</h3>
+  <p class="note">${quota()} new words a day keeps you on schedule. Saving: ${db?'synced to every device that opens this link':'this device only right now (offline)'}.</p>
+  <h3 style="margin-top:28px">Start over</h3>
+  <button class="btn" id="rs">Erase all progress</button>`;
+  const fr=document.getElementById('fr');fr.value=S.fri;
+  fr.onchange=()=>{S.fri=fr.value;save();setSub()};
+  const tg=document.getElementById('tg');tg.onchange=()=>{if(/^\d{4}-\d\d-\d\d$/.test(tg.value)){S.target=tg.value;save();setSub()}};
+  bind('#knb',()=>{const v=document.getElementById('kn').value;if(v==='')return;const t=today();
+    ask(`Mark paragraphs 1–${+v+1} as learned? They will come up for review over the next days.`,()=>{C.forEach((c,i)=>{if(c.p<=+v&&!S.ch[i])S.ch[i]={d:t,iv:2,e:0,n:0,due:add(t,1+(i%4))}});save();flash('Marked as known.');setSub()})});
+  bind('#rs',()=>ask('Erase all of Zev\'s progress? This cannot be undone.',()=>{const k=S.target,f=S.fri;S=fresh();S.target=k;S.fri=f;save();render()}));
+}
+function ask(t,yes){const d=document.getElementById('dlg');document.getElementById('dlgT').textContent=t;document.getElementById('dlgY').onclick=()=>{d.close();yes()};document.getElementById('dlgN').onclick=()=>d.close();d.showModal()}
+
+render();
+}
+</script>
+</body></html>
