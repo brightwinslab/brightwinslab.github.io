@@ -284,7 +284,7 @@ const slug=n=>n.trim().toLowerCase().replace(/[^a-z0-9\u05d0-\u05ea]+/g,'-').rep
 let USER=null;try{USER=JSON.parse(localStorage.getItem('tanya41-user')||'null')}catch(e){}
 const docId=()=>'progress/tanya41/'+USER.id;
 const lkey=()=>'tanya41-v1-'+USER.id;
-const fresh=()=>({v:1,name:USER?USER.name:'',start:today(),target:add(today(),27),fri:'review',voice:'modern',ch:{},days:{},updated:0});
+const fresh=()=>({v:1,name:USER?USER.name:'',start:today(),target:add(today(),27),fri:'review',voice:'m',ch:{},days:{},updated:0});
 let S=fresh();
 let db=null,saving=false,pending=false,saveT=null;
 function save(){
@@ -580,16 +580,17 @@ function vWelcome(){
    <p>154 words, one small lamp at a time. About 10 minutes a day; Shabbos off.</p>
    <label for="wn">Your first name</label><input id="wn" maxlength="30" autocomplete="given-name" style="width:100%">
    <p class="note" style="margin:4px 0 0">Use the same name on every device to keep your progress together.</p>
+   <label for="wv">Pronunciation for listening</label><select id="wv" style="width:100%">${Object.entries(VOICES).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('')}</select>
    <label for="wd">Know it all by</label><input type="date" id="wd" value="${add(today(),27)}" min="${add(today(),3)}" style="width:100%">
    <p class="note" style="margin:4px 0 0">You can change this any time in Settings.</p>
    <button class="btn pri" id="wgo" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">Let's begin ✨</button></div>`;
   const n=document.getElementById('wn');n.focus();
   bind('#wgo',async()=>{const name=n.value.trim();if(!name){n.focus();n.style.borderColor='#d97a6c';return}
-    const d=document.getElementById('wd').value;
+    const d=document.getElementById('wd').value,wv=document.getElementById('wv').value;
     USER={name,id:slug(name)};try{localStorage.setItem('tanya41-user',JSON.stringify(USER))}catch(e){}
     document.querySelectorAll('nav.tabs').forEach(x=>x.hidden=false);
     mainEl.innerHTML='<p>Loading…</p>';busy=true;await startUser();busy=false;
-    if(!S.ch||!Object.keys(S.ch).length){S.name=name;if(/^\d{4}-\d\d-\d\d$/.test(d))S.target=d;S.start=today();save()}
+    if(!S.ch||!Object.keys(S.ch).length){S.name=name;if(/^\d{4}-\d\d-\d\d$/.test(d))S.target=d;S.start=today();S.voice=wv;save();loadVoice()}
     FX.play('rise');go('today')});
 }
 function setSub(){
