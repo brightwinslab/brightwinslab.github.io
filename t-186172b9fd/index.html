@@ -301,26 +301,68 @@ const lkey=(n=CHAP)=>n===41?'tanya41-v1-'+USER.id:'tanya-v1-'+USER.id+'-'+n;
 const defTarget=w=>add(today(),Math.max(10,Math.ceil(w/12*7/5.5)));
 const fresh=()=>({v:1,name:USER?USER.name:'',start:today(),target:defTarget(TOTAL),fri:'review',voice:'m',ch:{},days:{},updated:0});
 let S=fresh();
+/* ---------- merging: two devices add to each other's progress instead of replacing it ---------- */
+// Each phrase (and the settings as a group) carries the time it last changed, so the newer one wins piece by piece.
+const chSig=c=>[c.d,c.iv,c.e,c.n||0,c.due].join('|');
+const setSig=o=>[o.name,o.target,o.fri,o.voice,o.start,o.setup||0].join('|');
+let seenCh={},seenSet='';
+function mark(){seenCh={};for(const k in S.ch)seenCh[k]=chSig(S.ch[k]);seenSet=setSig(S)}
+function stamp(){const n=Date.now();for(const k in S.ch){const g=chSig(S.ch[k]);if(seenCh[k]!==g){S.ch[k].m=n;seenCh[k]=g}}if(setSig(S)!==seenSet){S.sm=n;seenSet=setSig(S)}}
+const newer=(x,y)=>{const d=(x.m||0)-(y.m||0)||(x.n||0)-(y.n||0);return d?d>0:x.due>=y.due};
+function merge(a,b){ // a is kept where the two are equal
+  const [hi,lo]=(b.updated||0)>(a.updated||0)?[b,a]:[a,b],out=JSON.parse(JSON.stringify(hi));
+  const rst=Math.max(a.rst||0,b.rst||0);if(rst)out.rst=rst; // "Erase all progress" also erases older progress elsewhere
+  const st=(a.sm||0)===(b.sm||0)?hi:(a.sm||0)>(b.sm||0)?a:b;
+  ['name','target','fri','voice','start','setup','sm'].forEach(k=>{if(st[k]!==undefined)out[k]=st[k]});
+  out.ch={};out.days={};
+  [hi,lo].forEach(o=>{
+    const old=(o.rst||0)<rst;
+    for(const k in o.ch||{}){const c=o.ch[k];if(old&&(c.m||0)<=rst)continue;if(!out.ch[k]||!newer(out.ch[k],c))out.ch[k]={...c}}
+    if(!old)for(const k in o.days||{}){const d=o.days[k],e=out.days[k]=out.days[k]||{};for(const f in d)e[f]=Math.max(e[f]||0,d[f]||0)}
+  });
+  return out;
+}
+const progSig=o=>JSON.stringify([Object.keys(o.ch||{}).map(k=>k+':'+chSig(o.ch[k])),Object.keys(o.days||{}).sort().map(k=>[k,...['sec','nw','rv','err','newDone'].map(f=>(o.days[k]||{})[f]||0)]),setSig(o),o.rst||0]);
+function take(r){ // fold what another device saved into S
+  const was=progSig(S);S=merge(S,r);mark();
+  try{S.lw=learnedWords();S.total=TOTAL}catch(e){}
+  try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}
+  return progSig(S)!==was;
+}
 let db=null,saving=false,pending=false,saveT=null;
 function save(){
-  S.updated=Date.now();try{S.lw=learnedWords();S.total=TOTAL}catch(e){}
+  stamp();S.updated=Date.now();try{S.lw=learnedWords();S.total=TOTAL}catch(e){}
   try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}
   clearTimeout(saveT);saveT=setTimeout(push,1200);
 }
 async function push(){
   if(!db||!USER)return; if(saving){pending=true;return}
-  saving=true;
-  try{await db.doc(docId()).set(JSON.parse(JSON.stringify(S)))}catch(e){console.log('save failed',e)}
+  saving=true;const id=docId();
+  try{
+    const snap=await db.doc(id).get(),r=snap.exists&&snap.data();
+    if(USER&&docId()===id){
+      if(r&&r.v===1&&take(r)&&!busy)setSub();
+      if(!r||r.v!==1||progSig(S)!==progSig(r))await SBDB.doc(id).set(JSON.parse(JSON.stringify(S)));
+    }
+  }catch(e){console.log('save failed',e)}
   saving=false; if(pending){pending=false;push()}
 }
+// coming back to a page left open: pick up what was done on another device
+document.addEventListener('visibilitychange',async()=>{
+  if(document.visibilityState!=='visible'||!db||!USER||busy||saving||needSetup)return;
+  const id=docId();
+  try{const snap=await db.doc(id).get(),r=snap.exists&&snap.data();
+    if(r&&r.v===1&&USER&&docId()===id&&!busy&&take(r)&&(view==='today'||view==='progress'))render();
+  }catch(e){}
+});
 async function startUser(){
   S=fresh();
   try{const l=JSON.parse(localStorage.getItem(lkey())||'null');if(l&&l.v===1)S=l}catch(e){}
-  db=null;
+  mark();db=null;
   try{
     const snap=await SBDB.doc(docId()).get();
     db=SBDB;
-    if(snap.exists){const r=snap.data(); if(r&&r.v===1&&(r.updated||0)>(S.updated||0)){S=JSON.parse(JSON.stringify(r));try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}}else if((S.updated||0)>(r.updated||0))push()}
+    if(snap.exists){const r=snap.data();if(r&&r.v===1){if(S.updated)take(r);else{S=JSON.parse(JSON.stringify(r));mark();try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}}if(progSig(S)!==progSig(r))push()}else if(S.updated)push()}
     else push();
   }catch(e){console.log('db',e)}
   try{const pv=localStorage.getItem('tanya-voice-'+USER.id);if(pv&&!S.updated)S.voice=pv;if(S.voice==='modern'&&!localStorage.getItem('tanya-vmig-'+USER.id)){S.voice='m';localStorage.setItem('tanya-vmig-'+USER.id,'1')}}catch(e){}
@@ -416,15 +458,18 @@ const SC={ב:'B',ו:'',פ:'P',ג:'G',ד:'D',ז:'Z',ח:'K',כ:'K',ק:'K',ט:'T',�
 const snd=s=>{const x=strip(s);let o='';for(const c of x){const v=SC[c];if(v===undefined)continue;if(v&&o[o.length-1]!==v)o+=v}return o};
 const near={TS:.3,ST:.3,SZ:.4,ZS:.4,CS:.4,SC:.4,TD:.5,DT:.5,BP:.4,PB:.4,KG:.5,GK:.5,MN:.5,NM:.5,BV:.3};
 function wlev(a,b){const m=a.length,n=b.length;let p=[];for(let j=0;j<=n;j++)p[j]=j;for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++){const x=a[i-1],y=b[j-1];q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(x===y?0:(near[x+y]??1)))}p=q}return p[n]}
+// opposites that sound close to the matcher; one is never accepted for the other
+const OPP=[[/^[והבלמשכד]*אי?סור(ה|ות|ימ|י|יה)?$/,/^[והבלמשכד]*(מותר|היתר)(ת|ות|ימ|י|יה)?$/]];
 function sim(spoken,target){
   if(lenient(target))return 1;
   const a=snd(spoken),b=snd(target);
   if(!b)return strip(spoken)===strip(target)?1:0;
   if(!a)return 0;
   if(a===b)return 1;
+  if(OPP.some(([x,y])=>x.test(strip(spoken))&&y.test(strip(target))||y.test(strip(spoken))&&x.test(strip(target))))return 0;
   let best=1-wlev(a,b)/Math.max(a.length,b.length);
-  if(b.length>2)best=Math.max(best,1-(wlev(a,b.slice(1))+.3)/Math.max(a.length,b.length-1));
-  if(a.length>2)best=Math.max(best,1-(wlev(a.slice(1),b)+.3)/Math.max(a.length-1,b.length));
+  // a dropped or added prefix letter (ב, ל, מ, ש…) is forgiven only when the rest of the word sounds the same
+  if(b.length>2&&a===b.slice(1)||a.length>2&&a.slice(1)===b)best=Math.max(best,1-.3/Math.min(a.length,b.length));
   return best;
 }
 const same=(s,t)=>sim(s,t)>=(snd(t).length<=2?0.7:0.6);
@@ -455,7 +500,7 @@ function align(){
       if(k>=2){const nt=toks[t+(u2?2:1)];if(pos+k+1<cur.b&&!(nt&&same(nt,W[pos+k+1].t))&&t+(u2?2:1)<toks.length)continue}
       hit=k;used2=u2;break;
     }
-    if(hit>=0){for(let i=pos;i<pos+hit;i++)res[i]='unc';res[pos+hit]='ok';pos+=hit+1;if(used2)t++}
+    if(hit>=0){for(let i=pos;i<pos+hit;i++)res[i]='unc';res[pos+hit]=cur.res[(pos+hit)+'h']?'unc':'ok';pos+=hit+1;if(used2)t++}
   }
   for(let k=cur.alignStart;k<cur.b;k++){if(res[k])cur.res[k]=res[k];else delete cur.res[k]}
   if(pos!==cur.pos){if(pos>cur.pos){cur.lastMove=Date.now();cur.helpLvl=0}cur.pos=pos}
@@ -722,7 +767,7 @@ function runSession(rev,nw){
     const s=steps[i];frame();
     const after=fn=>{const a=document.getElementById('after');a.innerHTML=`<button class="btn pri" id="nx">${i+1<steps.length?'Next':'Finish'}</button><button class="btn" id="again">Try again</button>`;bind('#nx',()=>{fn&&fn();i++;next()});bind('#again',()=>{next()})};
     if(s.k==='rev'){
-      const r=learnedRange(s.p);
+      const r=learnedRange(s.p);if(!r){i++;next();return}
       startTest(r[0],r[1],{title:`Review · part ${s.p+1} of ${G}`,hint:'blank',onDone:c=>after(()=>{grade(c.errs);dayLog().rv+=r[1]-r[0];save()})});
     } else if(s.k==='learn'){
       learnStep(s.c,()=>{i++;next()});
@@ -783,12 +828,12 @@ function learnStep(ci,done){
       bind('#hear',()=>play(c.a,c.b));
       bind('#nx',()=>{FX.play('whoosh');if(!s2){s2=true;document.getElementById('fz').innerHTML=ws2;document.getElementById('nx').textContent='Say it from memory →'}else{stage=2;draw()}});
     } else {
-      const t=today();
-      S.ch[ci]=S.ch[ci]||{d:t,iv:1,e:0,n:0,due:add(t,1)};
-      dayLog().nw+=c.b-c.a; save();
       startTest(c.a,c.b,{title:'Now from memory',hint:'blank',ctx:prevC?[prevC.a,prevC.b]:null,onDone:x=>{
+        // counts as learned only now, once the memory test is finished
+        const t=today();if(!S.ch[ci]){S.ch[ci]={d:t,n:0};dayLog().nw+=c.b-c.a}
+        Object.assign(S.ch[ci],{iv:1,e:Object.values(x.errs)[0]||0,due:add(t,1)});save();
         const a=document.getElementById('after');a.innerHTML=`<button class="btn pri" id="nx">Next</button><button class="btn" id="again">Practice it again</button>`;
-        bind('#nx',()=>{const e=Object.values(x.errs)[0]||0;S.ch[ci].e=e;S.ch[ci].iv=1;S.ch[ci].due=add(today(),1);save();done()});
+        bind('#nx',()=>done());
         bind('#again',()=>{stage=0;reps=0;draw()});
       }});
     }
@@ -892,7 +937,7 @@ function scheduleHTML(){
 
 /* ---- Text ---- */
 function vText(){
-  let h=`<h2>תניא · פרק מ״א</h2><p class="note">Tap a paragraph to practice it. Shading shows what still needs work. Source: Kehot edition (via Sefaria).</p>`;
+  let h=`<h2>תניא · פרק ${HEB[CHAP]}</h2><p class="note">Tap a paragraph to practice it. Shading shows what still needs work. Source: Kehot edition (via Sefaria).</p>`;
   P.forEach((p,i)=>{h+=`<div class="para he mid" data-p="${i}">${W.slice(p.a,p.b).map(w=>{const l=level(w.c);return `<span class="${missed(w.c)?'s9':l===0?'s0':l===1?'s1':l===2?'s2':''}">${esc(w.t)}</span>`}).join(' ')}</div>`});
   mainEl.innerHTML=h;
   mainEl.querySelectorAll('[data-p]').forEach(e=>e.onclick=()=>{pendingRange='p:'+e.dataset.p;go('practice')});
@@ -923,7 +968,7 @@ function vSettings(){
   const tg=document.getElementById('tg');tg.onchange=()=>{if(/^\d{4}-\d\d-\d\d$/.test(tg.value)){S.target=tg.value;save();setSub();const q=document.getElementById('tgq');if(q)q.textContent=quota()}};tg.oninput=tg.onchange;
   bind('#knb',()=>{const v=document.getElementById('kn').value;if(v==='')return;const t=today();
     ask(`Mark paragraphs 1–${+v+1} as learned? They will come up for review over the next days.`,()=>{C.forEach((c,i)=>{if(c.p<=+v&&!S.ch[i])S.ch[i]={d:t,iv:2,e:0,n:0,due:add(t,1+(i%4))}});save();flash('Marked as known.');setSub()})});
-  bind('#rs',()=>ask('Erase all of '+NAME()+'\'s progress? This cannot be undone.',()=>{const k=S.target,f=S.fri,v=S.voice;S=fresh();S.target=k;S.fri=f;S.voice=v;save();render()}));
+  bind('#rs',()=>ask('Erase all of '+NAME()+'\'s progress? This cannot be undone.',()=>{const k=S.target,f=S.fri,v=S.voice;S=fresh();mark();S.rst=Date.now();S.target=k;S.fri=f;S.voice=v;save();render()}));
   bind('#sw',()=>ask('Switch to a different person on this device? '+NAME()+'\'s progress stays saved under the name '+NAME()+'.',()=>{try{localStorage.removeItem('tanya41-user')}catch(e){}USER=null;db=null;render()}));
   const vc=document.getElementById('vc');if(vc){vc.value=VOICES[S.voice]?S.voice:Object.keys(VOICES)[0];vc.onchange=()=>{S.voice=vc.value;try{localStorage.setItem('tanya-voice-'+USER.id,vc.value)}catch(x){}save();loadVoice().then(()=>{if(auOK)play(0,C[0].b)})}}
   const nm=document.getElementById('nm');if(nm)nm.onchange=()=>{const v=nm.value.trim();if(v){S.name=v;save();setSub()}};
