@@ -144,6 +144,8 @@ dialog::backdrop{background:rgba(5,10,30,.5)}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:50}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,0);background:var(--navy);color:var(--gold);border:2px solid var(--gold);font:800 24px Rubik,sans-serif;padding:10px 24px;border-radius:40px;z-index:51;animation:toast 1.4s forwards;pointer-events:none;white-space:nowrap}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,20px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+.pace{display:flex;align-items:center;gap:14px}.pace input{flex:1;padding:0;border:0;background:none;accent-color:#e0b04a;min-height:48px}.pace output{font:800 34px/1 Rubik,sans-serif;color:#ffd768;min-width:1.4em;text-align:center}
+.promise{background:rgba(255,215,104,.1);border:1px solid rgba(224,176,74,.55);border-radius:14px;padding:12px 14px;margin:6px 0 10px;font-size:17px;line-height:1.45}.promise b{color:#ffd768}.promise span{font-size:15px;opacity:.92}
 .msg{position:fixed;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));max-width:480px;margin:auto;background:#0e1733;color:#fff;border:2px solid var(--gold);border-radius:14px;padding:12px 16px;font-size:15px;z-index:60}.msg:empty{display:none}
 .tag{display:inline-block;font:700 13px Rubik,sans-serif;color:var(--gold2);border:1px solid var(--gold);border-radius:8px;padding:1px 8px}
 h2:focus{outline:none}
@@ -455,7 +457,28 @@ function isYT(s){if(s in ytMemo)return ytMemo[s];let y=false;try{const o={};HFMT
 const isRest=s=>dow(s)===6||isYT(s);
 const restHTML=()=>`<p class="done">${dow(today())===6?'Good Shabbos!':'Good Yom Tov!'}</p><p>Nothing is scheduled today. Your place is kept, and your streak is safe.</p><div class="card path">${pathSVG()}</div>`;
 const isLearnDay=s=>{const d=dow(s);return !isRest(s)&&!(d===5&&S.fri!=='learn')};
-function perDayNote(inp,out){const i=document.getElementById(inp),o=document.getElementById(out);if(!i||!o)return;const f=()=>{const d=i.value;if(!goalOK(d)){o.textContent='Pick a date at least 3 days from now.';return}const n=Math.max(1,learnDays(today(),d));o.textContent='About '+Math.ceil(TOTAL/n)+' new words a day ('+n+' learning days).'+(TOTAL/n>40?' That is a lot. A later date will be easier.':'')};i.addEventListener('input',f);i.addEventListener('change',f);f()}
+/* words a day <-> goal date, with what that adds up to */
+const CWORDS=[621,585,308,601,442,484,687,392,488,496,324,692]; // words in chapters 1-12
+const paceHTML=()=>`<label for="pw">New words a day</label>
+   <div class="pace"><input type="range" id="pw" min="5" max="40" step="1" value="13"><output id="pn" for="pw">13</output></div>
+   <div class="promise" id="pp" aria-live="polite"></div>
+   <label for="pd">Or pick the date to know it by</label><input type="date" id="pd" min="${add(today(),3)}" style="width:100%">
+   <p class="note" style="margin:4px 0 0">New words are Sunday to Thursday, with review on Friday. You can change the date any time in Settings.</p>`;
+function dateFor(w){let s=today(),left=TOTAL;for(let i=0;i<3650;i++){if(isLearnDay(s))left-=w;if(left<=0)break;s=add(s,1)}const m=add(today(),3);return s<m?m:s}
+function yearLine(w){
+  const got=w*learnDays(today(),add(today(),364)),all=CWORDS.reduce((a,b)=>a+b,0);
+  if(got>=all){const d=Math.ceil(all/w);let s=today(),n=0;while(n<d){if(isLearnDay(s))n++;s=add(s,1)}const mo=Math.max(1,Math.round((pd(s)-pd(today()))/2.63e9));return mo>=12?'the first 12 chapters in a year':`the first 12 chapters in about ${mo} months`}
+  let n=0,x=0;while(n<12&&x+CWORDS[n]<=got)x+=CWORDS[n++];return `${n} chapter${n===1?'':'s'} in a year`;
+}
+function pace(w0){
+  const w=document.getElementById('pw'),d=document.getElementById('pd'),show=()=>{
+    const ok=goalOK(d.value),n=ok?Math.ceil(TOTAL/Math.max(1,learnDays(today(),d.value))):0,far=ok&&d.value.slice(0,4)!==today().slice(0,4);
+    document.getElementById('pn').textContent=w.dataset.by==='date'&&ok?n:w.value;
+    document.getElementById('pp').innerHTML=!ok?'Pick a date at least 3 days from now.':`You'll know <b>${CHAP===41?'the opening of chapter 41':'chapter '+CHAP}</b> by <b>${fmtS(d.value)}${far?', '+d.value.slice(0,4):''}</b>.<br><span>${n>40?'That is a lot for one day. A later date will be easier.':'Keep this pace from chapter 1 and you\'d know <b>'+yearLine(w.dataset.by==='date'?n:+w.value)+'</b>.'}</span>`};
+  w.oninput=()=>{w.dataset.by='';d.value=dateFor(+w.value);show()};
+  d.onchange=d.oninput=()=>{w.dataset.by='date';if(goalOK(d.value))w.value=Math.ceil(TOTAL/Math.max(1,learnDays(today(),d.value)));show()};
+  if(w0)w.value=w0;w.oninput();
+}
 function learnDays(from,to){let n=0;for(let s=from;s<=to;s=add(s,1))if(isLearnDay(s))n++;return n}
 const nextNewChunk=()=>{for(let i=0;i<C.length;i++)if(!learned(i))return i;return -1};
 function quota(){
@@ -777,12 +800,11 @@ function vSetup(){
   mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">Start chapter ${CHAP}</h2>
    <p class="he big" style="text-align:center;margin:6px 0">${esc(words(0,Math.min(5,TOTAL)))}…</p>
    <p>${TOTAL} words in ${C.length} phrases (lamps).</p>
-   <label for="sd">Know chapter ${CHAP} by</label><input type="date" id="sd" value="${defTarget(TOTAL)}" min="${add(today(),3)}" style="width:100%">
-   <p class="note" style="margin:4px 0 0"><span id="sdq"></span> You can change the date any time in Settings.</p>
+   ${paceHTML()}
    <button class="btn pri" id="sgo" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">Start ✨</button>
    <button class="btn" id="sback" style="width:100%;margin-top:10px">Pick a different chapter</button></div>`;
-  perDayNote('sd','sdq');
-  bind('#sgo',()=>{const d=document.getElementById('sd').value;if(!goalOK(d)){flash('Pick a date at least 3 days from now.');return}S.target=d;S.start=today();S.setup=1;needSetup=false;save();FX.play('rise');go('today')});
+  pace();
+  bind('#sgo',()=>{const d=document.getElementById('pd').value;if(!goalOK(d)){flash('Pick a date at least 3 days from now.');return}S.target=d;S.start=today();S.setup=1;needSetup=false;save();FX.play('rise');go('today')});
   bind('#sback',()=>{needSetup=false;go('chapters')});
 }
 let chapInfo=null;
@@ -880,16 +902,14 @@ function vWelcome(){
    <label for="wc">Start with</label><select id="wc" style="width:100%">${CHAPS.map(n=>`<option value="${n}" ${n===CHAP?'selected':''}>Chapter ${n}${n===41?' (opening, 154 words)':''}</option>`).join('')}</select>
    <label for="wn">Your first name</label><input id="wn" maxlength="30" autocomplete="given-name" style="width:100%">
    <div ${Object.keys(VOICES).length?'':'hidden'}><label for="wv">Pronunciation for listening</label><select id="wv" style="width:100%">${Object.entries(VOICES).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('')}</select></div>
-   <label for="wd">Know this chapter by</label><input type="date" id="wd" value="${defTarget(TOTAL)}" min="${add(today(),3)}" style="width:100%">
-   <p class="note" style="margin:4px 0 0"><span id="wdq"></span> You can change this any time in Settings.</p>
+   ${paceHTML()}
    <button class="btn pri" id="wgo" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">Let's begin ✨</button></div>`;
-  document.getElementById('wd').addEventListener('change',e=>{e.target.dataset.set=1});
-  perDayNote('wd','wdq');
+  pace();
   const n=document.getElementById('wn');n.focus();
-  document.getElementById('wc').onchange=e=>{try{localStorage.setItem('tanya-welcome',JSON.stringify({name:n.value,wv:document.getElementById('wv').value,d:document.getElementById('wd').dataset.set?document.getElementById('wd').value:''}))}catch(x){}switchChapter(+e.target.value)};
-  try{const pre=JSON.parse(localStorage.getItem('tanya-welcome')||'null');if(pre){n.value=pre.name||'';if(pre.wv)document.getElementById('wv').value=pre.wv;if(pre.d){const w=document.getElementById('wd');w.value=pre.d;w.dataset.set=1;w.dispatchEvent(new Event('input'))}localStorage.removeItem('tanya-welcome')}}catch(x){}
+  document.getElementById('wc').onchange=e=>{try{localStorage.setItem('tanya-welcome',JSON.stringify({name:n.value,wv:document.getElementById('wv').value,w:document.getElementById('pw').value}))}catch(x){}switchChapter(+e.target.value)};
+  try{const pre=JSON.parse(localStorage.getItem('tanya-welcome')||'null');if(pre){n.value=pre.name||'';if(pre.wv)document.getElementById('wv').value=pre.wv;if(pre.w)pace(pre.w);localStorage.removeItem('tanya-welcome')}}catch(x){}
   bind('#wgo',async()=>{const name=n.value.trim();if(!name){n.focus();n.style.borderColor='#d97a6c';return}
-    const d=document.getElementById('wd').value,wv=document.getElementById('wv').value;if(!goalOK(d)){flash('Pick a date at least 3 days from now.');return}
+    const d=document.getElementById('pd').value,wv=document.getElementById('wv').value;if(!goalOK(d)){flash('Pick a date at least 3 days from now.');return}
     keepUser(name);
     document.querySelectorAll('nav.tabs').forEach(x=>x.hidden=false);
     mainEl.innerHTML='<p>Loading…</p>';busy=true;await startUser();busy=false;
