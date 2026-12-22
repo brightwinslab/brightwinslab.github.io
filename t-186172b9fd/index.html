@@ -227,6 +227,29 @@ async function token(){
     }finally{refreshing=null}
   })());
 }
+/* fingerprint or face sign-in (passkeys, run by Supabase). The buttons stay hidden until it is switched on there and the device can do it. */
+const PK=(()=>{
+  const u2b=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),b2u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
+  const list=a=>(a||[]).map(c=>({...c,id:u2b(c.id)}));
+  const plain=c=>{if(typeof c.toJSON==='function')try{return c.toJSON()}catch(e){}
+    const o={id:c.id,rawId:c.id,type:'public-key',clientExtensionResults:c.getClientExtensionResults(),response:{}};for(const k of ['attestationObject','clientDataJSON','authenticatorData','signature','userHandle'])if(c.response[k])o.response[k]=b2u(c.response[k]);return o};
+  const post=async(path,body,tok)=>{const r=await authPost('passkeys/'+path,body,tok),j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error_code||'server');e.code=j.error_code;throw e}return j};
+  let ready=null;
+  return{label:ios?'Face ID or Touch ID':'fingerprint or face',
+    ok:()=>ready||(ready=(async()=>{try{if(!window.PublicKeyCredential||!navigator.credentials||!await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())return false;
+      const r=await fetch(SB+'/auth/v1/settings',{headers:{apikey:AK}});if(!r.ok)throw 0;return !!(await r.json()).passkeys_enabled}catch(e){ready=null;return false}})()),
+    async add(){const tok=await token(),j=await post('registration/options',{},tok),o=j.options.publicKey||j.options;
+      const c=await navigator.credentials.create({publicKey:{...o,challenge:u2b(o.challenge),user:{...o.user,id:u2b(o.user.id)},excludeCredentials:list(o.excludeCredentials)}});
+      await post('registration/verify',{challenge_id:j.challenge_id,credential:plain(c)},tok);try{localStorage.setItem('tanya-pk','1')}catch(e){}},
+    async signIn(){const j=await post('authentication/options'),o=j.options.publicKey||j.options;
+      const c=await navigator.credentials.get({publicKey:{...o,challenge:u2b(o.challenge),allowCredentials:list(o.allowCredentials)}});
+      const s=await post('authentication/verify',{challenge_id:j.challenge_id,credential:plain(c)});keepSess(s.session||s);try{localStorage.setItem('tanya-pk','1')}catch(e){}},
+    async all(){const r=await fetch(SB+'/auth/v1/passkeys',{headers:await AH()});if(!r.ok)throw new Error('list');const j=await r.json();return Array.isArray(j)?j:j.passkeys||[]},
+    async del(id){const r=await fetch(SB+'/auth/v1/passkeys/'+encodeURIComponent(id),{method:'DELETE',headers:await AH()});if(!r.ok)throw new Error('delete')},
+    why:(e,add)=>e.name==='InvalidStateError'||e.code==='webauthn_credential_exists'?'It is already on for this device.':e.name==='NotAllowedError'||e.name==='AbortError'?(add?'It was not turned on. You can try again any time.':'That did not sign you in. If you have not turned this on yet, sign in by email first.'):
+      e.code==='webauthn_credential_not_found'?'That one is no longer connected to an account. Please sign in by email.':e.code==='too_many_passkeys'?'Your account has the most devices it can hold. Remove one first.':'That did not work. Please try again'+(add?'.':', or sign in by email.')};
+})();
 const PT=SB+'/rest/v1/tanya_progress';
 const AH=async()=>({apikey:AK,Authorization:'Bearer '+await token()});
 const SBDB={doc:n=>({
@@ -897,10 +920,15 @@ function vSign(){
      <ul class="tags"><li><b>13 words a day</b>6 chapters of Tanya by heart in a year</li><li><b>25 words a day</b>The first 12 chapters by heart in a year</li></ul>
      <h3 style="font-size:20px;color:#fff;margin:22px 0 6px">Sign in or sign up</h3>
      <p style="margin-top:0">${OLD?'The app now has private accounts. Sign in once, and the progress on this device can come with you.':'<b>Already have an account?</b> Enter the same email and your progress comes back.<br><b>New here?</b> Enter your email and we’ll set you up. No password needed.'}</p>
+     <div id="pkb" hidden><button class="btn" id="pks" style="width:100%;min-height:56px;font-size:18px">Sign in with ${PK.label}</button>
+     <p class="note" id="pkm" role="status" style="margin:8px 0 14px">Works if you turned it on before. Otherwise, use your email.</p></div>
      <label for="em">Your email</label><input id="em" type="email" inputmode="email" autocomplete="email" maxlength="200" value="${esc(email)}" style="width:100%">
      <p class="note" id="smsg" role="status" style="margin:6px 0 0">We keep your email, name and progress only to run your account.</p>
      <button class="btn pri" id="sgn" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">Email me a sign-in code</button></div>`;
     const i=document.getElementById('em'),b=document.getElementById('sgn');
+    PK.ok().then(ok=>{const d=document.getElementById('pkb');if(!ok||!d)return;d.hidden=false;const k=document.getElementById('pks'),m=document.getElementById('pkm');let used=false;try{used=!!localStorage.getItem('tanya-pk')}catch(e){}
+      if(used){k.classList.add('pri');b.classList.remove('pri')}
+      k.onclick=async()=>{k.disabled=true;m.style.color='';m.textContent='Checking…';try{await PK.signIn()}catch(e){k.disabled=false;m.textContent=PK.why(e);m.style.color='#ff9d8f';return}await signedIn()}});
     b.onclick=async()=>{email=i.value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email)){msg(ERR.email,1);i.focus();return}
       b.disabled=true;msg('Sending…');const e=await send();b.disabled=false;if(e&&e!==ERR.wait){msg(e,1);return}step2()};
     i.onkeydown=e=>{if(e.key==='Enter')b.click()};
@@ -918,9 +946,18 @@ function vSign(){
       try{const r=await authPost('verify',{type:'email',email,token:code});
         if(!r.ok){b.disabled=false;msg(r.status===429?'Too many tries. Please wait a few minutes.':'That code did not work. Check it, or send a new one.',1);return}
         keepSess(await r.json())}catch(e){b.disabled=false;msg('No connection. Check the internet and try again.',1);return}
+      if(await PK.ok()&&!(await PK.all().catch(()=>[1])).length){step3();return}
       await signedIn()};
     i.onkeydown=e=>{if(e.key==='Enter')b.click()};
     bind('#oth',step1);bind('#agn',async()=>{msg('Sending…');const e=await send();msg(e||'A new code is on its way.',!!e)});
+  };
+  const step3=()=>{
+    mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">Skip the code next time?</h2>
+     <p>You can sign in with ${PK.label} instead of an emailed code. It stays on your device; we never receive it.</p>
+     <p class="note" id="smsg" role="status" style="margin:6px 0 0"></p>
+     <button class="btn pri" id="pky" style="width:100%;margin-top:14px;min-height:56px;font-size:18px">Turn it on</button>
+     <button class="btn" id="pkn" style="width:100%;margin-top:10px">Not now</button></div>`;
+    bind('#pkn',signedIn);const b=document.getElementById('pky');b.onclick=async()=>{b.disabled=true;msg('Follow your device\'s prompt…');try{await PK.add()}catch(e){b.disabled=false;msg(PK.why(e,true),1);return}flash('It is on. Next time, no code needed.');await signedIn()};
   };
   step1();
 }
@@ -942,6 +979,16 @@ async function signedIn(){
    <button class="btn" id="brn" style="width:100%;margin-top:10px">No, start fresh</button></div>`;
   bind('#bry',async()=>{mainEl.innerHTML='<p>Bringing it over…</p>';keepUser(OLD.name);await bringOld();forget();await go2()});
   bind('#brn',async()=>{forget();mainEl.innerHTML='<p>Loading…</p>';await go2()});
+}
+async function drawPK(say){
+  if(!SESS||!await PK.ok())return;let a;try{a=await PK.all()}catch(e){return}
+  const d=document.getElementById('pkset');if(!d)return;d.hidden=false;
+  const cap=PK.label[0].toUpperCase()+PK.label.slice(1);
+  d.innerHTML=`<label>${cap} sign-in</label><p class="note" id="pkst" role="status" style="margin:4px 0 8px">${say?esc(say):a.length?'On. You can sign in without a code.':'Off. Turn it on to sign in without an emailed code.'}</p>
+   ${a.map((k,i)=>`<div class="row" style="align-items:center;margin-bottom:8px"><span style="flex:1">${esc(k.friendly_name||'Saved device')}</span><button class="btn" data-pk="${i}">Remove</button></div>`).join('')}
+   <button class="btn" id="pka" style="margin-bottom:14px">${a.length?'Add this device':'Turn it on'}</button>`;
+  const b=document.getElementById('pka');b.onclick=async()=>{b.disabled=true;try{await PK.add();drawPK()}catch(e){drawPK(PK.why(e,true))}};
+  d.querySelectorAll('[data-pk]').forEach(x=>x.onclick=()=>ask('Stop signing in this way with '+(a[x.dataset.pk].friendly_name||'this saved device')+'? You can still sign in by email.',async()=>{try{await PK.del(a[x.dataset.pk].id);drawPK()}catch(e){drawPK('It could not be removed. Please try again.')}},'Remove'));
 }
 async function signOut(force){
   clearTimeout(saveT);db=SBDB;await push();
@@ -1249,6 +1296,7 @@ function vSettings(){
   <label for="nm">Name</label><input id="nm" value="${esc(NAME())}" maxlength="30" autocomplete="off">
   <p class="note">Signed in as <b>${esc(SESS?SESS.email:'')}</b>. To continue on another phone or computer, open the same link there and sign in with this email.</p>
   <p class="note">Saving: ${db?'synced to your account':'this device only right now (offline)'}.</p>
+  <div id="pkset" hidden></div>
   <button class="btn" id="sw">Sign out</button>`)+
   sec('share','Share with a friend',`
   <p class="note" style="margin:0 0 10px">Sends the app's link with a short message.</p>
@@ -1283,6 +1331,7 @@ function vSettings(){
     b.disabled=true;b.textContent='Sending…';let e='The message could not be sent. Check the internet connection and try again.',ok=false,lost=false;const n=shots.length;
     try{const r=await fetch(SB+'/functions/v1/tanya-feedback',{method:'POST',headers:{...await AH(),'Content-Type':'application/json'},body:JSON.stringify({message:m,name:NAME(),images:shots.map(u=>u.split(',')[1]),log:document.getElementById('fbl').checked?HLOG.join('\n'):'',about:'Chapter '+CHAP+' · '+navigator.userAgent.slice(0,200)})});ok=r.ok;if(ok&&n)lost=(await r.json().catch(()=>({}))).images!==n;if(r.status===429)e='That is a lot of messages for one day. Please try again tomorrow.'}catch(x){}
     b.disabled=false;b.textContent='Send';if(ok){i.value='';shots.length=0;drawShots()}flash(!ok?e:lost?'Your message was saved, but the screenshot did not go through.':'Thank you! Your message was sent.')});
+  drawPK();
   bind('#sw',()=>ask('Sign out on this device? Your progress stays in your account.',signOut,'Sign out'));
   const vc=document.getElementById('vc');if(vc){vc.value=VOICES[S.voice]?S.voice:Object.keys(VOICES)[0];vc.onchange=()=>{S.voice=vc.value;hints();try{localStorage.setItem('tanya-voice-'+USER.id,vc.value)}catch(x){}save();loadVoice().then(()=>{if(auOK)play(0,C[0].b)})}}
   const nm=document.getElementById('nm');if(nm)nm.onchange=()=>{const v=nm.value.trim();if(v){S.name=v;keepUser(v);save();setSub();hints()}};
