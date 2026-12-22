@@ -190,9 +190,30 @@ async function blobOf(path,type){
   if(!r){r=await fetch(url,{headers:H()});if(!r.ok)throw new Error('file '+r.status);if(c)try{await c.put(url,r.clone())}catch(e){}}
   return URL.createObjectURL(new Blob([await r.arrayBuffer()],{type}));
 }
-const SBDB={doc:id=>({
-  async get(){const r=await fetch(SB+'/rest/v1/progress?id=eq.'+encodeURIComponent(id)+'&select=data',{headers:H()});if(!r.ok)throw new Error('load '+r.status);const j=await r.json();return{exists:j.length>0,data:()=>j[0]&&j[0].data}},
-  async set(obj){const r=await fetch(SB+'/rest/v1/progress',{method:'POST',headers:{...H(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id,data:obj,updated:obj.updated||0})});if(!r.ok)throw new Error('save '+r.status)}
+/* ---------- account: email + one-time code; each person can read and write only their own progress ---------- */
+let SESS=null;try{SESS=JSON.parse(localStorage.getItem('tanya-session')||'null')}catch(e){}
+function keepSess(j){SESS=j?{at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email}:null;
+  try{SESS?localStorage.setItem('tanya-session',JSON.stringify(SESS)):localStorage.removeItem('tanya-session')}catch(e){}}
+const authPost=(path,body,tok)=>fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:AK,Authorization:'Bearer '+(tok||AK),'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+let refreshing=null;
+async function token(){
+  if(!SESS)throw new Error('signed out');
+  if(SESS.exp-Date.now()>60000)return SESS.at;
+  return refreshing||(refreshing=(async()=>{
+    try{
+      try{const l=JSON.parse(localStorage.getItem('tanya-session')||'null');if(l&&l.uid===SESS.uid&&l.exp-Date.now()>60000){SESS=l;return l.at}}catch(e){} // another tab already renewed it
+      const r=await authPost('token?grant_type=refresh_token',{refresh_token:SESS.rt});
+      if(r.status===400||r.status===401||r.status===403){keepSess(null);throw new Error('signed out')}
+      if(!r.ok)throw new Error('renew '+r.status);
+      keepSess(await r.json());return SESS.at;
+    }finally{refreshing=null}
+  })());
+}
+const PT=SB+'/rest/v1/tanya_progress';
+const AH=async()=>({apikey:AK,Authorization:'Bearer '+await token()});
+const SBDB={doc:n=>({
+  async get(){const r=await fetch(PT+'?chapter=eq.'+n+'&select=data',{headers:await AH()});if(!r.ok)throw new Error('load '+r.status);const j=await r.json();return{exists:j.length>0,data:()=>j[0]&&j[0].data}},
+  async set(obj){const r=await fetch(PT,{method:'POST',headers:{...await AH(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({chapter:n,data:obj,updated:obj.updated||0})});if(!r.ok)throw new Error('save '+r.status)}
 })};
 /* header starfield */
 (()=>{const s=document.getElementById('stars');let h='';for(let i=0;i<40;i++){const x=Math.random()*100,y=Math.random()*100,r=Math.random()*1.3+.3;h+=`<circle cx="${x}%" cy="${y}%" r="${r}" fill="#fff"><animate attributeName="opacity" values="1;.2;1" dur="${2+Math.random()*4}s" begin="${-Math.random()*4}s" repeatCount="indefinite"/></circle>`}s.innerHTML=h})();
@@ -294,10 +315,28 @@ const fmt=s=>pd(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day
 const fmtS=s=>pd(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 
 /* ---------- people + state ---------- */
-const slug=n=>n.trim().toLowerCase().replace(/[^a-z0-9\u05d0-\u05ea]+/g,'-').replace(/^-|-$/g,'')||'me';
-let USER=null;try{USER=JSON.parse(localStorage.getItem('tanya41-user')||'null')}catch(e){}
-const docId=(n=CHAP)=>n===41?'progress/tanya41/'+USER.id:'progress/tanya/'+USER.id+'/'+n;
-const lkey=(n=CHAP)=>n===41?'tanya41-v1-'+USER.id:'tanya-v1-'+USER.id+'-'+n;
+let USER=null;try{USER=JSON.parse(localStorage.getItem('tanya-person')||'null')}catch(e){}
+if(!SESS||USER&&USER.id!==SESS.uid)USER=null;
+const docId=()=>USER.id+'/'+CHAP;
+const lkey=(n=CHAP)=>'tanya-acct-'+USER.id+'-'+n;
+function keepUser(name){USER={name,id:SESS.uid};try{localStorage.setItem('tanya-person',JSON.stringify(USER))}catch(e){}}
+// progress saved under just a name, before there were accounts
+let OLD=null;try{OLD=JSON.parse(localStorage.getItem('tanya41-user')||'null')}catch(e){}
+const oldKey=n=>n===41?'tanya41-v1-'+OLD.id:'tanya-v1-'+OLD.id+'-'+n;
+const oldDoc=n=>n===41?'progress/tanya41/'+OLD.id:'progress/tanya/'+OLD.id+'/'+n;
+async function bringOld(){
+  const some=o=>o&&o.v===1&&(Object.keys(o.ch||{}).length||o.setup);
+  let rows={};try{const r=await fetch(SB+'/rest/v1/progress?select=id,data&id=in.('+CHAPS.map(n=>'"'+oldDoc(n)+'"').join(',')+')',{headers:H()});if(r.ok)(await r.json()).forEach(x=>rows[x.id]=x.data)}catch(e){}
+  for(const n of CHAPS){
+    let l=null;try{l=JSON.parse(localStorage.getItem(oldKey(n))||'null')}catch(e){}
+    let o=[l,rows[oldDoc(n)]].filter(some);if(!o.length)continue;
+    o=o.length>1?merge(o[0],o[1]):o[0];
+    try{const mine=JSON.parse(localStorage.getItem(lkey(n))||'null');if(mine)o=merge(mine,o)}catch(e){}
+    o.updated=o.updated||Date.now();
+    try{localStorage.setItem(lkey(n),JSON.stringify(o))}catch(e){}
+    try{const snap=await SBDB.doc(n).get();await SBDB.doc(n).set(snap.exists?merge(snap.data(),o):o)}catch(e){console.log('bring',n,e)} // if this fails, it is sent when the chapter is next opened
+  }
+}
 const defTarget=w=>add(today(),Math.max(10,Math.ceil(w/12*7/5.5)));
 const fresh=()=>({v:1,name:USER?USER.name:'',start:today(),target:defTarget(TOTAL),fri:'review',voice:'m',ch:{},days:{},updated:0});
 let S=fresh();
@@ -339,19 +378,19 @@ async function push(){
   if(!db||!USER)return; if(saving){pending=true;return}
   saving=true;const id=docId();
   try{
-    const snap=await db.doc(id).get(),r=snap.exists&&snap.data();
+    const snap=await db.doc(CHAP).get(),r=snap.exists&&snap.data();
     if(USER&&docId()===id){
       if(r&&r.v===1&&take(r)&&!busy)setSub();
-      if(!r||r.v!==1||progSig(S)!==progSig(r))await SBDB.doc(id).set(JSON.parse(JSON.stringify(S)));
+      if(!r||r.v!==1||progSig(S)!==progSig(r))await SBDB.doc(CHAP).set(JSON.parse(JSON.stringify(S)));
     }
-  }catch(e){console.log('save failed',e)}
+  }catch(e){console.log('save failed',e);if(!SESS&&!busy)render()}
   saving=false; if(pending){pending=false;push()}
 }
 // coming back to a page left open: pick up what was done on another device
 document.addEventListener('visibilitychange',async()=>{
   if(document.visibilityState!=='visible'||!db||!USER||busy||saving||needSetup)return;
   const id=docId();
-  try{const snap=await db.doc(id).get(),r=snap.exists&&snap.data();
+  try{const snap=await db.doc(CHAP).get(),r=snap.exists&&snap.data();
     if(r&&r.v===1&&USER&&docId()===id&&!busy&&take(r)&&(view==='today'||view==='progress'))render();
   }catch(e){}
 });
@@ -360,11 +399,11 @@ async function startUser(){
   try{const l=JSON.parse(localStorage.getItem(lkey())||'null');if(l&&l.v===1)S=l}catch(e){}
   mark();db=null;
   try{
-    const snap=await SBDB.doc(docId()).get();
+    const snap=await SBDB.doc(CHAP).get();
     db=SBDB;
     if(snap.exists){const r=snap.data();if(r&&r.v===1){if(S.updated)take(r);else{S=JSON.parse(JSON.stringify(r));mark();try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}}if(progSig(S)!==progSig(r))push()}else if(S.updated)push()}
     else push();
-  }catch(e){console.log('db',e)}
+  }catch(e){console.log('db',e);if(!SESS){USER=null;render();return}}
   try{const pv=localStorage.getItem('tanya-voice-'+USER.id);if(pv&&!S.updated)S.voice=pv;if(S.voice==='modern'&&!localStorage.getItem('tanya-vmig-'+USER.id)){S.voice='m';localStorage.setItem('tanya-vmig-'+USER.id,'1')}}catch(e){}
   S.name=S.name||USER.name;
   if(!S.updated&&!S.setup){needSetup=true}
@@ -664,23 +703,85 @@ async function vChapters(){
     try{
       const r=await fetch(SB+'/rest/v1/content?select=id,words:data->words&id=like.tanya*',{headers:H()});const j=r.ok?await r.json():[];
       j.forEach(x=>{const n=x.id==='tanya41'?41:+x.id.slice(6);chapInfo[n]={words:x.words||(n===41?154:0)}});
-      const ids=CHAPS.map(n=>docId(n));
-      const q=await fetch(SB+'/rest/v1/progress?select=id,lw:data->lw,total:data->total&id=in.('+ids.map(i=>'"'+i+'"').join(',')+')',{headers:H()});const p=q.ok?await q.json():[];
-      p.forEach(x=>{const n=CHAPS.find(c=>docId(c)===x.id);if(n)Object.assign(chapInfo[n]=chapInfo[n]||{},{lw:x.lw||0,total:x.total||0})});
+      const q=await fetch(PT+'?select=chapter,lw:data->lw,total:data->total',{headers:await AH()});const p=q.ok?await q.json():[];
+      p.forEach(x=>Object.assign(chapInfo[x.chapter]=chapInfo[x.chapter]||{},{lw:x.lw||0,total:x.total||0}));
     }catch(e){console.log(e)}
     chapInfo[CHAP]=Object.assign(chapInfo[CHAP]||{},{lw:learnedWords(),total:TOTAL});
     if(view==='chapters')draw();
   }
 }
+function vSign(){
+  document.querySelectorAll('nav.tabs').forEach(n=>n.hidden=true);
+  document.getElementById('sub').textContent='Tanya by heart, a few minutes a day.';
+  let email='';
+  const msg=(t,bad)=>{const m=document.getElementById('smsg');if(m){m.textContent=t;m.style.color=bad?'#ff9d8f':''}};
+  const ERR={wait:'A code was just sent. Give it a minute, then try again.',limit:'Too many codes were requested. Please try again later.',email:'Please check the email address.',forbidden:'This link is not valid.'};
+  const send=async()=>{
+    try{const r=await fetch(SB+'/functions/v1/tanya-code',{method:'POST',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify({email})});
+      if(r.ok)return'';const j=await r.json().catch(()=>({}));return ERR[j.error]||'The code could not be sent. Please try again.'}catch(e){return'No connection. Check the internet and try again.'}};
+  const step1=()=>{
+    mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">Welcome to Lamplighter</h2>
+     <p class="he big" style="text-align:center;margin:6px 0">כְּעוֹמֵד לִפְנֵי הַמֶּלֶךְ</p>
+     <p>${OLD?'The app now has private accounts. Sign in once, and the progress on this device can come with you.':'Sign in with your email to keep your progress private and on all your devices. No password needed.'}</p>
+     <label for="em">Your email</label><input id="em" type="email" inputmode="email" autocomplete="email" maxlength="200" value="${esc(email)}" style="width:100%">
+     <p class="note" id="smsg" role="status" style="margin:6px 0 0">Your email is used only to sign you in.</p>
+     <button class="btn pri" id="sgn" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">Email me a code</button></div>`;
+    const i=document.getElementById('em'),b=document.getElementById('sgn');
+    b.onclick=async()=>{email=i.value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email)){msg(ERR.email,1);i.focus();return}
+      b.disabled=true;msg('Sending…');const e=await send();b.disabled=false;if(e&&e!==ERR.wait){msg(e,1);return}step2()};
+    i.onkeydown=e=>{if(e.key==='Enter')b.click()};
+  };
+  const step2=()=>{
+    mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">Check your email</h2>
+     <p>We sent a code to <b>${esc(email)}</b>. If you don't see it in a minute, look in spam.</p>
+     <label for="cd">Code</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="12" style="width:100%;font-size:26px;letter-spacing:5px;text-align:center">
+     <p class="note" id="smsg" role="status" style="margin:6px 0 0"></p>
+     <button class="btn pri" id="sgn" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">Sign in</button>
+     <div class="row" style="margin-top:10px"><button class="btn" id="agn">Send a new code</button><button class="btn" id="oth">Different email</button></div></div>`;
+    const i=document.getElementById('cd'),b=document.getElementById('sgn');i.focus();
+    b.onclick=async()=>{const code=i.value.replace(/\D/g,'');if(code.length<6){msg('Type the code from the email.',1);return}
+      b.disabled=true;msg('Checking…');
+      try{const r=await authPost('verify',{type:'email',email,token:code});
+        if(!r.ok){b.disabled=false;msg(r.status===429?'Too many tries. Please wait a few minutes.':'That code did not work. Check it, or send a new one.',1);return}
+        keepSess(await r.json())}catch(e){b.disabled=false;msg('No connection. Check the internet and try again.',1);return}
+      await signedIn()};
+    i.onkeydown=e=>{if(e.key==='Enter')b.click()};
+    bind('#oth',step1);bind('#agn',async()=>{msg('Sending…');const e=await send();msg(e||'A new code is on its way.',!!e)});
+  };
+  step1();
+}
+async function signedIn(){
+  mainEl.innerHTML='<p>Loading…</p>';
+  const enter=async n=>{if(n!==CHAP){switchChapter(n);return}document.querySelectorAll('nav.tabs').forEach(x=>x.hidden=false);view='today';needSetup=false;await startUser()};
+  const mine=async()=>{const r=await fetch(PT+'?select=chapter,name:data->>name&order=updated.desc',{headers:await AH()});if(!r.ok)throw new Error('load '+r.status);return r.json()};
+  const go2=async()=>{
+    let rows;try{rows=await mine()}catch(e){if(!SESS){render();return}
+      mainEl.innerHTML='<p>Could not load your progress. Check the internet connection.</p><button class="btn pri" id="rt">Try again</button>';bind('#rt',signedIn);return}
+    if(!rows.length){render();return}
+    keepUser(rows[0].name||'');await enter(rows[0].chapter);
+  };
+  if(!OLD){await go2();return}
+  const forget=()=>{try{localStorage.removeItem('tanya41-user')}catch(e){}OLD=null};
+  mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:24px;color:#ffd768;margin-top:0">Bring your progress along?</h2>
+   <p>This device has progress saved under the name <b>${esc(OLD.name)}</b>. Is it yours?</p>
+   <button class="btn pri" id="bry" style="width:100%;min-height:56px;font-size:18px">Yes, bring it into my account</button>
+   <button class="btn" id="brn" style="width:100%;margin-top:10px">No, start fresh</button></div>`;
+  bind('#bry',async()=>{mainEl.innerHTML='<p>Bringing it over…</p>';keepUser(OLD.name);await bringOld();forget();await go2()});
+  bind('#brn',async()=>{forget();mainEl.innerHTML='<p>Loading…</p>';await go2()});
+}
+async function signOut(){
+  clearTimeout(saveT);await push();
+  try{await authPost('logout?scope=local',{},await token())}catch(e){}
+  keepSess(null);try{localStorage.removeItem('tanya-person')}catch(e){}location.reload();
+}
 function vWelcome(){
   document.querySelectorAll('nav.tabs').forEach(n=>n.hidden=true);
-  document.getElementById('sub').textContent='Learn the opening of chapter 41 by heart, a few minutes a day.';
+  document.getElementById('sub').textContent='Tanya by heart, a few minutes a day.';
   mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">Welcome to Lamplighter</h2>
    <p class="he big" style="text-align:center;margin:6px 0">כְּעוֹמֵד לִפְנֵי הַמֶּלֶךְ</p>
    <p>Tanya by heart, one small lamp at a time. About 10 minutes a day; Shabbos off.</p>
    <label for="wc">Start with</label><select id="wc" style="width:100%">${CHAPS.map(n=>`<option value="${n}" ${n===CHAP?'selected':''}>Chapter ${n}${n===41?' (opening, 154 words)':''}</option>`).join('')}</select>
    <label for="wn">Your first name</label><input id="wn" maxlength="30" autocomplete="given-name" style="width:100%">
-   <p class="note" style="margin:4px 0 0">Use the same name on every device to keep your progress together.</p>
    <div ${Object.keys(VOICES).length?'':'hidden'}><label for="wv">Pronunciation for listening</label><select id="wv" style="width:100%">${Object.entries(VOICES).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('')}</select></div>
    <label for="wd">Know this chapter by</label><input type="date" id="wd" value="${defTarget(TOTAL)}" min="${add(today(),3)}" style="width:100%">
    <p class="note" style="margin:4px 0 0"><span id="wdq"></span> You can change this any time in Settings.</p>
@@ -691,7 +792,7 @@ function vWelcome(){
   try{const pre=JSON.parse(localStorage.getItem('tanya-welcome')||'null');if(pre){n.value=pre.name||'';if(pre.wv)document.getElementById('wv').value=pre.wv;localStorage.removeItem('tanya-welcome')}}catch(x){}
   bind('#wgo',async()=>{const name=n.value.trim();if(!name){n.focus();n.style.borderColor='#d97a6c';return}
     const d=document.getElementById('wd').value,wv=document.getElementById('wv').value;
-    USER={name,id:slug(name)};try{localStorage.setItem('tanya41-user',JSON.stringify(USER))}catch(e){}
+    keepUser(name);
     document.querySelectorAll('nav.tabs').forEach(x=>x.hidden=false);
     mainEl.innerHTML='<p>Loading…</p>';busy=true;await startUser();busy=false;
     if(!S.ch||!Object.keys(S.ch).length){S.name=name;if(/^\d{4}-\d\d-\d\d$/.test(d))S.target=d;S.start=today();S.voice=wv;S.setup=1;needSetup=false;try{localStorage.setItem('tanya-voice-'+USER.id,wv)}catch(x){}save();loadVoice()}
@@ -701,7 +802,7 @@ function setSub(){
   const lw=learnedWords(),pct=Math.round(100*lw/TOTAL);
   document.getElementById('sub').textContent=`${lw} of ${TOTAL} words · ${pct}% · goal ${fmtS(S.target)}`+(db?'':' · saved on this device');
 }
-function render(){if(!USER){vWelcome();return}setSub();if(needSetup){vSetup();return}({today:vToday,practice:vPractice,progress:vProgress,text:vText,chapters:vChapters,settings:vSettings})[view]()}
+function render(){if(!SESS){vSign();return}if(!USER){vWelcome();return}setSub();if(needSetup){vSetup();return}({today:vToday,practice:vPractice,progress:vProgress,text:vText,chapters:vChapters,settings:vSettings})[view]()}
 
 /* ---- Today ---- */
 function planToday(){
@@ -948,7 +1049,7 @@ function vSettings(){
   const popts=P.map((p,i)=>`<option value="${i}">Paragraph ${i+1} · ${esc(words(p.a,p.a+4))}…</option>`).join('');
   mainEl.innerHTML=`<h2>Settings</h2>
   <label for="nm">Name</label><input id="nm" value="${esc(NAME())}" maxlength="30" autocomplete="off">
-  <p class="note">To continue on another phone or computer, open the same link there and type <b>${esc(USER.name)}</b>.</p>
+  <p class="note">Signed in as <b>${esc(SESS?SESS.email:'')}</b>. To continue on another phone or computer, open the same link there and sign in with this email.</p>
   <label for="tg">Know chapter ${CHAP} by</label><input type="date" id="tg" value="${S.target}">
   <label for="fr">Fridays</label><select id="fr"><option value="review">Review only</option><option value="learn">New words too</option></select>
   <label for="kn">I already know it through…</label>
@@ -957,9 +1058,9 @@ function vSettings(){
   <label style="font-weight:500;margin-top:16px"><input type="checkbox" id="snd" ${FX.on?'checked':''} style="min-height:0"> Sound effects on this device</label>
   <p class="note">"Hear it" uses recordings made with a Hebrew AI voice.</p>
   <h3 style="margin-top:24px">Today's numbers</h3>
-  <p class="note"><span id="tgq">${quota()}</span> new words a day keeps you on schedule. Saving: ${db?'synced to every device that opens this link':'this device only right now (offline)'}.</p>
+  <p class="note"><span id="tgq">${quota()}</span> new words a day keeps you on schedule. Saving: ${db?'synced to your account':'this device only right now (offline)'}.</p>
   <h3 style="margin-top:24px">Someone else using this phone?</h3>
-  <button class="btn" id="sw">Switch person</button>
+  <button class="btn" id="sw">Sign out</button>
   <h3 style="margin-top:24px">Start chapter ${CHAP} over</h3>
   <button class="btn" id="rs">Erase all progress</button>`;
   const fr=document.getElementById('fr');fr.value=S.fri;
@@ -969,13 +1070,13 @@ function vSettings(){
   bind('#knb',()=>{const v=document.getElementById('kn').value;if(v==='')return;const t=today();
     ask(`Mark paragraphs 1–${+v+1} as learned? They will come up for review over the next days.`,()=>{C.forEach((c,i)=>{if(c.p<=+v&&!S.ch[i])S.ch[i]={d:t,iv:2,e:0,n:0,due:add(t,1+(i%4))}});save();flash('Marked as known.');setSub()})});
   bind('#rs',()=>ask('Erase all of '+NAME()+'\'s progress? This cannot be undone.',()=>{const k=S.target,f=S.fri,v=S.voice;S=fresh();mark();S.rst=Date.now();S.target=k;S.fri=f;S.voice=v;save();render()}));
-  bind('#sw',()=>ask('Switch to a different person on this device? '+NAME()+'\'s progress stays saved under the name '+NAME()+'.',()=>{try{localStorage.removeItem('tanya41-user')}catch(e){}USER=null;db=null;render()}));
+  bind('#sw',()=>ask('Sign out on this device? Your progress stays in your account.',signOut));
   const vc=document.getElementById('vc');if(vc){vc.value=VOICES[S.voice]?S.voice:Object.keys(VOICES)[0];vc.onchange=()=>{S.voice=vc.value;try{localStorage.setItem('tanya-voice-'+USER.id,vc.value)}catch(x){}save();loadVoice().then(()=>{if(auOK)play(0,C[0].b)})}}
-  const nm=document.getElementById('nm');if(nm)nm.onchange=()=>{const v=nm.value.trim();if(v){S.name=v;save();setSub()}};
+  const nm=document.getElementById('nm');if(nm)nm.onchange=()=>{const v=nm.value.trim();if(v){S.name=v;keepUser(v);save();setSub()}};
 }
 function ask(t,yes){const d=document.getElementById('dlg');document.getElementById('dlgT').textContent=t;document.getElementById('dlgY').onclick=()=>{d.close();yes()};document.getElementById('dlgN').onclick=()=>d.close();d.showModal()}
 
-if(USER)startUser();else render();
+if(USER)startUser();else if(SESS)signedIn();else render();
 }
 </script>
 </body></html>
