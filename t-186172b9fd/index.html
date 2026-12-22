@@ -296,28 +296,32 @@ document.addEventListener('pointerdown',()=>{try{FX.play('')}catch(e){}},{once:t
 const HLOG=[];const hlog=(k,x)=>{HLOG.push((Date.now()/1000%10000).toFixed(1)+' '+k+(x?' '+String(x).slice(0,140):''));if(HLOG.length>140)HLOG.shift()}; // text only; sent only if the person ticks the box with feedback
 const WSDICT=(()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;
   const droid=/Android/i.test(navigator.userAgent),TAGS=['he-IL','iw-IL'];
-  let rec=null,want=false,P=[],F=[],S=[],fails=0,t0=0,seen=0,tag=0,retry=null;const st=(state,reason)=>S.forEach(f=>f({state,reason}));
+  let rec=null,want=false,P=[],F=[],S=[],fails=0,t0=0,seen=0,grew=0,size=0,ending=0,tag=0,retry=null;const st=(state,reason)=>S.forEach(f=>f({state,reason}));
   const drop=()=>{const o=rec;rec=null;if(o)try{o.abort()}catch(e){}};
   const halt=reason=>{want=false;clearTimeout(retry);drop();hlog('off',reason);st('idle',reason)};
   const again=ms=>{clearTimeout(retry);if(!want)return;if(fails>=5){halt('failed');return}retry=setTimeout(()=>{if(want)open()},ms)};
   const close=()=>F.forEach(f=>f({}));
   function open(){
     drop();const me=rec=new R();let english=false,done=false,got=false;me.lang=TAGS[tag];me.continuous=!droid;me.interimResults=true;try{me.maxAlternatives=5}catch(e){}
-    t0=seen=Date.now();
+    t0=seen=Date.now();grew=size=ending=0;
     const live=f=>e=>{if(rec===me){seen=Date.now();f(e)}};
-    me.onstart=live(()=>{t0=Date.now();hlog('start',me.lang)});me.onspeechstart=live(()=>{});
+    me.onstart=live(()=>{t0=Date.now();hlog('start',me.lang)});for(const k of ['audiostart','soundstart','speechstart','speechend','nomatch'])me['on'+k]=live(()=>hlog(k));
     me.onresult=live(e=>{fails=0;got=true;let parts=[],fin=false;for(let i=0;i<e.results.length;i++){const alts=[...e.results[i]].map(a=>(a.transcript||'').trim()).filter(Boolean);if(!alts.length)continue;fin=e.results[i].isFinal;const t=api.pick?api.pick(alts):alts[0];
       const prev=parts.join(' '),last=parts[parts.length-1]||'',x=last.split(/\s+/),y=t.split(/\s+/);
       if(prev&&t.startsWith(prev))parts=[t];else if(last&&y.length>=x.length&&x.length>1&&x[0]===y[0]&&x[1]===y[1])parts[parts.length-1]=t;else parts.push(t)}
-      const text=parts.join(' ');if(!text)return;english=/[a-z]{2}/i.test(parts[parts.length-1]);hlog(fin?'final':'heard',text.slice(-130));P.forEach(f=>f({text}))});
+      const text=parts.join(' ');if(!text)return;const len=text.replace(/\s/g,'').length;if(len>size){size=len;grew=Date.now()}english=/[a-z]{2}/i.test(parts[parts.length-1]);hlog(fin?'final':'heard',text.slice(-130));P.forEach(f=>f({text}))});
     me.onerror=live(e=>{hlog('error',e.error);if(e.error==='not-allowed'||e.error==='service-not-allowed')halt('not_granted');else if(e.error==='audio-capture')halt('failed');
       else if(e.error==='language-not-supported'){tag=1-tag;fails++}else if(e.error!=='no-speech'&&e.error!=='aborted')fails++});
     me.onend=live(()=>{if(done)return;done=true;hlog('end');rec=null;close();if(!want){st('idle','stopped');return}
       if(english)tag=1-tag;if(!got&&Date.now()-t0<400)fails++;again(fails?300*fails:0)});
     try{me.start()}catch(e){hlog('throw',e.name);fails++;rec=null;again(300*fails)}
   }
-  // the phone sometimes stops answering without saying so: start over
-  setInterval(()=>{if(want&&rec&&Date.now()-seen>(droid?9000:20000)){hlog('silent, starting over');close();drop();again(0)}},1000);
+  // Once Android has written a few words and there is a pause, it often keeps listening but writes nothing more. So close that stretch at the
+  // first pause and open a new one. stop() comes first, so that the phone lets go of the microphone properly; if it does not answer, drop it.
+  setInterval(()=>{if(!want||!rec)return;const now=Date.now();
+    if(ending){if(now-ending>900){hlog('no answer, dropped');close();drop();again(150)}return}
+    if(droid&&grew&&now-grew>1100){hlog('pause, new stretch');ending=now;try{rec.stop()}catch(e){ending=1}return}
+    if(now-Math.max(seen,t0)>(droid?6000:20000)){hlog('silent, starting over');ending=now;try{rec.stop()}catch(e){ending=1}}},150);
   const api={start(){want=true;fails=0;clearTimeout(retry);open();st('listening');return Promise.resolve()},
     async stop(){if(!want&&!rec)return;want=false;clearTimeout(retry);const o=rec;if(!o){st('idle','stopped');return}try{o.stop()}catch(e){}setTimeout(()=>{if(rec===o&&!want){drop();close();st('idle','stopped')}},1500)},active:()=>want,
     onPartial:f=>{P.push(f)},onFinal:f=>{F.push(f)},onState:f=>{S.push(f)}};
@@ -739,7 +743,7 @@ function rebase(){ // after a button press, line up only what is said from here 
 function onHeard(text,final){
   if(!cur||cur.finished)return;
   if(final){if(cur.sess){cur.done=((cur.done||'')+' '+cur.sess).trim();cur.sess=''}return}
-  cur.sess=text;const was=cur.pos;
+  cur.sess=text;cur.heardAt=Date.now();cur.quiet=0;const was=cur.pos;
   align();if(cur.pos!==was)hlog('at word',cur.pos-cur.a+' of '+(cur.b-cur.a)); paintWords(); checkEnd();
 }
 function help(){
@@ -764,7 +768,12 @@ setInterval(()=>{
   const idle=Date.now()-cur.lastMove;
   if(cur.partialPos>cur.pos)return;
   if(idle>7000&&cur.helpLvl===0){cur.helpLvl=1;cur.res[cur.pos+'h']=1;paintWords()}
-  else if(idle>14000&&cur.helpLvl===1){help()}
+  else if(idle>14000&&cur.helpLvl===1){
+    if((cur.heardAt||0)>cur.lastMove){cur.quiet=0;help();return}
+    // Nothing at all was heard: the person may have forgotten the word, or the phone may not be hearing. Show it, but don't count it as a mistake.
+    cur.quiet=(cur.quiet||0)+1;
+    if(cur.quiet>2){if(cur.quiet===3)flash('The phone is not hearing anything. Tap the button to stop, then tap it again.');cur.lastMove=Date.now()-7000;return}
+    const k=cur.pos;delete cur.res[k+'h'];advanceTo(k,'unc');paintWords();checkEnd()}
 },500);
 let lastAct=Date.now();['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{lastAct=Date.now()},{passive:true}));
 setInterval(()=>{if(listening||AU&&!AU.paused)lastAct=Date.now();if(busy&&Date.now()-lastAct<90000&&document.visibilityState==='visible'){dayLog().sec++;if(dayLog().sec%15===0)save()}},1000);
