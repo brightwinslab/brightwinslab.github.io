@@ -592,6 +592,9 @@ function runSession(rev,nw){
     busy=false;
     const d=dayLog(); if(nw.length)d.newDone=1; save();
     FX.play('drum');setTimeout(()=>{FX.play('fanfare');FX.confetti(220,.3)},750);
+    try{const st=onTrack(),weak=C.map((c,i)=>i).filter(i=>level(i)===1).slice(0,3).map(i=>W.slice(C[i].a,Math.min(C[i].b,C[i].a+4)).map(x=>x.t).join(' ')+'…').join('  ·  ');
+      fetch(SB+'/functions/v1/daily-report',{method:'POST',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify({day:today(),newWords:nw.reduce((s,c)=>s+C[c].b-C[c].a,0),learned:learnedWords(),total:TOTAL,minutes:Math.max(1,Math.round(d.sec/60)),misses:d.err,streak:streakN(),status:st?st.t:'',from:nw.length?W.slice(C[nw[0]].a,C[nw[0]].a+6).map(x=>x.t).join(' '):'',weak})}).catch(()=>{});
+    }catch(e){}
     main.innerHTML=`<p class="done">Well done, Zev!</p><p>${nw.length?`You learned ${nw.reduce((s,c)=>s+C[c].b-C[c].a,0)} new words today. `:''}You now know ${learnedWords()} of ${TOTAL} words.</p><div class="row"><button class="btn pri" id="home">Back to Today</button><button class="btn" id="pr">See progress</button></div>`;
     bind('#home',()=>go('today'));bind('#pr',()=>go('progress'));setSub();
   };
