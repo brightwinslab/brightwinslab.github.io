@@ -927,7 +927,7 @@ function vSign(){
      <button class="btn pri" id="sgn" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">Email me a sign-in code</button></div>`;
     const i=document.getElementById('em'),b=document.getElementById('sgn');
     PK.ok().then(ok=>{const d=document.getElementById('pkb');if(!ok||!d)return;d.hidden=false;const k=document.getElementById('pks'),m=document.getElementById('pkm');let used=false;try{used=!!localStorage.getItem('tanya-pk')}catch(e){}
-      if(used){k.classList.add('pri');b.classList.remove('pri')}
+      if(used){k.classList.add('pri');b.classList.remove('pri');m.textContent='Or use your email:'}else{b.after(d);d.style.marginTop='22px';k.style.minHeight='48px';k.style.fontSize='16px';d.prepend(m);m.textContent='Already turned on '+PK.label+' sign-in on another device or browser?'}
       k.onclick=async()=>{k.disabled=true;m.style.color='';m.textContent='Checking…';try{await PK.signIn()}catch(e){k.disabled=false;m.textContent=PK.why(e);m.style.color='#ff9d8f';return}await signedIn()}});
     b.onclick=async()=>{email=i.value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email)){msg(ERR.email,1);i.focus();return}
       b.disabled=true;msg('Sending…');const e=await send();b.disabled=false;if(e&&e!==ERR.wait){msg(e,1);return}step2()};
