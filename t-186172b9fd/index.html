@@ -302,6 +302,7 @@ const WSDICT=(()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognit
 function main(DATA){
 const RAW=DATA.text,VOICES=DATA.voices||(DATA.times?{modern:{label:'Modern Hebrew',file:'tanya41.mp3',times:DATA.times}}:{});
 const VNAME={m:'Yossi · Israeli Hebrew',ash:'Berel · Ashkenazic',modern:'Chana · Israeli Hebrew'}; // our own names for the voices, the same in every chapter
+if(!VOICES.modern)VOICES.modern={file:CONTENT_ID+'-chana.mp3',tfile:CONTENT_ID+'-chana.json'}; // Chana's timings are a file next to her recording
 const vLabel=(k,v)=>VNAME[k]||v.label;
 function setHead(on){ // the chapter is named only once someone is learning it
   document.getElementById('ttl').textContent=on?'Lamplighter · Tanya '+CHAP+(CHAP===41?' (opening)':''):'Lamplighter';
@@ -447,7 +448,7 @@ async function startUser(){
     if(snap.exists){const r=snap.data();if(r&&r.v===1){if(S.updated)take(r);else{S=JSON.parse(JSON.stringify(r));mark();try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}}if(progSig(S)!==progSig(r))push()}else if(S.updated)push()}
     else push();
   }catch(e){console.log('db',e);if(!SESS){USER=null;render();return}}
-  try{const pv=localStorage.getItem('tanya-voice-'+USER.id);if(pv&&!S.updated)S.voice=pv;if(S.voice==='modern'&&!localStorage.getItem('tanya-vmig-'+USER.id)){S.voice='m';localStorage.setItem('tanya-vmig-'+USER.id,'1')}}catch(e){}
+  try{const pv=localStorage.getItem('tanya-voice-'+USER.id);if(pv&&!S.updated)S.voice=pv;}catch(e){}
   S.name=S.name||USER.name;
   if(!S.updated&&!S.setup){needSetup=true}
   loadVoice();
@@ -546,7 +547,7 @@ const AU=new Audio();AU.preload='auto';try{AU.preservesPitch=true}catch(e){}
 let auOK=false,TM=null,voiceLoaded='';AU.onerror=()=>{auOK=false};
 async function loadVoice(){
   const k=VOICES[S.voice]?S.voice:Object.keys(VOICES)[0],v=VOICES[k];if(!v){auOK=false;return}if(voiceLoaded===k)return;voiceLoaded=k;
-  auOK=false;try{const u=await blobOf(v.file,'audio/mpeg');if(voiceLoaded!==k)return;AU.src=u;TM=v.times;auOK=true}catch(e){console.log('audio',e)}
+  auOK=false;try{const u=await blobOf(v.file,'audio/mpeg');if(v.tfile&&!v.times)v.times=await(await fetch(await blobOf(v.tfile,'application/json'))).json();if(voiceLoaded!==k)return;AU.src=u;TM=v.times;auOK=true}catch(e){console.log('audio',e);if(voiceLoaded===k)voiceLoaded=''}
 }
 let spkId=0,auWatch=null;
 function play(a,b,slow,onTick){
