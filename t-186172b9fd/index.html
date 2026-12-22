@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
 <title>Lamplighter · Tanya by Heart</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -18,6 +18,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lamplighter">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Rubik:wght@400;500;700;800&display=swap">
+<script>
+/* ---------- languages: the English text is the key. lang-he.js and lang-yi.js hold the translations; anything missing there shows in English.
+   The choice is kept on this device ('tanya-lang': auto, en, he, yi; or xx, which marks every translated string, to find any that were missed). ---------- */
+let LPREF='auto';try{LPREF=localStorage.getItem('tanya-lang')||'';
+  if(!LPREF){LPREF=['tanya-session','tanya41-key','tanya41-user'].some(k=>localStorage.getItem(k))?'en':'auto';localStorage.setItem('tanya-lang',LPREF)}}catch(e){LPREF=LPREF||'auto'} // devices that had the app before stay in English until someone picks
+const LANG=['en','he','yi','xx'].includes(LPREF)?LPREF:(()=>{for(const l of navigator.languages||[navigator.language]){const c=String(l||'').slice(0,2).toLowerCase();if(c==='en')break;if(c==='he'||c==='iw')return'he';if(c==='yi'||c==='ji')return'yi'}return'en'})();
+const RTL=LANG==='he'||LANG==='yi',LNAMES={en:'English',he:'עברית',yi:'אידיש'};
+document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=1"><\/script>');
+const tx=(s,v)=>{let o=(window.TXT&&TXT[s])||s;if(v)o=o.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m);return LANG==='xx'?'⟦'+o+'⟧':o};
+const tn=(n,one,many,v)=>tx(n===1?one:many,{n,...v});
+function setLang(c){try{localStorage.setItem('tanya-lang',c)}catch(e){}location.reload()}
+// phones have no Yiddish dates, so those are put together here
+const YMON=['יאנואר','פעברואר','מערץ','אפריל','מאי','יוני','יולי','אויגוסט','סעפטעמבער','אקטאבער','נאוועמבער','דעצעמבער'],YDAY=['זונטאג','מאנטאג','דינסטאג','מיטוואך','דאנערשטאג','פרייטאג','שבת'];
+const dateText=(d,o)=>LANG==='yi'?(o.weekday?YDAY[d.getDay()]+', ':'')+d.getDate()+' '+YMON[d.getMonth()]+(o.year?' '+d.getFullYear():''):d.toLocaleDateString(LANG==='he'?'he-IL':'en-US',o);
+</script>
 <style>
 :root{color-scheme:light dark;--navy:#0e1733;--navy2:#1b2a5c;--gold:#e0b04a;
  --bg:#f8f3e7;--ink:#18203d;--mute:#625f70;--gold2:#855a0c;--line:#e6dcc4;--card:#fffdf7;--slot:#ece3cd;--good:#fbe7a6;--warn:#fdf1d8;--bad:#f7d7d2;--btnink:#2a1d00;--nav:rgba(255,253,247,.94);--glint:rgba(224,176,74,.45)}
@@ -32,6 +48,8 @@ header .stars{position:absolute;inset:0;pointer-events:none;opacity:.55}
 .brand svg{flex:none}
 h1{font:800 22px/1.1 Rubik,sans-serif;margin:0;letter-spacing:.2px}
 .tags{list-style:none;margin:12px 0 16px;padding:0;display:grid;gap:8px}.tags li{border:1px solid rgba(224,176,74,.55);background:rgba(224,176,74,.1);border-radius:12px;padding:10px 14px;line-height:1.4}.tags b{display:block;color:#ffd768;font-size:19px}
+.langs{display:flex;gap:4px;margin:10px 0 0}.langs button{background:none;border:1px solid transparent;color:#fff;opacity:.8;padding:6px 12px;min-height:40px;font-size:15px;border-radius:20px}.langs button[aria-pressed=true]{border-color:var(--gold);color:#ffd768;opacity:1}
+[dir=rtl] input[type=email],[dir=rtl] #lk,[dir=rtl] #cd{direction:ltr}[dir=rtl] #cd{text-align:center}[dir=rtl] h1{letter-spacing:0}
 .motto{font:700 19px/1.3 "Frank Ruhl Libre",serif;direction:rtl;color:var(--gold);margin:2px 0 0}
 .sub{opacity:.8;margin:8px 0 0;font-size:14px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--nav);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
@@ -172,27 +190,32 @@ h2:focus{outline:none}
 <header><svg class="stars" id="stars" aria-hidden="true"></svg><div class="w">
 <div class="brand">
 <img src="icon-192.png" width="46" height="46" alt="" style="border-radius:11px;display:block">
-<div><h1><span id="ttl">Lamplighter</span> <span style="font:600 11px Rubik;background:#e0b04a;color:#1a1300;padding:2px 7px;border-radius:8px;vertical-align:3px">BETA</span></h1><p class="motto">תניא בעל פה</p></div>
+<div><h1><span id="ttl">Lamplighter</span> <span data-t="BETA" style="font:600 11px Rubik,sans-serif;background:#e0b04a;color:#1a1300;padding:2px 7px;border-radius:8px;vertical-align:3px">BETA</span></h1><p class="motto">תניא בעל פה</p></div>
 </div>
-<p class="sub" id="sub">Loading your progress…</p>
+<p class="sub" id="sub" data-t="Loading your progress…">Loading your progress…</p>
+<div class="langs" id="langs" role="group" aria-label="Language · שפה · שפראך" hidden></div>
 </div></header>
-<main class="w" id="main"><p id="boot">Loading…</p></main>
-<footer class="w" style="text-align:center;font-size:12px;color:var(--mute);padding:4px 16px 18px">Beta · © 2026 Ner Tamid Labs<span id="cred" hidden> · Text: Kehot (via Sefaria)</span></footer>
+<main class="w" id="main"><p id="boot" data-t="Loading…">Loading…</p></main>
+<footer class="w" style="text-align:center;font-size:12px;color:var(--mute);padding:4px 16px 18px"><span data-t="Beta">Beta</span> · <bdi>© 2026 Ner Tamid Labs</bdi><span id="cred" hidden> · <span data-t="Text: Kehot (via Sefaria)">Text: Kehot (via Sefaria)</span></span></footer>
 <nav class="tabs" role="tablist">
-<button role="tab" data-v="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 6 8l4 4 2-6 2 6 4-4 2 10z"/></svg>Today</button>
-<button role="tab" data-v="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Practice</button>
-<button role="tab" data-v="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><path d="M6.5 16.5l4-3M13.5 10.5l4-3"/></svg>Progress</button>
-<button role="tab" data-v="chapters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7a3 3 0 0 1 1 1v13a2 2 0 0 0-2-2H4zM20 5h-7a3 3 0 0 0-1 1v13a2 2 0 0 1 2-2h6z"/></svg>Chapters</button>
-<button role="tab" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Settings</button>
+<button role="tab" data-v="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 6 8l4 4 2-6 2 6 4-4 2 10z"/></svg><span data-t="Today">Today</span></button>
+<button role="tab" data-v="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-t="Practice">Practice</span></button>
+<button role="tab" data-v="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><path d="M6.5 16.5l4-3M13.5 10.5l4-3"/></svg><span data-t="Progress">Progress</span></button>
+<button role="tab" data-v="chapters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7a3 3 0 0 1 1 1v13a2 2 0 0 0-2-2H4zM20 5h-7a3 3 0 0 0-1 1v13a2 2 0 0 1 2-2h6z"/></svg><span data-t="Chapters">Chapters</span></button>
+<button role="tab" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span data-t="Settings">Settings</span></button>
 </nav>
 <canvas id="fx"></canvas>
 <div class="msg" id="msg" role="status" aria-live="polite"></div>
-<dialog id="dlg" aria-labelledby="dlgT"><p id="dlgT"></p><div class="row"><button class="btn pri" id="dlgY">Yes</button><button class="btn" id="dlgN">Cancel</button></div></dialog>
+<dialog id="dlg" aria-labelledby="dlgT"><p id="dlgT"></p><div class="row"><button class="btn pri" id="dlgY">Yes</button><button class="btn" id="dlgN" data-t="Cancel">Cancel</button></div></dialog>
 <script>
 /* ---------- private loader: content and progress sit in Supabase behind the code in the link ---------- */
 const SB='https://mwoiwjtxasuaukducaxo.supabase.co',AK='sb_publishable_OE9nOZC2s79KO69KMRz3Aw_-FSZQ-xW';
 const CHAPS=[1,2,3,4,5,6,7,8,9,10,11,12,32,41];
 const HEB={1:'א׳',2:'ב׳',3:'ג׳',4:'ד׳',5:'ה׳',6:'ו׳',7:'ז׳',8:'ח׳',9:'ט׳',10:'י׳',11:'י״א',12:'י״ב',32:'ל״ב',41:'מ״א'};
+const chn=n=>RTL?HEB[n]:n; // a chapter's number the way the language writes it
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tx(e.dataset.t));
+const langBtns=()=>Object.entries(LNAMES).map(([c,n])=>`<button type="button" data-lang="${c}" lang="${c}" aria-pressed="${c===LANG}">${n}</button>`).join('');
+const showLangs=on=>{const d=document.getElementById('langs');d.hidden=!on;d.innerHTML=langBtns();d.onclick=e=>{const b=e.target.closest('[data-lang]');if(b&&b.dataset.lang!==LANG)setLang(b.dataset.lang)}};
 let CHAP=1,CHOSEN=false;try{const c=+localStorage.getItem('tanya-chap');if(CHAPS.includes(c)){CHAP=c;CHOSEN=true}}catch(e){}
 const cid=n=>n===41?'tanya41':'tanya-'+String(n).padStart(2,'0');
 const CONTENT_ID=cid(CHAP);
@@ -236,9 +259,9 @@ const PK=(()=>{
   const plain=c=>{if(typeof c.toJSON==='function')try{return c.toJSON()}catch(e){}
     const o={id:c.id,rawId:c.id,type:'public-key',clientExtensionResults:c.getClientExtensionResults(),response:{}};for(const k of ['attestationObject','clientDataJSON','authenticatorData','signature','userHandle'])if(c.response[k])o.response[k]=b2u(c.response[k]);return o};
   const post=async(path,body,tok)=>{const r=await authPost('passkeys/'+path,body,tok),j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error_code||'server');e.code=j.error_code;throw e}return j};
-  const tip=/Android/i.test(navigator.userAgent)?'tap the button again, then tap “More options” instead of “Continue” and choose another place to save it, such as Samsung Pass.':ios?'open your iPhone’s Settings, search for “AutoFill”, and make sure passwords and passkeys are turned on. Then try again.':'try again and choose another place to save it, such as your phone.';
+  const tip=/Android/i.test(navigator.userAgent)?tx('tap the button again, then tap “More options” instead of “Continue” and choose another place to save it, such as Samsung Pass.'):ios?tx('open your iPhone’s Settings, search for “AutoFill”, and make sure passwords and passkeys are turned on. Then try again.'):tx('try again and choose another place to save it, such as your phone.');
   let ready=null;
-  return{label:ios?'Face ID or Touch ID':'fingerprint or face',
+  return{label:ios?tx('Face ID or Touch ID'):tx('fingerprint or face'),
     ok:()=>ready||(ready=(async()=>{try{if(!window.PublicKeyCredential||!navigator.credentials||!await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())return false;
       const r=await fetch(SB+'/auth/v1/settings',{headers:{apikey:AK}});if(!r.ok)throw 0;return !!(await r.json()).passkeys_enabled}catch(e){ready=null;return false}})()),
     async add(){const tok=await token(),j=await post('registration/options',{},tok),o=j.options.publicKey||j.options;
@@ -249,8 +272,8 @@ const PK=(()=>{
       const s=await post('authentication/verify',{challenge_id:j.challenge_id,credential:plain(c)});keepSess(s.session||s);try{localStorage.setItem('tanya-pk','1')}catch(e){}},
     async all(){const r=await fetch(SB+'/auth/v1/passkeys',{headers:await AH()});if(!r.ok)throw new Error('list');const j=await r.json();return Array.isArray(j)?j:j.passkeys||[]},
     async del(id){const r=await fetch(SB+'/auth/v1/passkeys/'+encodeURIComponent(id),{method:'DELETE',headers:await AH()});if(!r.ok)throw new Error('delete')},
-    why:(e,add)=>hlog('passkey '+(add?'add':'sign in'),e.name+' '+(e.code||'')+' '+e.message)||e.name==='InvalidStateError'||e.code==='webauthn_credential_exists'?'It is already on for this device.':e.name==='NotAllowedError'||e.name==='AbortError'?(add?'It was not turned on. If you did not cancel it yourself, '+tip:'That did not sign you in. If you have not turned this on yet, sign in by email first.'):
-      e.code==='webauthn_credential_not_found'?'That one is no longer connected to an account. Please sign in by email.':e.code==='too_many_passkeys'?'Your account has the most devices it can hold. Remove one first.':add?'Your device could not save it. To fix this, '+tip+' You can also skip this; the emailed code always works.':'That did not work. Please try again, or sign in by email.'};
+    why:(e,add)=>hlog('passkey '+(add?'add':'sign in'),e.name+' '+(e.code||'')+' '+e.message)||e.name==='InvalidStateError'||e.code==='webauthn_credential_exists'?tx('It is already on for this device.'):e.name==='NotAllowedError'||e.name==='AbortError'?(add?tx('It was not turned on. If you did not cancel it yourself, {tip}',{tip}):tx('That did not sign you in. If you have not turned this on yet, sign in by email first.')):
+      e.code==='webauthn_credential_not_found'?tx('That one is no longer connected to an account. Please sign in by email.'):e.code==='too_many_passkeys'?tx('Your account has the most devices it can hold. Remove one first.'):add?tx('Your device could not save it. To fix this, {tip} You can also skip this; the emailed code always works.',{tip}):tx('That did not work. Please try again, or sign in by email.')};
 })();
 const PT=SB+'/rest/v1/tanya_progress';
 const AH=async()=>({apikey:AK,Authorization:'Bearer '+await token()});
@@ -334,25 +357,25 @@ const WSDICT=(()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognit
 })();
 (async()=>{
   const box=document.getElementById('boot');
-  const paste=why=>{document.getElementById('sub').textContent='Tanya by heart, a few minutes a day.';
-    document.querySelectorAll('nav.tabs').forEach(n=>n.hidden=true);
-    box.innerHTML='<b></b><br>Paste the whole link you were sent, including the part after the #.<label for="lk">Your link</label><input id="lk" style="width:100%" autocomplete="off"><button class="btn pri" id="lkb" style="width:100%;margin-top:14px">Open</button>';
+  const paste=why=>{document.getElementById('sub').textContent=tx('Tanya by heart, a few minutes a day.');
+    document.querySelectorAll('nav.tabs').forEach(n=>n.hidden=true);showLangs(true);
+    box.innerHTML='<b></b><br>'+tx('Paste the whole link you were sent, including the part after the #.')+'<label for="lk">'+tx('Your link')+'</label><input id="lk" style="width:100%" autocomplete="off"><button class="btn pri" id="lkb" style="width:100%;margin-top:14px">'+tx('Open')+'</button>';
     box.querySelector('b').textContent=why;
-    document.getElementById('lkb').onclick=()=>{const t=document.getElementById('lk').value.trim(),k=t.includes('#')?t.split('#').pop():t;if(!/^[\w-]{8,}$/.test(k)){box.querySelector('b').textContent='That does not look like the whole link. Copy it again and paste it here.';return}
+    document.getElementById('lkb').onclick=()=>{const t=document.getElementById('lk').value.trim(),k=t.includes('#')?t.split('#').pop():t;if(!/^[\w-]{8,}$/.test(k)){box.querySelector('b').textContent=tx('That does not look like the whole link. Copy it again and paste it here.');return}
       history.replaceState(null,'','#'+k);location.reload()}};
-  if(!KEY){paste('This app opens with a private link.');return}
+  if(!KEY){paste(tx('This app opens with a private link.'));return}
   try{
     const r=await fetch(SB+'/rest/v1/content?id=eq.'+CONTENT_ID+'&select=data',{headers:H()});
     if(!r.ok)throw new Error('content '+r.status);
     const j=await r.json();
-    if(!j.length){paste('This link is not complete or no longer works.');return}
+    if(!j.length){paste(tx('This link is not complete or no longer works.'));return}
     try{localStorage.setItem('tanya41-key',KEY)}catch(e){}
     main(j[0].data);
-  }catch(e){console.log(e);document.getElementById('sub').textContent='';box.innerHTML='Could not load the chapter. Check the internet connection and try again.<br><button class="btn pri" id="rl" style="margin-top:12px">Try again</button>';document.getElementById('rl').onclick=()=>location.reload()}
+  }catch(e){console.log(e);document.getElementById('sub').textContent='';box.innerHTML=tx('Could not load the chapter. Check the internet connection and try again.')+'<br><button class="btn pri" id="rl" style="margin-top:12px">'+tx('Try again')+'</button>';document.getElementById('rl').onclick=()=>location.reload()}
 })();
 function main(DATA){
 const RAW=DATA.text,VOICES=DATA.voices||(DATA.times?{modern:{label:'Modern Hebrew',file:'tanya41.mp3',times:DATA.times}}:{});
-const VNAME={m:'Yossi · Israeli Hebrew',ash:'Berel · Ashkenazic',modern:'Chana · Israeli Hebrew'}; // our own names for the voices, the same in every chapter
+const VNAME={m:tx('Yossi · Israeli Hebrew'),ash:tx('Berel · Ashkenazic'),modern:tx('Chana · Israeli Hebrew')}; // our own names for the voices, the same in every chapter
 if(!VOICES.modern)VOICES.modern={file:CONTENT_ID+'-chana.mp3',tfile:CONTENT_ID+'-chana.json'}; // Chana's timings are a file next to her recording
 const vLabel=(k,v)=>VNAME[k]||v.label;
 /* ---------- text model ---------- */
@@ -392,8 +415,8 @@ const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
 const today=()=>ds(new Date());
 const dow=s=>pd(s).getDay();
-const fmt=s=>pd(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-const fmtS=s=>pd(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const fmt=s=>dateText(pd(s),{weekday:'short',month:'short',day:'numeric'});
+const fmtS=s=>dateText(pd(s),{month:'short',day:'numeric'});
 
 /* ---------- people + state ---------- */
 let USER=null;try{USER=JSON.parse(localStorage.getItem('tanya-person')||'null')}catch(e){}
@@ -529,26 +552,26 @@ const HFMT=(()=>{try{return new Intl.DateTimeFormat('en-u-ca-hebrew',{month:'lon
 function isYT(s){if(s in ytMemo)return ytMemo[s];let y=false;try{const o={};HFMT.formatToParts(new Date(+pd(s)+432e5)).forEach(x=>o[x.type]=x.value);const d=+o.day,m=o.month;
   y=/^Tish/.test(m)?[1,2,10,15,22].includes(d)||!IL&&(d===16||d===23):/^Nis/.test(m)?d===15||d===21||!IL&&(d===16||d===22):/^Siv/.test(m)?d===6||!IL&&d===7:false}catch(e){}return ytMemo[s]=y}
 const isRest=s=>dow(s)===6||isYT(s);
-const restHTML=()=>`<p class="done">${dow(today())===6?'Good Shabbos!':'Good Yom Tov!'}</p><p>Nothing is scheduled today. Your place is kept, and your streak is safe.</p><div class="card path">${pathSVG()}</div>`;
+const restHTML=()=>`<p class="done">${dow(today())===6?tx('Good Shabbos!'):tx('Good Yom Tov!')}</p><p>${tx('Nothing is scheduled today. Your place is kept, and your streak is safe.')}</p><div class="card path">${pathSVG()}</div>`;
 const isLearnDay=s=>{const d=dow(s);return !isRest(s)&&!(d===5&&S.fri!=='learn')};
 /* words a day <-> goal date, with what that adds up to */
 const CWORDS=[621,585,308,601,442,484,687,392,488,496,324,692]; // words in chapters 1-12
-const paceHTML=()=>`<label for="pw">New words a day</label>
+const paceHTML=()=>`<label for="pw">${tx('New words a day')}</label>
    <div class="pace"><input type="range" id="pw" min="5" max="40" step="1" value="13"><output id="pn" for="pw">13</output></div>
    <div class="promise" id="pp" aria-live="polite"></div>
-   <label for="pd">Or pick the date to know it by</label><input type="date" id="pd" min="${add(today(),3)}" style="width:100%">
-   <p class="note" style="margin:4px 0 0">New words are Sunday to Thursday, with review on Friday. You can change the date any time in Settings.</p>`;
+   <label for="pd">${tx('Or pick the date to know it by')}</label><input type="date" id="pd" min="${add(today(),3)}" style="width:100%">
+   <p class="note" style="margin:4px 0 0">${tx('New words are Sunday to Thursday, with review on Friday. You can change the date any time in Settings.')}</p>`;
 function dateFor(w){let s=today(),left=TOTAL;for(let i=0;i<3650;i++){if(isLearnDay(s))left-=w;if(left<=0)break;s=add(s,1)}const m=add(today(),3);return s<m?m:s}
 function yearLine(w){
   const got=w*learnDays(today(),add(today(),364)),all=CWORDS.reduce((a,b)=>a+b,0);
-  if(got>=all){const d=Math.ceil(all/w);let s=today(),n=0;while(n<d){if(isLearnDay(s))n++;s=add(s,1)}const mo=Math.max(1,Math.round((pd(s)-pd(today()))/2.63e9));return mo>=12?'the first 12 chapters in a year':`the first 12 chapters in about ${mo} months`}
-  let n=0,x=0;while(n<12&&x+CWORDS[n]<=got)x+=CWORDS[n++];return `${n} chapter${n===1?'':'s'} in a year`;
+  if(got>=all){const d=Math.ceil(all/w);let s=today(),n=0;while(n<d){if(isLearnDay(s))n++;s=add(s,1)}const mo=Math.max(1,Math.round((pd(s)-pd(today()))/2.63e9));return mo>=12?tx('the first 12 chapters in a year'):tn(mo,'the first 12 chapters in about a month','the first 12 chapters in about {n} months')}
+  let n=0,x=0;while(n<12&&x+CWORDS[n]<=got)x+=CWORDS[n++];return tn(n,'{n} chapter in a year','{n} chapters in a year');
 }
 function pace(w0){
   const w=document.getElementById('pw'),d=document.getElementById('pd'),show=()=>{
     const ok=goalOK(d.value),n=ok?Math.ceil(TOTAL/Math.max(1,learnDays(today(),d.value))):0,far=ok&&d.value.slice(0,4)!==today().slice(0,4);
     document.getElementById('pn').textContent=w.dataset.by==='date'&&ok?n:w.value;
-    document.getElementById('pp').innerHTML=!ok?'Pick a date at least 3 days from now.':`You'll know <b>${CHAP===41?'the opening of chapter 41':'chapter '+CHAP}</b> by <b>${fmtS(d.value)}${far?', '+d.value.slice(0,4):''}</b>.<br><span>${n>40?'That is a lot for one day. A later date will be easier.':'Keep this pace from chapter 1 and you\'d know <b>'+yearLine(w.dataset.by==='date'?n:+w.value)+'</b>.'}</span>`};
+    document.getElementById('pp').innerHTML=!ok?tx('Pick a date at least 3 days from now.'):`${tx("You'll know <b>{what}</b> by <b>{date}</b>.",{what:CHAP===41?tx('the opening of chapter 41'):tx('chapter {n}',{n:chn(CHAP)}),date:fmtS(d.value)+(far?(RTL?' ':', ')+d.value.slice(0,4):'')})}<br><span>${n>40?tx('That is a lot for one day. A later date will be easier.'):tx("Keep this pace from chapter 1 and you'd know <b>{what}</b>.",{what:yearLine(w.dataset.by==='date'?n:+w.value)})}</span>`};
   w.oninput=()=>{w.dataset.by='';d.value=dateFor(+w.value);show()};
   d.onchange=d.oninput=()=>{w.dataset.by='date';if(goalOK(d.value))w.value=Math.ceil(TOTAL/Math.max(1,learnDays(today(),d.value)));show()};
   if(w0)w.value=w0;w.oninput();
@@ -570,7 +593,7 @@ function leftToday(){ // today's share, less what was already learned today
   return Math.max(0,share-done);
 }
 const goalOK=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d>=add(today(),3)&&d<=add(today(),3650);
-const pName=i=>P[i].ot==='הגהה'?'Haghah (note)':'Paragraph '+(P.slice(0,i+1).filter(p=>p.ot!=='הגהה').length);
+const pName=i=>P[i].ot==='הגהה'?tx('Haghah (note)'):tx('Paragraph {n}',{n:P.slice(0,i+1).filter(p=>p.ot!=='הגהה').length});
 const isHag=ci=>P[C[ci].p].ot==='הגהה';
 function newChunksFor(q){
   const out=[];let w=0;
@@ -626,14 +649,14 @@ function play(a,b,slow,onTick){
     return;
   }
   const text=words(a,b).replace(/["\[\]]/g,'').replace(/–/g,',').replace(/ה׳/g,'השם');
-  if(!heVoice){flash(auOK?'This part has no recording yet, and this device has no Hebrew voice to read it.':'The recording could not be played. Check the internet connection and try again.');if(onTick)onTick(-1);return}
+  if(!heVoice){flash(auOK?tx('This part has no recording yet, and this device has no Hebrew voice to read it.'):tx('The recording could not be played. Check the internet connection and try again.'));if(onTick)onTick(-1);return}
   try{const u=new SpeechSynthesisUtterance(text);u.voice=heVoice;u.lang=heVoice.lang;u.rate=slow?.6:.85;
     u.onend=()=>{if(id===spkId&&onTick)onTick(-1)};speechSynthesis.speak(u)}catch(e){if(onTick)onTick(-1)}
 }
 function hearBtn(sel,a,b,slow){const e=document.querySelector(sel);if(!e)return;const label=e.textContent;let w=null;
   const off=()=>{clearInterval(w);w=null;e.textContent=label};
   e.onclick=()=>{if(w){stopAudio();off();return}if(listening&&dict)dict.stop().catch(()=>{});
-    e.textContent='■ Stop';w=setInterval(()=>{if(!(auWatch&&!AU.paused)&&!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)))off()},700);
+    e.textContent=tx('■ Stop');w=setInterval(()=>{if(!(auWatch&&!AU.paused)&&!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)))off()},700);
     play(a,b,slow,k=>{if(k<0)off()})}}
 function stopAudio(){spkId++;clearInterval(auWatch);try{AU.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 
@@ -643,7 +666,7 @@ let dict=null,dictHe=true,listening=false;
 const pickAlt=alts=>{if(alts.length<2||!cur)return alts[0];const near=[];for(let k=Math.max(cur.a,cur.pos-15);k<Math.min(cur.b,cur.pos+25);k++)near.push(W[k].t);
   let best=alts[0],bs=-1;alts.forEach((a,i)=>{const t=a.split(/\s+/);let v=0;t.map(asHeb).forEach(x=>{let m=0;for(const w of near)if(!lenient(w))m=Math.max(m,match(x,w));v+=m});v=v-.2*Math.max(0,t.length-v)-.01*i;if(v>bs){bs=v;best=a}});return best};
 Promise.resolve(WSDICT).then(d=>{dict=d;if(d){d.pick=pickAlt;d.onPartial(({text})=>onHeard(text,false));d.onFinal(({text})=>onHeard(text,true));d.onVague(onVague);d.onReady(on=>{if(cur&&!cur.finished&&cur.ready!==on){cur.ready=on;paintWords();if(on&&cur.buzz){cur.buzz=0;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}}});d.onState(({state,reason})=>{listening=state!=='idle';if(cur)cur.ready=!listening;if(cur&&!cur.finished)paintWords();if(reason==='unavailable')dictHe=false;drawMic();
-  if(reason==='not_granted'||reason==='failed'||reason==='upstream_error'){flash(reason==='not_granted'?'The microphone is blocked. Allow it for this site in your browser settings, or check yourself with the buttons.':'Listening is not working right now. Check yourself with the buttons, or try again later.');const d=document.querySelector('details.alt');if(d)d.open=true}})} if(cur)drawMic()}).catch(()=>{});
+  if(reason==='not_granted'||reason==='failed'||reason==='upstream_error'){flash(reason==='not_granted'?tx('The microphone is blocked. Allow it for this site in your browser settings, or check yourself with the buttons.'):tx('Listening is not working right now. Check yourself with the buttons, or try again later.'));const d=document.querySelector('details.alt');if(d)d.open=true}})} if(cur)drawMic()}).catch(()=>{});
 const strip=s=>s.replace(/[\u0591-\u05C7]/g,'').replace(/[^\u05D0-\u05EA]/g,'').replace(/[ךםןףץ]/g,c=>({ך:'כ',ם:'מ',ן:'נ',ף:'פ',ץ:'צ'}[c]));
 const lenient=t=>/[״׳]/.test(t);
 const first=t=>{const m=t.match(/[\u05D0-\u05EA][\u0591-\u05C7]*/);return m?m[0]:t[0]};
@@ -803,7 +826,7 @@ setInterval(()=>{
     if((cur.heardAt||0)>cur.lastMove){cur.quiet=0;help();return}
     // Nothing at all was heard: the person may have forgotten the word, or the phone may not be hearing. Show it, but don't count it as a mistake.
     cur.quiet=(cur.quiet||0)+1;
-    if(cur.quiet>2){if(cur.quiet===3)flash('The phone is not hearing anything. Tap the button to stop, then tap it again.');cur.lastMove=Date.now()-7000;return}
+    if(cur.quiet>2){if(cur.quiet===3)flash(tx('The phone is not hearing anything. Tap the button to stop, then tap it again.'));cur.lastMove=Date.now()-7000;return}
     const k=cur.pos;delete cur.res[k+'h'];advanceTo(k,'unc');paintWords();checkEnd()}
 },500);
 let lastAct=Date.now();['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{lastAct=Date.now()},{passive:true}));
@@ -815,8 +838,8 @@ function checkEnd(){
   for(let k=cur.a;k<cur.b;k++){const r=cur.res[k];const ci=W[k].c;errs[ci]=(errs[ci]||0)+(r==='miss'?1:r==='unc'?.34:0);if(r==='miss')cnt.miss++;if(r==='unc')cnt.unc++}
   dayLog().err+=cnt.miss;
   const done=cur.onDone; const c=cur;c.pre={};for(const ci in errs)if(S.ch[ci])c.pre[ci]={...S.ch[ci]}; c.finished=true; c.cnt=cnt; c.errs=errs;c.unheard=[];for(let k=c.a;k<c.b;k++)if(c.res[k]==='unc'&&!c.res[k+'h'])c.unheard.push(k);
-  if(cnt.miss===0&&cnt.unc===0){setTimeout(()=>{FX.play('chime');FX.sparkle(60,.5,.3);FX.toast(['Perfect!','Yasher koach!','Like a king!','Flawless!'][Math.floor(Math.random()*4)])},250)}
-  else if(cnt.miss===0){setTimeout(()=>{FX.play('soft');FX.toast(['Nice work!','Almost perfect!','Strong!'][Math.floor(Math.random()*3)])},250)} else setTimeout(()=>FX.play('soft'),250);
+  if(cnt.miss===0&&cnt.unc===0){setTimeout(()=>{FX.play('chime');FX.sparkle(60,.5,.3);FX.toast([tx('Perfect!'),tx('Yasher koach!'),tx('Like a king!'),tx('Flawless!')][Math.floor(Math.random()*4)])},250)}
+  else if(cnt.miss===0){setTimeout(()=>{FX.play('soft');FX.toast([tx('Nice work!'),tx('Almost perfect!'),tx('Strong!')][Math.floor(Math.random()*3)])},250)} else setTimeout(()=>FX.play('soft'),250);
   drawTest();
   if(done)done(c);
   const nb=document.querySelector('#after .btn');if(nb)nb.focus({preventScroll:true});
@@ -844,13 +867,13 @@ function paintWords(){
   }
   box.innerHTML=h;
   if(newly.includes('miss')){if(!listening)FX.play('help')}else if(newly.length&&!listening)FX.play('tick');
-  const hd=document.getElementById('heard'); if(hd)hd.textContent=cur.heard?('Heard: '+cur.heard):'';
+  const hd=document.getElementById('heard'); if(hd)hd.textContent=cur.heard?tx('Heard: {words}',{words:cur.heard}):'';
   const pr=document.getElementById('tprog'); if(pr)pr.style.width=(100*(cur.pos-cur.a)/(cur.b-cur.a))+'%';
 }
 function drawMic(){
   const m=document.getElementById('mic'); if(!m)return;
   const ok=dict&&dictHe; m.hidden=!ok;
-  m.classList.toggle('on',listening); m.textContent=listening?'Listening… tap to stop':'🎤 Say it';
+  m.classList.toggle('on',listening); m.textContent=listening?tx('Listening… tap to stop'):tx('🎤 Say it');
 }
 function toggleMic(){
   if(!dict)return;
@@ -861,7 +884,7 @@ function toggleMic(){
 function drawTest(){
   stopAudio();
   const T=cur;
-  const res=T.finished?`<div class="card"><b>${T.cnt.miss===0&&T.cnt.unc===0?'Perfect!':T.cnt.miss===0?'Very good':'Done'}</b> · ${T.b-T.a} words · ${T.cnt.miss} needed help · ${T.cnt.unc} unclear<div class="note" style="margin-top:4px">Gold = knew it · dotted = not heard clearly, or hinted · red = needed help</div>${T.unheard&&T.unheard.length?`<button class="btn" id="said" style="margin-top:10px">I said the dotted words right</button>`:''}</div>`:'';
+  const res=T.finished?`<div class="card"><b>${T.cnt.miss===0&&T.cnt.unc===0?tx('Perfect!'):T.cnt.miss===0?tx('Very good'):tx('Done')}</b> · ${tx('{n} words · {m} needed help · {u} unclear',{n:T.b-T.a,m:T.cnt.miss,u:T.cnt.unc})}<div class="note" style="margin-top:4px">${tx('Gold = knew it · dotted = not heard clearly, or hinted · red = needed help')}</div>${T.unheard&&T.unheard.length?`<button class="btn" id="said" style="margin-top:10px">${tx('I said the dotted words right')}</button>`:''}</div>`:'';
   slot.innerHTML=`
    ${T.title?`<h2>${esc(T.title)}</h2>`:''}
    <div class="bar" style="margin:6px 0 12px"><i id="tprog" style="width:0"></i></div>
@@ -869,17 +892,17 @@ function drawTest(){
    <div class="heard" id="heard"></div>
    ${res}
    <div ${T.finished?'hidden':''} style="margin-top:12px">
-     <button class="btn pri mic" id="mic" hidden style="width:100%;min-height:64px;font-size:19px">🎤 Say it</button>
-     <div id="stuck" hidden style="margin-top:10px"><p class="note" style="margin:0 0 8px">I can hear you, but the phone can't make out these words. If you said this phrase right, tap here and keep going.</p><button class="btn" id="stk" style="width:100%">✓ I said this phrase right</button></div>
-     <div class="row" style="margin-top:10px"><button class="btn" id="help">💡 Hint</button><button class="btn" id="hearT">🔊 Hear it</button></div>
-     ${dict&&dictHe?`<p class="note" style="margin:10px 0 0">${dict.byPhrase&&T.pieces.length>1?'Say one phrase at a time. When the next one lights up, go on. Hold the phone close, in a quiet place.':'Hold the phone close, in a quiet place, and say it at a steady pace. Take your time.'} After about 7 quiet seconds you get the first letter, and after 14 the word is shown.</p>`:''}
-     <p class="note" style="margin:6px 0 0">Hint shows the first letter. A second tap shows the word and counts it as needing help.</p>
+     <button class="btn pri mic" id="mic" hidden style="width:100%;min-height:64px;font-size:19px">${tx('🎤 Say it')}</button>
+     <div id="stuck" hidden style="margin-top:10px"><p class="note" style="margin:0 0 8px">${tx("I can hear you, but the phone can't make out these words. If you said this phrase right, tap here and keep going.")}</p><button class="btn" id="stk" style="width:100%">${tx('✓ I said this phrase right')}</button></div>
+     <div class="row" style="margin-top:10px"><button class="btn" id="help">${tx('💡 Hint')}</button><button class="btn" id="hearT">${tx('🔊 Hear it')}</button></div>
+     ${dict&&dictHe?`<p class="note" style="margin:10px 0 0">${dict.byPhrase&&T.pieces.length>1?tx('Say one phrase at a time. When the next one lights up, go on. Hold the phone close, in a quiet place.'):tx('Hold the phone close, in a quiet place, and say it at a steady pace. Take your time.')} ${tx('After about 7 quiet seconds you get the first letter, and after 14 the word is shown.')}</p>`:''}
+     <p class="note" style="margin:6px 0 0">${tx('Hint shows the first letter. A second tap shows the word and counts it as needing help.')}</p>
      <div id="selfbox"></div>
    </div>
    <div class="row" style="margin-top:14px" id="after"></div>`;
-  const selfHTML=`<p class="note" style="margin:12px 0 6px">Say it out loud, then check yourself:</p><div class="row"><button class="btn" id="okw">✓ Knew this word</button><button class="btn" id="okp">✓ Knew this phrase</button><button class="btn" id="badp">✗ Missed it</button></div>
-     <div class="row" style="margin-top:10px"><label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="fl" ${T.hint==='fl'?'checked':''} style="min-height:0"> First-letter hints</label><label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="say" ${T.say?'checked':''} style="min-height:0"> Say the word when I need help</label></div>`;
-  const sb=document.getElementById('selfbox');if(sb&&!T.finished)sb.innerHTML=(dict&&dictHe)?`<details class="alt"><summary>No mic? Check yourself</summary>${selfHTML}</details>`:selfHTML;
+  const selfHTML=`<p class="note" style="margin:12px 0 6px">${tx('Say it out loud, then check yourself:')}</p><div class="row"><button class="btn" id="okw">${tx('✓ Knew this word')}</button><button class="btn" id="okp">${tx('✓ Knew this phrase')}</button><button class="btn" id="badp">${tx('✗ Missed it')}</button></div>
+     <div class="row" style="margin-top:10px"><label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="fl" ${T.hint==='fl'?'checked':''} style="min-height:0"> ${tx('First-letter hints')}</label><label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="say" ${T.say?'checked':''} style="min-height:0"> ${tx('Say the word when I need help')}</label></div>`;
+  const sb=document.getElementById('selfbox');if(sb&&!T.finished)sb.innerHTML=(dict&&dictHe)?`<details class="alt"><summary>${tx('No mic? Check yourself')}</summary>${selfHTML}</details>`:selfHTML;
   bind('#said',saidIt);bind('#mic',toggleMic);bind('#help',help);hearBtn('#hearT',T.a,T.b);bind('#stk',()=>{cur.vague=0;selfPhrase(true);showStuck()});bind('#okw',selfOk);bind('#okp',()=>selfPhrase(true));bind('#badp',()=>selfPhrase(false));
   const fl=document.getElementById('fl');if(fl)fl.onchange=()=>{T.hint=fl.checked?'fl':'blank';if(fl.checked)T.aided=true;paintWords()};
   const sy=document.getElementById('say');if(sy)sy.onchange=()=>{T.say=sy.checked};
@@ -899,13 +922,13 @@ function pathSVG(opts={}){
   for(let i=0;i<n;i++){const[x,y]=pos(i);if(!i){d+=`M${x} ${y}`;continue}const[px,py]=pos(i-1);const seg=py===y?` L${x} ${y}`:` C${px+(px>width/2?40:-40)} ${py},${x+(x>width/2?40:-40)} ${y},${x} ${y}`;d+=seg;if(learned(i)&&learned(i-1))dl+=`M${px} ${py}`+seg}
   const[ex,ey]=pos(n-1),cx=width/2,cy=40,allDone=nx<0;
   d+=` C${ex} ${ey-50},${cx} ${cy+60},${cx} ${cy+26}`;
-  let h=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${learnedWords()} of ${TOTAL} words learned"><path class="trail" d="${d}"/><path class="trail lit" d="${dl}"/>`;
+  let h=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${tx('{n} of {total} words learned',{n:learnedWords(),total:TOTAL})}"><path class="trail" d="${d}"/><path class="trail lit" d="${dl}"/>`;
   for(let i=0;i<n;i++){const[x,y]=pos(i),l=level(i),cls=(i===nx||todays.has(i))&&!learned(i)?' next':'';
-    h+=`<g><title>Phrase ${i+1}: ${esc(words(C[i].a,Math.min(C[i].b,C[i].a+4)))}…</title><circle class="halo l${l}${ig.has(i)?' ignite':''}" cx="${x}" cy="${y}" r="17" style="animation-delay:${ig.has(i)?ig.get(i):(i*.37%2.6).toFixed(2)}s"/><circle class="lamp l${l}${missed(i)?' miss':''}${cls}${ig.has(i)?' ignite':''}" cx="${x}" cy="${y}" r="10" style="animation-delay:${ig.has(i)?ig.get(i):(i*.37%2.6).toFixed(2)}s" ${todays.has(i)&&!learned(i)?'stroke="var(--gold)" stroke-width="3"':''}/></g>`}
+    h+=`<g><title>${tx('Phrase {n}',{n:i+1})}: ${esc(words(C[i].a,Math.min(C[i].b,C[i].a+4)))}…</title><circle class="halo l${l}${ig.has(i)?' ignite':''}" cx="${x}" cy="${y}" r="17" style="animation-delay:${ig.has(i)?ig.get(i):(i*.37%2.6).toFixed(2)}s"/><circle class="lamp l${l}${missed(i)?' miss':''}${cls}${ig.has(i)?' ignite':''}" cx="${x}" cy="${y}" r="10" style="animation-delay:${ig.has(i)?ig.get(i):(i*.37%2.6).toFixed(2)}s" ${todays.has(i)&&!learned(i)?'stroke="var(--gold)" stroke-width="3"':''}/></g>`}
   h+=`<g transform="translate(${cx-26} ${cy-18})" opacity="${allDone?1:.35}"><path d="M4 40 L8 12 L18 22 L26 4 L34 22 L44 12 L48 40 Z" fill="${allDone?'#e0b04a':'var(--slot)'}" stroke="${allDone?'#f6d98a':'var(--line)'}" stroke-width="2" stroke-linejoin="round"/><rect x="4" y="40" width="44" height="7" rx="2" fill="${allDone?'#c99231':'var(--line)'}"/></g>`;
   return h+'</svg>';
 }
-const LEG=`<p class="note" style="margin:8px 0 0">A lamp gets brighter the longer you remember its phrase.</p><div class="legend"><span><i style="background:var(--slot)"></i>Not yet</span><span><i style="background:#dcae52"></i>Kindled</span><span><i style="background:#e8c779"></i>Glowing</span><span><i style="background:#efb93f"></i>Bright</span><span><i style="background:#ffd768;box-shadow:0 0 6px #ffd768"></i>Blazing</span><span><i style="background:#d97a6c"></i>Review it again</span></div>`;
+const LEG=`<p class="note" style="margin:8px 0 0">${tx('A lamp gets brighter the longer you remember its phrase.')}</p><div class="legend"><span><i style="background:var(--slot)"></i>${tx('Not yet')}</span><span><i style="background:#dcae52"></i>${tx('Kindled')}</span><span><i style="background:#e8c779"></i>${tx('Glowing')}</span><span><i style="background:#efb93f"></i>${tx('Bright')}</span><span><i style="background:#ffd768;box-shadow:0 0 6px #ffd768"></i>${tx('Blazing')}</span><span><i style="background:#d97a6c"></i>${tx('Review it again')}</span></div>`;
 
 /* ---------- views ---------- */
 const mainEl=document.getElementById('main');
@@ -918,22 +941,22 @@ function go(v){
   render();scrollTo({top:0});
 }
 function vSetup(){
-  mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">Start chapter ${CHAP}</h2>
+  mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">${tx('Start chapter {n}',{n:chn(CHAP)})}</h2>
    <p class="he big" style="text-align:center;margin:6px 0">${esc(words(0,Math.min(5,TOTAL)))}…</p>
-   <p>${TOTAL} words in ${C.length} phrases (lamps).</p>
+   <p>${tx('{n} words in {k} phrases (lamps).',{n:TOTAL,k:C.length})}</p>
    ${paceHTML()}
-   <button class="btn pri" id="sgo" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">Start ✨</button>
-   <button class="btn" id="sback" style="width:100%;margin-top:10px">Pick a different chapter</button></div>`;
+   <button class="btn pri" id="sgo" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">${tx('Start ✨')}</button>
+   <button class="btn" id="sback" style="width:100%;margin-top:10px">${tx('Pick a different chapter')}</button></div>`;
   pace();
-  bind('#sgo',()=>{const d=document.getElementById('pd').value;if(!goalOK(d)){flash('Pick a date at least 3 days from now.');return}S.target=d;S.start=today();S.setup=1;needSetup=false;save();FX.play('rise');go('today')});
+  bind('#sgo',()=>{const d=document.getElementById('pd').value;if(!goalOK(d)){flash(tx('Pick a date at least 3 days from now.'));return}S.target=d;S.start=today();S.setup=1;needSetup=false;save();FX.play('rise');go('today')});
   bind('#sback',()=>{needSetup=false;go('chapters')});
 }
 let chapInfo=null;
 async function vChapters(){
   const draw=()=>{
-    mainEl.innerHTML=`<h2>Chapters</h2><p class="note">Tap a chapter to learn it. Your progress in each one is kept separately.</p>
+    mainEl.innerHTML=`<h2>${tx('Chapters')}</h2><p class="note">${tx('Tap a chapter to learn it. Your progress in each one is kept separately.')}</p>
     <div class="clist">${CHAPS.map(n=>{const ci=(chapInfo||{})[n]||{},w=ci.total||ci.words||0,lw=ci.lw||0,pct=w?Math.round(100*lw/w):0;
-      return `<button class="crow${n===CHAP?' on':''}" data-c="${n}"><span class="cnum he">${HEB[n]}</span><span class="cmid"><b>Chapter ${n}${n===41?' · opening':''}</b><span class="note">${w?w+' words':''}${lw?` · ${pct}% learned`:''}${n===CHAP?' · now learning':''}</span><span class="bar"><i style="width:${pct}%"></i></span></span></button>`}).join('')}</div>`;
+      return `<button class="crow${n===CHAP?' on':''}" data-c="${n}"><span class="cnum he">${HEB[n]}</span><span class="cmid"><b>${tx('Chapter {n}',{n:chn(n)})}${n===41?' · '+tx('opening'):''}</b><span class="note">${w?tx('{n} words',{n:w}):''}${lw?' · '+tx('{n}% learned',{n:pct}):''}${n===CHAP?' · '+tx('now learning'):''}</span><span class="bar"><i style="width:${pct}%"></i></span></span></button>`}).join('')}</div>`;
     mainEl.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const n=+b.dataset.c;if(n===CHAP){go('today');return}FX.play('whoosh');switchChapter(n)});
   };
   draw();
@@ -951,124 +974,124 @@ async function vChapters(){
 }
 function vSign(){
   document.querySelectorAll('nav.tabs').forEach(n=>n.hidden=true);
-  document.getElementById('sub').textContent='Tanya by heart, a few minutes a day.';
+  document.getElementById('sub').textContent=tx('Tanya by heart, a few minutes a day.');
   let email='';
   const msg=(t,bad)=>{const m=document.getElementById('smsg');if(m){m.textContent=t;m.style.color=bad?'#ff9d8f':''}};
-  const ERR={wait:'A code was just sent. Give it a minute, then try again.',limit:'Too many codes were requested. Please try again later.',email:'Please check the email address.',forbidden:'This link is not valid.'};
+  const ERR={wait:tx('A code was just sent. Give it a minute, then try again.'),limit:tx('Too many codes were requested. Please try again later.'),email:tx('Please check the email address.'),forbidden:tx('This link is not valid.')};
   const send=async()=>{
-    try{const r=await fetch(SB+'/functions/v1/tanya-code',{method:'POST',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify({email})});
-      if(r.ok)return'';const j=await r.json().catch(()=>({}));return ERR[j.error]||'The code could not be sent. Please try again.'}catch(e){return'No connection. Check the internet and try again.'}};
+    try{const r=await fetch(SB+'/functions/v1/tanya-code',{method:'POST',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify({email,lang:LANG})});
+      if(r.ok)return'';const j=await r.json().catch(()=>({}));return ERR[j.error]||tx('The code could not be sent. Please try again.')}catch(e){returntx('No connection. Check the internet and try again.')}};
   const step1=()=>{
-    mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">Welcome to Lamplighter</h2>
+    mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">${tx('Welcome to Lamplighter')}</h2>
      <p class="he big" style="text-align:center;margin:6px 0">בְּפִיךָ וּבִלְבָבְךָ לַעֲשֹׂתוֹ</p>
-     <ul class="tags"><li><b>13 words a day</b>6 chapters of Tanya by heart in a year</li><li><b>25 words a day</b>The first 12 chapters by heart in a year</li></ul>
-     <h3 style="font-size:20px;color:#fff;margin:22px 0 6px">Sign in or sign up</h3>
-     <p style="margin-top:0">${OLD?'The app now has private accounts. Sign in once, and the progress on this device can come with you.':'<b>Already have an account?</b> Enter the same email and your progress comes back.<br><b>New here?</b> Enter your email and we’ll set you up. No password needed.'}</p>
-     <div id="pkb" hidden><button class="btn" id="pks" style="width:100%;min-height:56px;font-size:18px">Sign in with ${PK.label}</button>
-     <p class="note" id="pkm" role="status" style="margin:8px 0 14px">Works if you turned it on before. Otherwise, use your email.</p></div>
-     <label for="em">Your email</label><input id="em" type="email" inputmode="email" autocomplete="email" maxlength="200" value="${esc(email)}" style="width:100%">
-     <p class="note" id="smsg" role="status" style="margin:6px 0 0">We keep your email, name and progress only to run your account.</p>
-     <button class="btn pri" id="sgn" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">Email me a sign-in code</button></div>`;
+     <ul class="tags"><li><b>${tx('13 words a day')}</b>${tx('6 chapters of Tanya by heart in a year')}</li><li><b>${tx('25 words a day')}</b>${tx('The first 12 chapters by heart in a year')}</li></ul>
+     <h3 style="font-size:20px;color:#fff;margin:22px 0 6px">${tx('Sign in or sign up')}</h3>
+     <p style="margin-top:0">${OLD?tx('The app now has private accounts. Sign in once, and the progress on this device can come with you.'):tx('<b>Already have an account?</b> Enter the same email and your progress comes back.<br><b>New here?</b> Enter your email and we’ll set you up. No password needed.')}</p>
+     <div id="pkb" hidden><button class="btn" id="pks" style="width:100%;min-height:56px;font-size:18px">${tx('Sign in with {how}',{how:PK.label})}</button>
+     <p class="note" id="pkm" role="status" style="margin:8px 0 14px">${tx('Works if you turned it on before. Otherwise, use your email.')}</p></div>
+     <label for="em">${tx('Your email')}</label><input id="em" type="email" inputmode="email" autocomplete="email" maxlength="200" value="${esc(email)}" style="width:100%">
+     <p class="note" id="smsg" role="status" style="margin:6px 0 0">${tx('We keep your email, name and progress only to run your account.')}</p>
+     <button class="btn pri" id="sgn" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">${tx('Email me a sign-in code')}</button></div>`;
     const i=document.getElementById('em'),b=document.getElementById('sgn');
     PK.ok().then(ok=>{const d=document.getElementById('pkb');if(!ok||!d)return;d.hidden=false;const k=document.getElementById('pks'),m=document.getElementById('pkm');let used=false;try{used=!!localStorage.getItem('tanya-pk')}catch(e){}
-      if(used){k.classList.add('pri');b.classList.remove('pri');m.textContent='Or use your email:'}else{b.after(d);d.style.marginTop='22px';k.style.minHeight='48px';k.style.fontSize='16px';d.prepend(m);m.textContent='Already turned on '+PK.label+' sign-in on another device or browser?'}
-      k.onclick=async()=>{k.disabled=true;m.style.color='';m.textContent='Checking…';try{await PK.signIn()}catch(e){k.disabled=false;m.textContent=PK.why(e);m.style.color='#ff9d8f';return}await signedIn()}});
+      if(used){k.classList.add('pri');b.classList.remove('pri');m.textContent=tx('Or use your email:')}else{b.after(d);d.style.marginTop='22px';k.style.minHeight='48px';k.style.fontSize='16px';d.prepend(m);m.textContent=tx('Already turned on {how} sign-in on another device or browser?',{how:PK.label})}
+      k.onclick=async()=>{k.disabled=true;m.style.color='';m.textContent=tx('Checking…');try{await PK.signIn()}catch(e){k.disabled=false;m.textContent=PK.why(e);m.style.color='#ff9d8f';return}await signedIn()}});
     b.onclick=async()=>{email=i.value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email)){msg(ERR.email,1);i.focus();return}
-      b.disabled=true;msg('Sending…');const e=await send();b.disabled=false;if(e&&e!==ERR.wait){msg(e,1);return}step2()};
+      b.disabled=true;msg(tx('Sending…'));const e=await send();b.disabled=false;if(e&&e!==ERR.wait){msg(e,1);return}step2()};
     i.onkeydown=e=>{if(e.key==='Enter')b.click()};
   };
   const step2=()=>{
-    mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">Check your email</h2>
-     <p>We sent a code to <b>${esc(email)}</b>. It works for up to an hour. If you don't see it in a minute, look in spam.</p>
-     <label for="cd">Code</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="12" style="width:100%;font-size:26px;letter-spacing:5px;text-align:center">
+    mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">${tx('Check your email')}</h2>
+     <p>${tx("We sent a code to <b>{email}</b>. It works for up to an hour. If you don't see it in a minute, look in spam.",{email:'<bdi>'+esc(email)+'</bdi>'})}</p>
+     <label for="cd">${tx('Code')}</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="12" style="width:100%;font-size:26px;letter-spacing:5px;text-align:center">
      <p class="note" id="smsg" role="status" style="margin:6px 0 0"></p>
-     <button class="btn pri" id="sgn" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">Sign in</button>
-     <div class="row" style="margin-top:10px"><button class="btn" id="agn">Send a new code</button><button class="btn" id="oth">Different email</button></div></div>`;
+     <button class="btn pri" id="sgn" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">${tx('Sign in')}</button>
+     <div class="row" style="margin-top:10px"><button class="btn" id="agn">${tx('Send a new code')}</button><button class="btn" id="oth">${tx('Different email')}</button></div></div>`;
     const i=document.getElementById('cd'),b=document.getElementById('sgn');i.focus();
-    b.onclick=async()=>{const code=i.value.replace(/\D/g,'');if(code.length<6){msg('Type the whole code from the email.',1);return}
-      b.disabled=true;msg('Checking…');
+    b.onclick=async()=>{const code=i.value.replace(/\D/g,'');if(code.length<6){msg(tx('Type the whole code from the email.'),1);return}
+      b.disabled=true;msg(tx('Checking…'));
       try{const r=await authPost('verify',{type:'email',email,token:code});
-        if(!r.ok){b.disabled=false;msg(r.status===429?'Too many tries. Please wait a few minutes.':'That code did not work. Check it, or send a new one.',1);return}
-        keepSess(await r.json())}catch(e){b.disabled=false;msg('No connection. Check the internet and try again.',1);return}
+        if(!r.ok){b.disabled=false;msg(r.status===429?tx('Too many tries. Please wait a few minutes.'):tx('That code did not work. Check it, or send a new one.'),1);return}
+        keepSess(await r.json())}catch(e){b.disabled=false;msg(tx('No connection. Check the internet and try again.'),1);return}
       if(await PK.ok()&&!(await PK.all().catch(()=>[1])).length){step3();return}
       await signedIn()};
     i.onkeydown=e=>{if(e.key==='Enter')b.click()};
-    bind('#oth',step1);bind('#agn',async()=>{msg('Sending…');const e=await send();msg(e||'A new code is on its way.',!!e)});
+    bind('#oth',step1);bind('#agn',async()=>{msg(tx('Sending…'));const e=await send();msg(e||tx('A new code is on its way.'),!!e)});
   };
   const step3=()=>{
-    mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">Skip the code next time?</h2>
-     <p>You can sign in with ${PK.label} instead of an emailed code. It stays on your device; we never receive it.</p>
+    mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">${tx('Skip the code next time?')}</h2>
+     <p>${tx('You can sign in with {how} instead of an emailed code. It stays on your device; we never receive it.',{how:PK.label})}</p>
      <p class="note" id="smsg" role="status" style="margin:6px 0 0"></p>
-     <button class="btn pri" id="pky" style="width:100%;margin-top:14px;min-height:56px;font-size:18px">Turn it on</button>
-     <button class="btn" id="pkn" style="width:100%;margin-top:10px">Not now</button></div>`;
-    bind('#pkn',signedIn);const b=document.getElementById('pky');b.onclick=async()=>{b.disabled=true;msg('Follow your device\'s prompt…');try{await PK.add()}catch(e){b.disabled=false;msg(PK.why(e,true),1);return}flash('It is on. Next time, no code needed.');await signedIn()};
+     <button class="btn pri" id="pky" style="width:100%;margin-top:14px;min-height:56px;font-size:18px">${tx('Turn it on')}</button>
+     <button class="btn" id="pkn" style="width:100%;margin-top:10px">${tx('Not now')}</button></div>`;
+    bind('#pkn',signedIn);const b=document.getElementById('pky');b.onclick=async()=>{b.disabled=true;msg(tx("Follow your device's prompt…"));try{await PK.add()}catch(e){b.disabled=false;msg(PK.why(e,true),1);return}flash(tx('It is on. Next time, no code needed.'));await signedIn()};
   };
   step1();
 }
 async function signedIn(){
-  mainEl.innerHTML='<p>Loading…</p>';
+  mainEl.innerHTML='<p>'+tx('Loading…')+'</p>';
   const enter=async n=>{if(n!==CHAP){switchChapter(n);return}document.querySelectorAll('nav.tabs').forEach(x=>x.hidden=false);view='today';needSetup=false;await startUser()};
   const mine=async()=>{const r=await fetch(PT+'?select=chapter,name:data->>name&order=updated.desc',{headers:await AH()});if(!r.ok)throw new Error('load '+r.status);return r.json()};
   const go2=async()=>{
     let rows;try{rows=await mine()}catch(e){if(!SESS){render();return}
-      mainEl.innerHTML='<p>Could not load your progress. Check the internet connection.</p><button class="btn pri" id="rt">Try again</button>';bind('#rt',signedIn);return}
+      mainEl.innerHTML='<p>'+tx('Could not load your progress. Check the internet connection.')+'</p><button class="btn pri" id="rt">'+tx('Try again')+'</button>';bind('#rt',signedIn);return}
     if(!rows.length){render();return}
     keepUser(rows[0].name||'');await enter(rows[0].chapter);
   };
   if(!OLD){await go2();return}
   const forget=()=>{try{localStorage.removeItem('tanya41-user')}catch(e){}OLD=null};
-  mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:24px;color:#ffd768;margin-top:0">Bring your progress along?</h2>
-   <p>This device has progress saved under the name <b>${esc(OLD.name)}</b>. Is it yours?</p>
-   <button class="btn pri" id="bry" style="width:100%;min-height:56px;font-size:18px">Yes, bring it into my account</button>
-   <button class="btn" id="brn" style="width:100%;margin-top:10px">No, start fresh</button></div>`;
-  bind('#bry',async()=>{mainEl.innerHTML='<p>Bringing it over…</p>';keepUser(OLD.name);await bringOld();forget();await go2()});
-  bind('#brn',async()=>{forget();mainEl.innerHTML='<p>Loading…</p>';await go2()});
+  mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:24px;color:#ffd768;margin-top:0">${tx('Bring your progress along?')}</h2>
+   <p>${tx('This device has progress saved under the name <b>{name}</b>. Is it yours?',{name:esc(OLD.name)})}</p>
+   <button class="btn pri" id="bry" style="width:100%;min-height:56px;font-size:18px">${tx('Yes, bring it into my account')}</button>
+   <button class="btn" id="brn" style="width:100%;margin-top:10px">${tx('No, start fresh')}</button></div>`;
+  bind('#bry',async()=>{mainEl.innerHTML='<p>'+tx('Bringing it over…')+'</p>';keepUser(OLD.name);await bringOld();forget();await go2()});
+  bind('#brn',async()=>{forget();mainEl.innerHTML='<p>'+tx('Loading…')+'</p>';await go2()});
 }
 async function drawPK(say){
   if(!SESS||!await PK.ok())return;let a;try{a=await PK.all()}catch(e){return}
   const d=document.getElementById('pkset');if(!d)return;d.hidden=false;
   const cap=PK.label[0].toUpperCase()+PK.label.slice(1);
-  d.innerHTML=`<label>${cap} sign-in</label><p class="note" id="pkst" role="status" style="margin:4px 0 8px">${say?esc(say):a.length?'On. You can sign in without a code.':'Off. Turn it on to sign in without an emailed code.'}</p>
-   ${a.map((k,i)=>`<div class="row" style="align-items:center;margin-bottom:8px"><span style="flex:1">${esc(k.friendly_name||'Saved device')}</span><button class="btn" data-pk="${i}">Remove</button></div>`).join('')}
-   <button class="btn" id="pka" style="margin-bottom:14px">${a.length?'Add this device':'Turn it on'}</button>`;
+  d.innerHTML=`<label>${tx('{how} sign-in',{how:cap})}</label><p class="note" id="pkst" role="status" style="margin:4px 0 8px">${say?esc(say):a.length?tx('On. You can sign in without a code.'):tx('Off. Turn it on to sign in without an emailed code.')}</p>
+   ${a.map((k,i)=>`<div class="row" style="align-items:center;margin-bottom:8px"><span style="flex:1">${esc(k.friendly_name||tx('Saved device'))}</span><button class="btn" data-pk="${i}">${tx('Remove')}</button></div>`).join('')}
+   <button class="btn" id="pka" style="margin-bottom:14px">${a.length?tx('Add this device'):tx('Turn it on')}</button>`;
   const b=document.getElementById('pka');b.onclick=async()=>{b.disabled=true;try{await PK.add();drawPK()}catch(e){drawPK(PK.why(e,true))}};
-  d.querySelectorAll('[data-pk]').forEach(x=>x.onclick=()=>ask('Stop signing in this way with '+(a[x.dataset.pk].friendly_name||'this saved device')+'? You can still sign in by email.',async()=>{try{await PK.del(a[x.dataset.pk].id);drawPK()}catch(e){drawPK('It could not be removed. Please try again.')}},'Remove'));
+  d.querySelectorAll('[data-pk]').forEach(x=>x.onclick=()=>ask(tx('Stop signing in this way with {device}? You can still sign in by email.',{device:a[x.dataset.pk].friendly_name||tx('this saved device')}),async()=>{try{await PK.del(a[x.dataset.pk].id);drawPK()}catch(e){drawPK(tx('It could not be removed. Please try again.'))}},tx('Remove')));
 }
 async function signOut(force){
   clearTimeout(saveT);db=SBDB;await push();
-  if(!synced&&force!==true){setTimeout(()=>ask('Your latest progress is saved only on this device, because it could not reach your account. Sign out anyway? It will be sent when you sign in here again.',()=>signOut(true),'Sign out'),50);return}
+  if(!synced&&force!==true){setTimeout(()=>ask(tx('Your latest progress is saved only on this device, because it could not reach your account. Sign out anyway? It will be sent when you sign in here again.'),()=>signOut(true),tx('Sign out')),50);return}
   try{await authPost('logout?scope=local',{},await token())}catch(e){}
   keepSess(null);try{localStorage.removeItem('tanya-person');localStorage.removeItem('tanya-chap')}catch(e){}location.reload();
 }
 function vWelcome(){
   document.querySelectorAll('nav.tabs').forEach(n=>n.hidden=true);
-  document.getElementById('sub').textContent='Tanya by heart, a few minutes a day.';
-  mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">Welcome to Lamplighter</h2>
+  document.getElementById('sub').textContent=tx('Tanya by heart, a few minutes a day.');
+  mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">${tx('Welcome to Lamplighter')}</h2>
    <p class="he big" style="text-align:center;margin:6px 0">בְּפִיךָ וּבִלְבָבְךָ לַעֲשֹׂתוֹ</p>
-   <p>Tanya by heart, one small lamp at a time. About 10 minutes a day; Shabbos off.</p>
-   <label for="wc">Start with</label><select id="wc" style="width:100%">${CHAPS.map(n=>`<option value="${n}" ${n===CHAP?'selected':''}>Chapter ${n}${n===41?' (opening, 154 words)':''}</option>`).join('')}</select>
-   <label for="wn">Your first name</label><input id="wn" maxlength="30" autocomplete="given-name" style="width:100%">
-   <div ${Object.keys(VOICES).length?'':'hidden'}><label for="wv">Pronunciation for listening</label><select id="wv" style="width:100%">${Object.entries(VOICES).map(([k,v])=>`<option value="${k}">${esc(vLabel(k,v))}</option>`).join('')}</select></div>
+   <p>${tx('Tanya by heart, one small lamp at a time. About 10 minutes a day; Shabbos off.')}</p>
+   <label for="wc">${tx('Start with')}</label><select id="wc" style="width:100%">${CHAPS.map(n=>`<option value="${n}" ${n===CHAP?'selected':''}>${tx('Chapter {n}',{n:chn(n)})}${n===41?' '+tx('(opening, 154 words)'):''}</option>`).join('')}</select>
+   <label for="wn">${tx('Your first name')}</label><input id="wn" maxlength="30" autocomplete="given-name" style="width:100%">
+   <div ${Object.keys(VOICES).length?'':'hidden'}><label for="wv">${tx('Pronunciation for listening')}</label><select id="wv" style="width:100%">${Object.entries(VOICES).map(([k,v])=>`<option value="${k}">${esc(vLabel(k,v))}</option>`).join('')}</select></div>
    ${paceHTML()}
-   <button class="btn pri" id="wgo" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">Let's begin ✨</button></div>`;
+   <button class="btn pri" id="wgo" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">${tx("Let's begin ✨")}</button></div>`;
   pace();
   const n=document.getElementById('wn');n.focus();
   document.getElementById('wc').onchange=e=>{try{localStorage.setItem('tanya-welcome',JSON.stringify({name:n.value,wv:document.getElementById('wv').value,w:document.getElementById('pw').value}))}catch(x){}switchChapter(+e.target.value)};
   try{const pre=JSON.parse(localStorage.getItem('tanya-welcome')||'null');if(pre){n.value=pre.name||'';if(pre.wv)document.getElementById('wv').value=pre.wv;if(pre.w)pace(pre.w);localStorage.removeItem('tanya-welcome')}}catch(x){}
   bind('#wgo',async()=>{const name=n.value.trim();if(!name){n.focus();n.style.borderColor='#d97a6c';return}
-    const d=document.getElementById('pd').value,wv=document.getElementById('wv').value;if(!goalOK(d)){flash('Pick a date at least 3 days from now.');return}
+    const d=document.getElementById('pd').value,wv=document.getElementById('wv').value;if(!goalOK(d)){flash(tx('Pick a date at least 3 days from now.'));return}
     keepUser(name);
     document.querySelectorAll('nav.tabs').forEach(x=>x.hidden=false);
-    mainEl.innerHTML='<p>Loading…</p>';busy=true;await startUser();busy=false;
+    mainEl.innerHTML='<p>'+tx('Loading…')+'</p>';busy=true;await startUser();busy=false;
     if(!S.ch||!Object.keys(S.ch).length){S.name=name;S.target=d;S.start=today();S.voice=wv;S.setup=1;needSetup=false;try{localStorage.setItem('tanya-voice-'+USER.id,wv)}catch(x){}save();loadVoice()}
     FX.play('rise');go('today')});
 }
 function setSub(){
   const lw=learnedWords(),pct=Math.round(100*lw/TOTAL);
-  document.getElementById('sub').textContent=`${lw} of ${TOTAL} words · ${pct}% · goal ${fmtS(S.target)}`+(db?'':' · saved on this device');
+  document.getElementById('sub').textContent=tx('{n} of {total} words · {pct}% · goal {date}',{n:lw,total:TOTAL,pct,date:fmtS(S.target)})+(db?'':' · '+tx('saved on this device'));
 }
 function render(){document.getElementById('cred').hidden=!SESS; // Kehot's licence needs this credit wherever the text shows
-  if(!SESS){vSign();return}if(!USER){vWelcome();return}setSub();shown=dayKey();if(needSetup){vSetup();return}({today:vToday,practice:vPractice,progress:vProgress,text:vText,chapters:vChapters,settings:vSettings})[view]()}
+  showLangs(!SESS||!USER);if(!SESS){vSign();return}if(!USER){vWelcome();return}setSub();shown=dayKey();if(needSetup){vSetup();return}({today:vToday,practice:vPractice,progress:vProgress,text:vText,chapters:vChapters,settings:vSettings})[view]()}
 
 /* ---- Today ---- */
 function planToday(){
@@ -1083,29 +1106,29 @@ function vToday(){
   const nWords=nw.reduce((s,c)=>s+C[c].b-C[c].a,0);
   const rWords=rev.reduce((s,p)=>{const r=learnedRange(p);return s+(r?r[1]-r[0]:0)},0);
   const allDone=nextNewChunk()<0,st=onTrack();
-  const pathCard=`<div class="card path${C.length>40?' tall':''}">${pathSVG({todays:nw})}<p class="note" style="margin:6px 0 0;text-align:center">${learnedWords()} of ${TOTAL} words${streakN()>1?` · 🔥 ${streakN()} days in a row`:''}. Each lamp is a phrase. Light them all to reach the crown.</p></div>`;
+  const pathCard=`<div class="card path${C.length>40?' tall':''}">${pathSVG({todays:nw})}<p class="note" style="margin:6px 0 0;text-align:center">${tx('{n} of {total} words',{n:learnedWords(),total:TOTAL})}${streakN()>1?' · '+tx('🔥 {n} days in a row',{n:streakN()}):''}. ${tx('Each lamp is a phrase. Light them all to reach the crown.')}</p></div>`;
   let h=`<div class="hero"><h2 style="margin:0">${fmt(t)}</h2>${chip(st)}</div>`;
-  if(!allDone&&S.target<t)h+=`<div class="card"><b>Your goal date has passed.</b><p style="margin:6px 0 10px">You're still moving forward. Pick a new date and the daily amount will adjust.</p><button class="btn" id="newgoal">Pick a new date</button></div>`;
+  if(!allDone&&S.target<t)h+=`<div class="card"><b>${tx('Your goal date has passed.')}</b><p style="margin:6px 0 10px">${tx("You're still moving forward. Pick a new date and the daily amount will adjust.")}</p><button class="btn" id="newgoal">${tx('Pick a new date')}</button></div>`;
   const other=dueElsewhere(),nextCh=CHAPS[CHAPS.indexOf(CHAP)+1];
-  const otherCard=other.length?`<div class="card"><b>Review waiting in other chapters</b><div class="row" style="margin-top:10px">${other.map(x=>`<button class="btn" data-go="${x.n}">Chapter ${x.n} · ${x.due} phrase${x.due>1?'s':''}</button>`).join('')}</div></div>`:'';
+  const otherCard=other.length?`<div class="card"><b>${tx('Review waiting in other chapters')}</b><div class="row" style="margin-top:10px">${other.map(x=>`<button class="btn" data-go="${x.n}">${tx('Chapter {n}',{n:chn(x.n)})} · ${tn(x.due,'{n} phrase','{n} phrases')}</button>`).join('')}</div></div>`:'';
   const bindOther=()=>mainEl.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>switchChapter(+b.dataset.go));
   if(!rev.length&&!nw.length){
-    h+=`<p class="done" style="margin-top:20px">${allDone?CHAP===41?'You know the opening of chapter 41!':'You know the whole chapter!':'All done for today.'}</p>
-    <p>${allDone?'Reviews will keep it fresh. Ready for the next one?':'Come back tomorrow for the next lamps.'}</p>
-    <div class="row"><button class="btn pri" id="extra">Extra practice</button>${allDone?`<button class="btn" ${nextCh?`data-go="${nextCh}"`:'id="pick"'}>${nextCh?'Start chapter '+nextCh:'Pick another chapter'}</button>`:isLearnDay(t)?'<button class="btn" id="ahead">Learn ahead</button>':''}</div>`+otherCard+pathCard;
+    h+=`<p class="done" style="margin-top:20px">${allDone?CHAP===41?tx('You know the opening of chapter 41!'):tx('You know the whole chapter!'):tx('All done for today.')}</p>
+    <p>${allDone?tx('Reviews will keep it fresh. Ready for the next one?'):tx('Come back tomorrow for the next lamps.')}</p>
+    <div class="row"><button class="btn pri" id="extra">${tx('Extra practice')}</button>${allDone?`<button class="btn" ${nextCh?`data-go="${nextCh}"`:'id="pick"'}>${nextCh?tx('Start chapter {n}',{n:chn(nextCh)}):tx('Pick another chapter')}</button>`:isLearnDay(t)?`<button class="btn" id="ahead">${tx('Learn ahead')}</button>`:''}</div>`+otherCard+pathCard;
     mainEl.innerHTML=h;bindOther();bind('#pick',()=>go('chapters'));bind('#newgoal',()=>go('settings'));
     bind('#extra',()=>go('practice'));
     bind('#ahead',()=>runSession([],newChunksFor(Math.max(8,quota()))));
     return;
   }
-  h+=`<div class="card"><p style="margin:0 0 8px;font-weight:700">Today, about ${Math.max(3,Math.round(rWords*.05+nWords*.4))} minutes</p><ol style="margin:0;padding-inline-start:22px">
-   ${rev.length?`<li><b>Review</b> ${rWords} words you already know</li>`:''}
-   ${nw.length?`<li><b>Light ${nw.length} new lamp${nw.length>1?'s':''}</b> (${nWords} words): hear it, repeat it, say it from memory</li>${C[nw[nw.length-1]].a>P[C[nw[nw.length-1]].p].a?'<li><b>Link it</b> to what comes before</li>':''}`:''}
+  h+=`<div class="card"><p style="margin:0 0 8px;font-weight:700">${tx('Today, about {n} minutes',{n:Math.max(3,Math.round(rWords*.05+nWords*.4))})}</p><ol style="margin:0;padding-inline-start:22px">
+   ${rev.length?`<li>${tx('<b>Review</b> {n} words you already know',{n:rWords})}</li>`:''}
+   ${nw.length?`<li>${tn(nw.length,'<b>Light {n} new lamp</b> ({w} words): hear it, repeat it, say it from memory','<b>Light {n} new lamps</b> ({w} words): hear it, repeat it, say it from memory',{w:nWords})}</li>${C[nw[nw.length-1]].a>P[C[nw[nw.length-1]].p].a?'<li>'+tx('<b>Link it</b> to what comes before')+'</li>':''}`:''}
   </ol>
   ${nw.length?`<p class="he mid" style="margin:12px 0 0">${esc(words(C[nw[0]].a,Math.min(C[nw[0]].a+7,C[nw[nw.length-1]].b)))}…</p>`:''}
   </div>
-  <button class="btn pri" id="go" style="width:100%;font-size:19px;min-height:58px">${nw.length?`Light today's lamp${nw.length>1?'s':''} ✨`:'Start review ✨'}</button>
-  ${dw===5&&S.fri==='review'?'<p class="note">Friday is review only: no new words.</p>':''}`+otherCard+pathCard;
+  <button class="btn pri" id="go" style="width:100%;font-size:19px;min-height:58px">${nw.length?tn(nw.length,"Light today's lamp ✨","Light today's lamps ✨"):tx('Start review ✨')}</button>
+  ${dw===5&&S.fri==='review'?'<p class="note">'+tx('Friday is review only: no new words.')+'</p>':''}`+otherCard+pathCard;
   mainEl.innerHTML=h;bindOther();
   {const t=mainEl.querySelector('.path.tall'),l=t&&(t.querySelector('.lamp.next')||t.querySelector('.lamp'));if(l)t.scrollTop=Math.max(0,l.getBoundingClientRect().top-t.getBoundingClientRect().top-140)}
   bind('#newgoal',()=>go('settings'));bind('#go',()=>{FX.play('whoosh');runSession(rev,nw)});
@@ -1116,9 +1139,9 @@ function onTrack(){
   const t=today(); if(t>S.target||nextNewChunk()<0)return null;
   const total=learnDays(S.start,S.target),done=learnDays(S.start,add(t,-1));
   const expect=Math.round(TOTAL*done/Math.max(1,total)),lw=learnedWords(),diff=lw-expect;
-  if(diff>=-3)return{c:'g',t:diff>10?`Ahead by ${diff} words`:'On track'};
-  if(diff>=-20)return{c:'y',t:`Behind by ${-diff} words`};
-  return{c:'r',t:`Behind by ${-diff} words`};
+  if(diff>=-3)return{c:'g',t:diff>10?tx('Ahead by {n} words',{n:diff}):tx('On track')};
+  if(diff>=-20)return{c:'y',t:tn(-diff,'Behind by {n} word','Behind by {n} words')};
+  return{c:'r',t:tn(-diff,'Behind by {n} word','Behind by {n} words')};
 }
 
 /* session runner */
@@ -1132,21 +1155,21 @@ function runSession(rev,nw){
   const frame=()=>{
     stopAudio();
     document.body.classList.add('sess');document.querySelectorAll('.toast').forEach(t=>t.remove());
-    mainEl.innerHTML=`${steps.length>1?`<div class="dots" aria-label="Step ${i+1} of ${steps.length}">${steps.map((s,j)=>`<i class="${j<i?'d':j===i?'n':''}"></i>`).join('')}</div>`:''}<div id="slot" class="stage"></div>`;
+    mainEl.innerHTML=`${steps.length>1?`<div class="dots" aria-label="${tx('Step {n} of {total}',{n:i+1,total:steps.length})}">${steps.map((s,j)=>`<i class="${j<i?'d':j===i?'n':''}"></i>`).join('')}</div>`:''}<div id="slot" class="stage"></div>`;
     slot=document.getElementById('slot');
   };
   const next=()=>{
     if(i>=steps.length){finish();return}
     const s=steps[i];frame();
-    const after=fn=>{const a=document.getElementById('after');a.innerHTML=`<button class="btn pri" id="nx">${i+1<steps.length?'Next':'Finish'}</button><button class="btn" id="again">Try again</button>`;bind('#nx',()=>{fn&&fn();i++;next()});bind('#again',()=>{next()})};
+    const after=fn=>{const a=document.getElementById('after');a.innerHTML=`<button class="btn pri" id="nx">${i+1<steps.length?tx('Next'):tx('Finish')}</button><button class="btn" id="again">${tx('Try again')}</button>`;bind('#nx',()=>{fn&&fn();i++;next()});bind('#again',()=>{next()})};
     if(s.k==='rev'){
       const r=learnedRange(s.p);if(!r){i++;next();return}
-      startTest(r[0],r[1],{title:`Review · part ${s.p+1} of ${G}`,hint:'blank',onDone:c=>{grade(c.errs,c.aided);dayLog().rv+=r[1]-r[0];save();after()}});
+      startTest(r[0],r[1],{title:tx('Review · part {n} of {total}',{n:s.p+1,total:G}),hint:'blank',onDone:c=>{grade(c.errs,c.aided);dayLog().rv+=r[1]-r[0];save();after()}});
     } else if(s.k==='learn'){
       learnStep(s.c,()=>{i++;next()});
     } else {
       const c=C[s.c],pa=P[c.p].a,a=Math.max(pa,c.b-40);
-      startTest(a,c.b,{title:'Link it to what comes before',hint:'fl',ctx:a>pa?[pa,a]:null,onDone:x=>{grade(x.errs,true);save();after()}});
+      startTest(a,c.b,{title:tx('Link it to what comes before'),hint:'fl',ctx:a>pa?[pa,a]:null,onDone:x=>{grade(x.errs,true);save();after()}});
     }
   };
   const finish=()=>{
@@ -1154,20 +1177,20 @@ function runSession(rev,nw){
     const d=dayLog(); if(nw.length)d.newDone=1; save();
     document.querySelectorAll('.toast').forEach(t=>t.remove());
     const nW=nw.reduce((s,c)=>s+C[c].b-C[c].a,0),all=nextNewChunk()<0;
-    const btns=`<div class="row" style="justify-content:center;margin-top:16px"><button class="btn pri" id="home">Back to Today</button><button class="btn" id="pr">See progress</button></div>`;
+    const btns=`<div class="row" style="justify-content:center;margin-top:16px"><button class="btn pri" id="home">${tx('Back to Today')}</button><button class="btn" id="pr">${tx('See progress')}</button></div>`;
     if(all){
       mainEl.innerHTML=`<div class="stage win"><div class="crown"><svg class="rays" viewBox="0 0 100 100" aria-hidden="true">${[...Array(12)].map((_,k)=>`<path d="M50 50 L${50+50*Math.cos(k*Math.PI/6-.12)} ${50+50*Math.sin(k*Math.PI/6-.12)} L${50+50*Math.cos(k*Math.PI/6+.12)} ${50+50*Math.sin(k*Math.PI/6+.12)}Z" fill="#ffd768" opacity=".25"/>`).join('')}</svg>
       <svg class="cr" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 68 L26 36 L40 50 L50 26 L60 50 L74 36 L78 68Z" fill="#e0b04a" stroke="#f6d98a" stroke-width="2.5" stroke-linejoin="round"/><rect x="22" y="68" width="56" height="9" rx="2" fill="#c99231"/><circle cx="26" cy="33" r="4" fill="#fff4cf"/><circle cx="50" cy="22" r="5" fill="#fff4cf"/><circle cx="74" cy="33" r="4" fill="#fff4cf"/></svg></div>
-      <h2>Every lamp is lit${NAME()?', '+esc(NAME()):''}!</h2><p class="he big" style="text-align:center;color:#ffd768">${CHAP===41?'כְּעוֹמֵד לִפְנֵי הַמֶּלֶךְ':'בְּפִיךָ וּבִלְבָבְךָ לַעֲשֹׂתוֹ'}</p><p>You know all ${TOTAL} words of ${CHAP===41?'the opening of ':''}chapter ${CHAP}. Yasher koach!</p><div class="path">${pathSVG()}</div></div>${btns}`;
+      <h2>${tx('Every lamp is lit')}${NAME()?', '+esc(NAME()):''}!</h2><p class="he big" style="text-align:center;color:#ffd768">${CHAP===41?'כְּעוֹמֵד לִפְנֵי הַמֶּלֶךְ':'בְּפִיךָ וּבִלְבָבְךָ לַעֲשֹׂתוֹ'}</p><p>${CHAP===41?tx('You know all {n} words of the opening of chapter 41. Yasher koach!',{n:TOTAL}):tx('You know all {n} words of chapter {c}. Yasher koach!',{n:TOTAL,c:chn(CHAP)})}</p><div class="path">${pathSVG()}</div></div>${btns}`;
       FX.play('fanfare');setTimeout(()=>FX.sparkle(160,.5,.25),200);
     } else {
-      mainEl.innerHTML=`<div class="stage" style="text-align:center"><h2 style="font-size:26px;color:#ffd768">${nw.length?(nw.length>1?'Lamps lit!':'Lamp lit!'):'Review done!'}</h2>
+      mainEl.innerHTML=`<div class="stage" style="text-align:center"><h2 style="font-size:26px;color:#ffd768">${nw.length?(nw.length>1?tx('Lamps lit!'):tx('Lamp lit!')):tx('Review done!')}</h2>
       <div class="path">${pathSVG({ignite:nw})}</div>
-      <p>${nW?`${nW} new words today. `:''}You know ${learnedWords()} of ${TOTAL} words. ${(S.days[today()]||{}).err>nW/2&&nW?'The harder words will come back tomorrow. Keep going':['Yasher koach','Like a king','Shining'][Math.floor(Math.random()*3)]}${NAME()?', '+esc(NAME()):''}!</p></div>${btns}`;
+      <p>${nW?tx('{n} new words today.',{n:nW})+' ':''}${tx('You know {n} of {total} words.',{n:learnedWords(),total:TOTAL})} ${(S.days[today()]||{}).err>nW/2&&nW?tx('The harder words will come back tomorrow. Keep going'):[tx('Yasher koach'),tx('Like a king'),tx('Shining')][Math.floor(Math.random()*3)]}${NAME()?', '+esc(NAME()):''}!</p></div>${btns}`;
       FX.play('rise');
       setTimeout(()=>{FX.play('chime');const l=document.querySelector('.lamp.ignite');if(l){const r=l.getBoundingClientRect();FX.sparkle(50,(r.left+r.width/2)/innerWidth,(r.top+r.height/2)/innerHeight)}},700);
     }
-    if(all){const x=CHAPS[CHAPS.indexOf(CHAP)+1],b=document.getElementById('pr');b.textContent=x?'Start chapter '+x:'Pick another chapter';b.id='nc';bind('#nc',()=>x?switchChapter(x):go('chapters'))}
+    if(all){const x=CHAPS[CHAPS.indexOf(CHAP)+1],b=document.getElementById('pr');b.textContent=x?tx('Start chapter {n}',{n:chn(x)}):tx('Pick another chapter');b.id='nc';bind('#nc',()=>x?switchChapter(x):go('chapters'))}
     bind('#home',()=>go('today'));bind('#pr',()=>go('progress'));setSub();
   };
   next();
@@ -1180,13 +1203,13 @@ function learnStep(ci,done){
   const draw=()=>{
     if(!reps||stage)stopAudio();
     if(stage===0){
-      slot.innerHTML=`<h2>New words · hear and repeat</h2>${isHag(ci)?'<p style="margin:0 0 6px"><span class="tag">הגהה · a note inside the chapter</span></p>':''}
+      slot.innerHTML=`<h2>${tx('New words · hear and repeat')}</h2>${isHag(ci)?'<p style="margin:0 0 6px"><span class="tag">'+tx('הגהה · a note inside the chapter')+'</span></p>':''}
       ${prevC?`<p class="he ctx mid" style="margin:0">${esc(words(prevC.a,prevC.b))}</p>`:''}
       <p class="he big fly" style="margin:4px 0 16px">${fly(W.slice(c.a,c.b).map(x=>`<span class="wd">${esc(x.t)}</span>`))}</p>
-      <div class="row"><button class="btn" id="hear">🔊 Hear it</button><button class="btn" id="slow">🐢 Slowly</button></div>
-      <p class="note" style="margin:16px 0 6px">Read it out loud 3 times. Tap a circle each time.</p>
-      <div class="reps">${[1,2,3].map(n=>`<button class="${reps>=n?'d':''}" data-n="${n}" aria-label="Time ${n}">${n}</button>`).join('')}</div>
-      <div class="row" style="margin-top:16px"><button class="btn pri" id="nx" ${reps<3?'disabled':''}>Hide some words →</button></div>`;
+      <div class="row"><button class="btn" id="hear">${tx('🔊 Hear it')}</button><button class="btn" id="slow">${tx('🐢 Slowly')}</button></div>
+      <p class="note" style="margin:16px 0 6px">${tx('Read it out loud 3 times. Tap a circle each time.')}</p>
+      <div class="reps">${[1,2,3].map(n=>`<button class="${reps>=n?'d':''}" data-n="${n}" aria-label="${tx('Time {n}',{n})}">${n}</button>`).join('')}</div>
+      <div class="row" style="margin-top:16px"><button class="btn pri" id="nx" ${reps<3?'disabled':''}>${tx('Hide some words →')}</button></div>`;
       if(reps)slot.querySelector('.fly').classList.remove('fly');
       hearBtn('#hear',c.a,c.b);hearBtn('#slow',c.a,c.b,true);
       slot.querySelectorAll('.reps button').forEach(b=>b.onclick=()=>{if(reps>=3)return;reps++;FX.play(reps>=3?'soft':'tap');draw()});
@@ -1194,20 +1217,20 @@ function learnStep(ci,done){
     } else if(stage===1){
       const ws=W.slice(c.a,c.b).map((x,i)=>i%2===1?`<span class="wd fl">${esc(first(x.t))}…</span>`:`<span class="wd">${esc(x.t)}</span>`).join(' ');
       const ws2=W.slice(c.a,c.b).map((x,i)=>i===0?`<span class="wd">${esc(x.t)}</span>`:`<span class="wd fl">${esc(first(x.t))}…</span>`).join(' ');
-      slot.innerHTML=`<h2>Fill in the missing words</h2>
-      <p class="note">Say the whole phrase out loud. Then try it with only first letters.</p>
+      slot.innerHTML=`<h2>${tx('Fill in the missing words')}</h2>
+      <p class="note">${tx('Say the whole phrase out loud. Then try it with only first letters.')}</p>
       <p class="he big" id="fz">${ws}</p>
-      <div class="row"><button class="btn" id="peek">👀 Peek</button><button class="btn" id="hear">🔊 Hear it</button><button class="btn pri" id="nx">Only first letters →</button></div>`;
+      <div class="row"><button class="btn" id="peek">${tx('👀 Peek')}</button><button class="btn" id="hear">${tx('🔊 Hear it')}</button><button class="btn pri" id="nx">${tx('Only first letters →')}</button></div>`;
       let s2=false;
       bind('#peek',()=>{document.getElementById('fz').textContent=text;setTimeout(()=>{const f=document.getElementById('fz');if(f)f.innerHTML=s2?ws2:ws},1500)});
       hearBtn('#hear',c.a,c.b);
-      bind('#nx',()=>{FX.play('whoosh');if(!s2){s2=true;{const n=document.getElementById('nx');n.disabled=true;setTimeout(()=>{n.disabled=false},600)}document.getElementById('fz').innerHTML=ws2;document.getElementById('nx').textContent='Say it from memory →'}else{stage=2;draw()}});
+      bind('#nx',()=>{FX.play('whoosh');if(!s2){s2=true;{const n=document.getElementById('nx');n.disabled=true;setTimeout(()=>{n.disabled=false},600)}document.getElementById('fz').innerHTML=ws2;document.getElementById('nx').textContent=tx('Say it from memory →')}else{stage=2;draw()}});
     } else {
-      startTest(c.a,c.b,{title:'Now from memory',hint:'blank',ctx:prevC?[prevC.a,prevC.b]:null,onDone:x=>{
+      startTest(c.a,c.b,{title:tx('Now from memory'),hint:'blank',ctx:prevC?[prevC.a,prevC.b]:null,onDone:x=>{
         // counts as learned only now, once the memory test is finished
         const t=today();if(!S.ch[ci]){S.ch[ci]={d:t,n:0};dayLog().nw+=c.b-c.a}
         Object.assign(S.ch[ci],{iv:1,e:Object.values(x.errs)[0]||0,due:add(t,1)});save();
-        const a=document.getElementById('after');a.innerHTML=`<button class="btn pri" id="nx">Next</button><button class="btn" id="again">Practice it again</button>`;
+        const a=document.getElementById('after');a.innerHTML=`<button class="btn pri" id="nx">${tx('Next')}</button><button class="btn" id="again">${tx('Practice it again')}</button>`;
         bind('#nx',()=>done());
         bind('#again',()=>{stage=0;reps=0;draw()});
       }});
@@ -1219,31 +1242,31 @@ function learnStep(ci,done){
 /* ---- Practice ---- */
 let pendingRange=null;
 function vPractice(){
-  const opts=[`<option value="learned">Everything I've learned in this chapter</option>`];
+  const opts=[`<option value="learned">${tx("Everything I've learned in this chapter")}</option>`];
   P.forEach((p,i)=>opts.push(`<option value="p:${i}">${pName(i)} · ${esc(words(p.a,p.a+4))}…</option>`));
-  opts.push(`<option value="all">The whole chapter</option>`);
-  mainEl.innerHTML=`<h2>Practice anything</h2>
-  <label for="rng">What to practice</label><select id="rng" style="width:100%">${opts.join('')}</select>
-  <label>How</label>
+  opts.push(`<option value="all">${tx('The whole chapter')}</option>`);
+  mainEl.innerHTML=`<h2>${tx('Practice anything')}</h2>
+  <label for="rng">${tx('What to practice')}</label><select id="rng" style="width:100%">${opts.join('')}</select>
+  <label>${tx('How')}</label>
   <div class="row">
-   <button class="btn" data-m="read">Read along</button>
-   <button class="btn" data-m="fl">With first letters</button>
-   <button class="btn pri" data-m="blank">Test me</button>
+   <button class="btn" data-m="read">${tx('Read along')}</button>
+   <button class="btn" data-m="fl">${tx('With first letters')}</button>
+   <button class="btn pri" data-m="blank">${tx('Test me')}</button>
   </div>
-  <p style="margin-top:14px"><button class="btn" id="rdx">📖 Read the whole chapter</button></p>
+  <p style="margin-top:14px"><button class="btn" id="rdx">${tx('📖 Read the whole chapter')}</button></p>
   <div id="slot"></div>`;
   slot=document.getElementById('slot');bind('#rdx',()=>go('text'));
   if(pendingRange){document.getElementById('rng').value=pendingRange;pendingRange=null}
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
     const v=document.getElementById('rng').value; let a,b2;
-    if(v==='learned'){const lw=W.findIndex(w=>!learned(w.c));a=0;b2=lw<0?TOTAL:lw;if(b2===0){flash('Nothing learned yet. Start with Today.');return}}
+    if(v==='learned'){const lw=W.findIndex(w=>!learned(w.c));a=0;b2=lw<0?TOTAL:lw;if(b2===0){flash(tx('Nothing learned yet. Start with Today.'));return}}
     else if(v==='all'){a=0;b2=TOTAL}
     else{const p=P[+v.slice(2)];a=p.a;b2=p.b}
     busy=true;
     if(b.dataset.m==='read')readAlong(a,b2);
     else startTest(a,b2,{hint:b.dataset.m,onDone:x=>{
       const g={};Object.entries(x.errs).forEach(([ci,e])=>{if(S.ch[ci])g[ci]=e});grade(g,x.aided||b.dataset.m==='fl');dayLog().rv+=b2-a;save();busy=false;
-      document.getElementById('after').innerHTML=`<button class="btn pri" id="again">Again</button>`;bind('#again',()=>{busy=true;startTest(a,b2,{hint:b.dataset.m,onDone:x.onDone})});
+      document.getElementById('after').innerHTML=`<button class="btn pri" id="again">${tx('Again')}</button>`;bind('#again',()=>{busy=true;startTest(a,b2,{hint:b.dataset.m,onDone:x.onDone})});
     }});
     slot.scrollIntoView({behavior:'smooth'});
   });
@@ -1255,8 +1278,8 @@ function readAlong(a,b){
   const c0=W[chunks[0][0]].c;
   const run=()=>{hl();play(chunks[i][0],chunks[chunks.length-1][1],false,ci=>{if(!auto)return;if(ci<0){auto=false;draw();return}const j=ci-c0;if(j!==i&&j>=0&&j<chunks.length){i=j;hl()}})};
   const draw=()=>{
-    slot.innerHTML=`<h2>Read along</h2><p class="he mid">${chunks.map(([x,y],j)=>`<span class="wd ${j===i?'ok':''}" data-j="${j}">${esc(words(x,y))}</span>`).join(' ')}</p>
-    <div class="row"><button class="btn" id="pv">← Previous</button><button class="btn" id="hr">🔊 This phrase</button><button class="btn" id="nx">Next →</button><button class="btn pri" id="all">${auto?'■ Stop':'▶ Play from here'}</button></div>`;
+    slot.innerHTML=`<h2>${tx('Read along')}</h2><p class="he mid">${chunks.map(([x,y],j)=>`<span class="wd ${j===i?'ok':''}" data-j="${j}">${esc(words(x,y))}</span>`).join(' ')}</p>
+    <div class="row"><button class="btn" id="pv">${tx('← Previous')}</button><button class="btn" id="hr">${tx('🔊 This phrase')}</button><button class="btn" id="nx">${tx('Next →')}</button><button class="btn pri" id="all">${auto?tx('■ Stop'):tx('▶ Play from here')}</button></div>`;
     bind('#pv',()=>{i=Math.max(0,i-1);hl()});bind('#nx',()=>{i=Math.min(chunks.length-1,i+1);hl()});
     bind('#hr',()=>{auto=false;play(chunks[i][0],chunks[i][1])});
     bind('#all',()=>{auto=!auto;if(!auto){stopAudio();draw()}else{draw();run()}});
@@ -1272,20 +1295,20 @@ function vProgress(){
   const mins=wk.map(s=>Math.round(dayAll(s).sec/60));
   const mx=Math.max(10,...mins);
   const daysWith=wk.filter(s=>dayAll(s).sec>30).length;
-  mainEl.innerHTML=`<div class="hero"><h2 style="margin:0">Progress</h2>${chip(st)}</div>
+  mainEl.innerHTML=`<div class="hero"><h2 style="margin:0">${tx('Progress')}</h2>${chip(st)}</div>
   <div class="stat card">
-   <div><b>${lw}</b><span>words lit, of ${TOTAL}</span></div>
-   <div><b>🔥 ${streakN()}</b><span>day streak<br>🕯 Shabbos and Yom Tov don't break it</span></div>
-   ${strong?`<div><b>${strong}</b><span>words you know well</span></div>`:''}
-   <div><b>${fmtS(projected())}</b><span>projected finish · goal ${fmtS(S.target)}</span></div>
+   <div><b>${lw}</b><span>${tx('words lit, of {n}',{n:TOTAL})}</span></div>
+   <div><b>🔥 ${streakN()}</b><span>${tx('day streak')}<br>${tx("🕯 Shabbos and Yom Tov don't break it")}</span></div>
+   ${strong?`<div><b>${strong}</b><span>${tx('words you know well')}</span></div>`:''}
+   <div><b>${fmtS(projected())}</b><span>${tx('projected finish · goal {date}',{date:fmtS(S.target)})}</span></div>
   </div>
-  <h3>The path to the crown</h3>
+  <h3>${tx('The path to the crown')}</h3>
   <div class="card path">${pathSVG()}${LEG}</div>
-  ${daysWith>=3?`<h3>Minutes practiced, last 2 weeks</h3>
-  <div class="hist">${mins.map((m,j)=>`<div style="height:${100*m/mx}%" title="${fmtS(wk[j])}: ${m} min"></div>`).join('')}</div>
-  <div class="row muted" style="justify-content:space-between;font-size:13px"><span>${fmtS(wk[0])}</span><span>Today</span></div>`:''}
-  <h2>Schedule to ${fmtS(S.target)}</h2>
-  <p class="note">New words ${S.fri==='learn'?'Sunday to Friday':'Sunday to Thursday, review on Friday'}. After that, review every day.</p>
+  ${daysWith>=3?`<h3>${tx('Minutes practiced, last 2 weeks')}</h3>
+  <div class="hist">${mins.map((m,j)=>`<div style="height:${100*m/mx}%" title="${tx('{date}: {n} min',{date:fmtS(wk[j]),n:m})}"></div>`).join('')}</div>
+  <div class="row muted" style="justify-content:space-between;font-size:13px"><span>${fmtS(wk[0])}</span><span>${tx('Today')}</span></div>`:''}
+  <h2>${tx('Schedule to {date}',{date:fmtS(S.target)})}</h2>
+  <p class="note">${S.fri==='learn'?tx('New words Sunday to Friday. After that, review every day.'):tx('New words Sunday to Thursday, review on Friday. After that, review every day.')}</p>
   ${scheduleHTML()}`;
 }
 function projected(){
@@ -1297,7 +1320,7 @@ function projected(){
 }
 function scheduleHTML(){
   let s=today(); if((S.days[s]||{}).newDone)s=add(s,1);
-  const q=quota(); let k=W.findIndex(w=>!learned(w.c)); if(k<0)return '<p>Everything is learned. Just review.</p>';
+  const q=quota(); let k=W.findIndex(w=>!learned(w.c)); if(k<0)return '<p>'+tx('Everything is learned. Just review.')+'</p>';
   const weeks=[];let wkStart=null,n=0;
   while(k<TOTAL&&n<200){
     if(isLearnDay(s)){
@@ -1307,12 +1330,12 @@ function scheduleHTML(){
     }
     s=add(s,1);n++;
   }
-  return weeks.map(x=>`<div class="week"><div><b>Week of ${fmtS(x.ws)}</b><br><span class="note">words ${x.a+1}–${x.b}</span></div><div class="he">${esc(words(x.a,x.a+5))}…</div></div>`).join('');
+  return weeks.map(x=>`<div class="week"><div><b>${tx('Week of {date}',{date:fmtS(x.ws)})}</b><br><span class="note">${tx('words {a}–{b}',{a:x.a+1,b:x.b})}</span></div><div class="he">${esc(words(x.a,x.a+5))}…</div></div>`).join('');
 }
 
 /* ---- Text ---- */
 function vText(){
-  let h=`<h2>תניא · פרק ${HEB[CHAP]}</h2><p class="note">Tap a paragraph to practice it. Grey is not learned yet, shaded is new or still settling, red needs review, and plain is solid. Source: Kehot edition (via Sefaria).</p>`;
+  let h=`<h2>תניא · פרק ${HEB[CHAP]}</h2><p class="note">${tx('Tap a paragraph to practice it. Grey is not learned yet, shaded is new or still settling, red needs review, and plain is solid. Source: Kehot edition (via Sefaria).')}</p>`;
   P.forEach((p,i)=>{h+=`<div class="para he mid" data-p="${i}" role="button" tabindex="0">${p.ot==='הגהה'?'<span class="tag">הגהה</span> ':''}${W.slice(p.a,p.b).map(w=>{const l=level(w.c);return `<span class="${missed(w.c)?'s9':l===0?'s0':l===1?'s1':l===2?'s2':''}">${esc(w.t)}</span>`}).join(' ')}</div>`});
   mainEl.innerHTML=h;
   mainEl.querySelectorAll('[data-p]').forEach(e=>{e.onclick=()=>{pendingRange='p:'+e.dataset.p;go('practice')};e.onkeydown=k=>{if(k.key==='Enter')e.onclick()}});
@@ -1323,60 +1346,64 @@ const SETOPEN=new Set(); // which Settings sections are open, kept while the app
 function vSettings(){
   const popts=P.map((p,i)=>`<option value="${i}">${pName(i)} · ${esc(words(p.a,p.a+4))}…</option>`).join('');
   const sec=(id,title,body)=>`<details class="set" data-s="${id}" ${SETOPEN.has(id)?'open':''}><summary><span><b>${title}</b><small id="h-${id}"></small></span></summary><div class="in">${body}</div></details>`;
-  mainEl.innerHTML=`<h2>Settings</h2>`+
-  sec('plan','Learning plan',`
-  <label for="tg">Finish this chapter by</label><input type="date" id="tg" value="${S.target}">
-  <p class="note"><span id="tgq">${quota()}</span> new words a day keeps you on schedule.</p>
-  <label for="fr">Fridays</label><select id="fr"><option value="review">Review only</option><option value="learn">New words too</option></select>
-  <label for="kn">I already know it through…</label>
-  <div class="row"><select id="kn" style="flex:1"><option value="">(choose a paragraph)</option>${popts}</select><button class="btn" id="knb">Mark as known</button></div>
-  <h3 style="margin-top:22px">Start this chapter over</h3>
-  <button class="btn" id="rs">Erase this chapter's progress</button>`)+
-  sec('sound','Voice and sounds',`
-  <label for="vc">Voice for "Hear it"</label>${Object.keys(VOICES).length?`<select id="vc">${Object.entries(VOICES).map(([k,v])=>`<option value="${k}">${esc(vLabel(k,v))}</option>`).join('')}</select>`:`<p class="note">This chapter's recording isn't ready yet. "Hear it" uses your device's Hebrew voice for now.</p>`}
-  <label style="font-weight:500;margin-top:16px"><input type="checkbox" id="snd" ${FX.on?'checked':''} style="min-height:0"> Sound effects on this device</label>
-  <p class="note">"Hear it" uses recordings made with a Hebrew AI voice. "Say it" uses your browser's own speech recognition, which may send the sound to Google or Apple.</p>`)+
-  sec('me','Your account',`
-  <label for="nm">Name</label><input id="nm" value="${esc(NAME())}" maxlength="30" autocomplete="off">
-  <p class="note">Signed in as <b>${esc(SESS?SESS.email:'')}</b>. To continue on another phone or computer, open the same link there and sign in with this email.</p>
-  <p class="note">Saving: ${db?'synced to your account':'this device only right now (offline)'}.</p>
+  mainEl.innerHTML=`<h2>${tx('Settings')}</h2>`+
+  sec('plan',tx('Learning plan'),`
+  <label for="tg">${tx('Finish this chapter by')}</label><input type="date" id="tg" value="${S.target}">
+  <p class="note">${tx('{n} new words a day keeps you on schedule.',{n:`<span id="tgq">${quota()}</span>`})}</p>
+  <label for="fr">${tx('Fridays')}</label><select id="fr"><option value="review">${tx('Review only')}</option><option value="learn">${tx('New words too')}</option></select>
+  <label for="kn">${tx('I already know it through…')}</label>
+  <div class="row"><select id="kn" style="flex:1 1 170px"><option value="">${tx('(choose a paragraph)')}</option>${popts}</select><button class="btn" id="knb">${tx('Mark as known')}</button></div>
+  <h3 style="margin-top:22px">${tx('Start this chapter over')}</h3>
+  <button class="btn" id="rs">${tx("Erase this chapter's progress")}</button>`)+
+  sec('sound',tx('Voice and sounds'),`
+  <label for="vc">${tx('Voice for "Hear it"')}</label>${Object.keys(VOICES).length?`<select id="vc">${Object.entries(VOICES).map(([k,v])=>`<option value="${k}">${esc(vLabel(k,v))}</option>`).join('')}</select>`:`<p class="note">${tx('This recording is not ready yet. "Hear it" uses the Hebrew voice of this device for now.')}</p>`}
+  <label style="font-weight:500;margin-top:16px"><input type="checkbox" id="snd" ${FX.on?'checked':''} style="min-height:0"> ${tx('Sound effects on this device')}</label>
+  <p class="note">${tx('"Hear it" uses recordings made with a Hebrew AI voice. "Say it" uses the speech recognition built into your browser, which may send the sound to Google or Apple.')}</p>`)+
+  sec('lang',tx('Language'),`
+  <p class="note" style="margin:0 0 10px">${tx('For the menus, buttons and instructions. The Tanya itself does not change.')}</p>
+  <div class="row">${Object.entries(LNAMES).map(([c,n])=>`<button class="btn${c===LANG?' pri':''}" data-lang="${c}" lang="${c}" aria-pressed="${c===LANG}">${n}</button>`).join('')}</div>`)+
+  sec('me',tx('Your account'),`
+  <label for="nm">${tx('Name')}</label><input id="nm" value="${esc(NAME())}" maxlength="30" autocomplete="off">
+  <p class="note">${tx('Signed in as <b>{email}</b>. To continue on another phone or computer, open the same link there and sign in with this email.',{email:'<bdi>'+esc(SESS?SESS.email:'')+'</bdi>'})}</p>
+  <p class="note">${db?tx('Saving: synced to your account.'):tx('Saving: this device only right now (offline).')}</p>
   <div id="pkset" hidden></div>
-  <button class="btn" id="sw">Sign out</button>`)+
-  sec('share','Share with a friend',`
-  <p class="note" style="margin:0 0 10px">Sends the app's link with a short message.</p>
-  <button class="btn" id="shr">Share Lamplighter</button>`)+
-  sec('fb','Send feedback',`
-  <label for="fbt" style="margin-top:0">What's working, what isn't, or what would you like?</label><textarea id="fbt" rows="5" maxlength="3000" style="width:100%"></textarea>
+  <button class="btn" id="sw">${tx('Sign out')}</button>`)+
+  sec('share',tx('Share with a friend'),`
+  <p class="note" style="margin:0 0 10px">${tx("Sends the app's link with a short message.")}</p>
+  <button class="btn" id="shr">${tx('Share Lamplighter')}</button>`)+
+  sec('fb',tx('Send feedback'),`
+  <label for="fbt" style="margin-top:0">${tx("What's working, what isn't, or what would you like?")}</label><textarea id="fbt" rows="5" maxlength="3000" style="width:100%"></textarea>
   <div id="fbi" class="row" style="margin:8px 0"></div>
-  <input type="file" id="fbf" accept="image/*" multiple hidden><button class="btn" id="fba">Add a screenshot</button>
-  <label style="font-weight:500;margin-top:14px"><input type="checkbox" id="fbl" checked style="min-height:0"> Include the words the phone heard last time (text only, never sound)</label>
-  <p class="note" style="margin:10px 0">We'll see your name, email and any screenshots, so we can write back.</p><button class="btn pri" id="fbs">Send</button>`);
-  const hints=()=>{const H={plan:`By ${new Date(S.target+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} · ${quota()} new words a day`,sound:VOICES[S.voice]?vLabel(S.voice,VOICES[S.voice]):'',me:NAME(),share:'Send the link',fb:'Tell us what to fix or add'};
+  <input type="file" id="fbf" accept="image/*" multiple hidden><button class="btn" id="fba">${tx('Add a screenshot')}</button>
+  <label style="font-weight:500;margin-top:14px"><input type="checkbox" id="fbl" checked style="min-height:0"> ${tx('Include the words the phone heard last time (text only, never sound)')}</label>
+  <p class="note" style="margin:10px 0">${tx("We'll see your name, email and any screenshots, so we can write back.")}</p><button class="btn pri" id="fbs">${tx('Send')}</button>`);
+  const hints=()=>{const H={lang:LANG==='en'?Object.values(LNAMES).join(' · '):LNAMES[LANG],plan:tx('By {date} · {n} new words a day',{date:dateText(new Date(S.target+'T12:00'),{month:'short',day:'numeric',year:'numeric'}),n:quota()}),sound:VOICES[S.voice]?vLabel(S.voice,VOICES[S.voice]):'',me:NAME(),share:tx('Send the link'),fb:tx('Tell us what to fix or add')};
     for(const k in H){const e=document.getElementById('h-'+k);if(e)e.textContent=H[k]}document.getElementById('tgq').textContent=quota()};
   hints();mainEl.querySelectorAll('details.set').forEach(d=>d.ontoggle=()=>{d.open?SETOPEN.add(d.dataset.s):SETOPEN.delete(d.dataset.s)});
+  mainEl.querySelectorAll('[data-lang]').forEach(b=>b.onclick=async()=>{if(b.dataset.lang===LANG)return;clearTimeout(saveT);if(!synced)await push();setLang(b.dataset.lang)});
   const fr=document.getElementById('fr');fr.value=S.fri;
   const sn=document.getElementById('snd');sn.onchange=()=>{FX.on=sn.checked;if(sn.checked)FX.play('chime')};
   fr.onchange=()=>{S.fri=fr.value;try{localStorage.setItem('tanya-fri-'+USER.id,fr.value)}catch(e){}save();setSub();hints()};
-  const tg=document.getElementById('tg');tg.onchange=()=>{if(!goalOK(tg.value)){if(tg.value&&tg.value>'2000'){flash('Pick a date at least 3 days from now.');tg.value=S.target}return}{S.target=tg.value;save();setSub();hints()}};
+  const tg=document.getElementById('tg');tg.onchange=()=>{if(!goalOK(tg.value)){if(tg.value&&tg.value>'2000'){flash(tx('Pick a date at least 3 days from now.'));tg.value=S.target}return}{S.target=tg.value;save();setSub();hints()}};
   bind('#knb',()=>{const v=document.getElementById('kn').value;if(v==='')return;const t=today();
-    ask(`Mark everything through ${pName(+v)} as learned? It will come up for review over the next days.`,()=>{C.forEach((c,i)=>{if(c.p<=+v&&!S.ch[i])S.ch[i]={d:t,iv:2,e:0,n:0,due:add(t,1+(i%4))}});save();setSub();hints();flash('Marked as known.')})});
-  bind('#rs',()=>ask('Erase your progress in chapter '+CHAP+'? Your other chapters are not affected. This cannot be undone.',()=>{const k=S.target,f=S.fri,v=S.voice;S=fresh();mark();S.rst=Date.now();S.target=k;S.fri=f;S.voice=v;save();render()},'Erase',true));
-  bind('#shr',async()=>{const text='Lamplighter: Tanya by Heart (BETA)\nBy Ner Tamid Labs\n\n13 words a day. 6 chapters of Tanya by heart in a year.\n25 words a day. The first 12 chapters of Tanya by heart in a year.\n\n'+location.origin+location.pathname+'?v=5#'+KEY;
+    ask(tx('Mark everything through {part} as learned? It will come up for review over the next days.',{part:pName(+v)}),()=>{C.forEach((c,i)=>{if(c.p<=+v&&!S.ch[i])S.ch[i]={d:t,iv:2,e:0,n:0,due:add(t,1+(i%4))}});save();setSub();hints();flash(tx('Marked as known.'))})});
+  bind('#rs',()=>ask(tx('Erase your progress in chapter {n}? Your other chapters are not affected. This cannot be undone.',{n:chn(CHAP)}),()=>{const k=S.target,f=S.fri,v=S.voice;S=fresh();mark();S.rst=Date.now();S.target=k;S.fri=f;S.voice=v;save();render()},tx('Erase'),true));
+  bind('#shr',async()=>{const text=tx('Lamplighter: Tanya by Heart (BETA)')+'\n'+tx('By Ner Tamid Labs')+'\n\n'+tx('13 words a day. 6 chapters of Tanya by heart in a year.')+'\n'+tx('25 words a day. The first 12 chapters of Tanya by heart in a year.')+'\n\n'+location.origin+location.pathname+'?v=5#'+KEY;
     if(navigator.share){try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
-    try{await navigator.clipboard.writeText(text);flash('Copied. Paste it into a message to your friend.')}catch(e){flash('Sharing did not work here. Copy the link from the address bar instead.')}});
+    try{await navigator.clipboard.writeText(text);flash(tx('Copied. Paste it into a message to your friend.'))}catch(e){flash(tx('Sharing did not work here. Copy the link from the address bar instead.'))}});
   const shots=[],box=document.getElementById('fbi'),pick=document.getElementById('fbf'),add1=document.getElementById('fba');
-  const drawShots=()=>{box.innerHTML=shots.map((u,i)=>`<span class="shot"><img src="${u}" alt="Screenshot ${i+1}"><button data-x="${i}" aria-label="Remove screenshot ${i+1}">×</button></span>`).join('');box.hidden=!shots.length;add1.hidden=shots.length>=3;add1.textContent=shots.length?'Add another':'Add a screenshot';
+  const drawShots=()=>{box.innerHTML=shots.map((u,i)=>`<span class="shot"><img src="${u}" alt="${tx('Screenshot {n}',{n:i+1})}"><button data-x="${i}" aria-label="${tx('Remove screenshot {n}',{n:i+1})}">×</button></span>`).join('');box.hidden=!shots.length;add1.hidden=shots.length>=3;add1.textContent=shots.length?tx('Add another'):tx('Add a screenshot');
     box.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{shots.splice(+b.dataset.x,1);drawShots()})};
   drawShots();bind('#fba',()=>pick.click());
   pick.onchange=async()=>{const fs=[...pick.files];pick.value='';let bad=false;add1.disabled=true;
-    for(const f of fs){if(shots.length>=3){flash('Up to 3 screenshots at a time.');break}try{shots.push(await shrink(f))}catch(e){bad=true}}
-    add1.disabled=false;drawShots();if(bad)flash('That picture could not be opened. Try a different one.')};
-  bind('#fbs',async()=>{const i=document.getElementById('fbt'),b=document.getElementById('fbs'),m=i.value.trim();if(!m&&!shots.length){flash('Write your message first.');i.focus();return}
-    b.disabled=true;b.textContent='Sending…';let e='The message could not be sent. Check the internet connection and try again.',ok=false,lost=false;const n=shots.length;
-    try{const r=await fetch(SB+'/functions/v1/tanya-feedback',{method:'POST',headers:{...await AH(),'Content-Type':'application/json'},body:JSON.stringify({message:m,name:NAME(),images:shots.map(u=>u.split(',')[1]),log:document.getElementById('fbl').checked?HLOG.join('\n'):'',about:'Chapter '+CHAP+' · '+navigator.userAgent.slice(0,200)})});ok=r.ok;if(ok&&n)lost=(await r.json().catch(()=>({}))).images!==n;if(r.status===429)e='That is a lot of messages for one day. Please try again tomorrow.'}catch(x){}
-    b.disabled=false;b.textContent='Send';if(ok){i.value='';shots.length=0;drawShots()}flash(!ok?e:lost?'Your message was saved, but the screenshot did not go through.':'Thank you! Your message was sent.')});
+    for(const f of fs){if(shots.length>=3){flash(tx('Up to 3 screenshots at a time.'));break}try{shots.push(await shrink(f))}catch(e){bad=true}}
+    add1.disabled=false;drawShots();if(bad)flash(tx('That picture could not be opened. Try a different one.'))};
+  bind('#fbs',async()=>{const i=document.getElementById('fbt'),b=document.getElementById('fbs'),m=i.value.trim();if(!m&&!shots.length){flash(tx('Write your message first.'));i.focus();return}
+    b.disabled=true;b.textContent=tx('Sending…');let e=tx('The message could not be sent. Check the internet connection and try again.'),ok=false,lost=false;const n=shots.length;
+    try{const r=await fetch(SB+'/functions/v1/tanya-feedback',{method:'POST',headers:{...await AH(),'Content-Type':'application/json'},body:JSON.stringify({message:m,name:NAME(),images:shots.map(u=>u.split(',')[1]),log:document.getElementById('fbl').checked?HLOG.join('\n'):'',about:'Chapter '+CHAP+' · '+LANG+' · '+navigator.userAgent.slice(0,200)})});ok=r.ok;if(ok&&n)lost=(await r.json().catch(()=>({}))).images!==n;if(r.status===429)e=tx('That is a lot of messages for one day. Please try again tomorrow.')}catch(x){}
+    b.disabled=false;b.textContent=tx('Send');if(ok){i.value='';shots.length=0;drawShots()}flash(!ok?e:lost?tx('Your message was saved, but the screenshot did not go through.'):tx('Thank you! Your message was sent.'))});
   drawPK();
-  bind('#sw',()=>ask('Sign out on this device? Your progress stays in your account.',signOut,'Sign out'));
+  bind('#sw',()=>ask(tx('Sign out on this device? Your progress stays in your account.'),signOut,tx('Sign out')));
   const vc=document.getElementById('vc');if(vc){vc.value=VOICES[S.voice]?S.voice:Object.keys(VOICES)[0];vc.onchange=()=>{S.voice=vc.value;hints();try{localStorage.setItem('tanya-voice-'+USER.id,vc.value)}catch(x){}save();loadVoice().then(()=>{if(auOK)play(0,C[0].b)})}}
   const nm=document.getElementById('nm');if(nm)nm.onchange=()=>{const v=nm.value.trim();if(v){S.name=v;keepUser(v);save();setSub();hints()}};
 }
@@ -1385,7 +1412,7 @@ function shrink(f){return new Promise((yes,no)=>{const u=URL.createObjectURL(f),
   im.onload=()=>{let k=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),o='';const c=document.createElement('canvas');
     for(let t=0;t<4;t++){c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);o=c.toDataURL('image/jpeg',.8);if(o.length<1900000)break;k*=.7}
     URL.revokeObjectURL(u);o.startsWith('data:image/jpeg')&&o.length<1900000?yes(o):no(new Error('image'))};im.src=u})}
-function ask(t,yes,label,danger){const d=document.getElementById('dlg'),y=document.getElementById('dlgY');document.getElementById('dlgT').textContent=t;y.textContent=label||'Yes';y.className=danger?'btn':'btn pri';y.style.color=danger?'#c0392b':'';y.style.borderColor=danger?'#c0392b':'';y.onclick=()=>{d.close();yes()};document.getElementById('dlgN').onclick=()=>d.close();d.showModal();document.getElementById('dlgN').focus()}
+function ask(t,yes,label,danger){const d=document.getElementById('dlg'),y=document.getElementById('dlgY');document.getElementById('dlgT').textContent=t;y.textContent=label||tx('Yes');y.className=danger?'btn':'btn pri';y.style.color=danger?'#c0392b':'';y.style.borderColor=danger?'#c0392b':'';y.onclick=()=>{d.close();yes()};document.getElementById('dlgN').onclick=()=>d.close();d.showModal();document.getElementById('dlgN').focus()}
 
 if(USER&&(CHOSEN||!SESS))startUser();else if(SESS)signedIn();else render(); // no chapter remembered on this device: signedIn opens the one used last
 }
