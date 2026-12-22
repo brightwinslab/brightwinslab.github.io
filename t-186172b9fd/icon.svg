@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d5bff"/><stop offset="1" stop-color="#8a1fff"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff07a"/><stop offset=".5" stop-color="#ffcc00"/><stop offset="1" stop-color="#ff9500"/></linearGradient>
+<linearGradient id="door" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#fff3a8"/><stop offset="1" stop-color="#ffd84a"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".35" stop-color="#f6d98a" stop-opacity=".45"/><stop offset="1" stop-color="#e0b04a" stop-opacity="0"/></radialGradient>
+<radialGradient id="soft" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3b0" stop-opacity=".22"/><stop offset="1" stop-color="#e0b04a" stop-opacity="0"/></radialGradient>
+<linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d98a" stop-opacity=".55"/><stop offset="1" stop-color="#f6d98a" stop-opacity="0"/></linearGradient>
+<linearGradient id="inner" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2f14"/><stop offset="1" stop-color="#8a5a1c"/></linearGradient>
+</defs><rect width="512" height="512" fill="url(#bg)"/><circle cx="256" cy="290" r="200" fill="url(#soft)"/><path d="M214 400 L214 298 Q214 244 268 244 Q322 244 322 298 L322 400 Z" fill="url(#door)"/><path stroke="#5a1a00" stroke-opacity=".55" stroke-width="5" stroke-linejoin="round" fill="url(#gold)" d="
+  M126 156 Q152 166 180 166 L350 166 Q386 166 386 202
+  L386 400 L338 400 L338 214 L198 214
+  L198 370 Q198 400 168 400 L110 400
+  Q110 384 128 380 Q144 376 150 366
+  L150 220 Q150 214 142 210 Q128 204 126 178 Z"/><path stroke="#5a1a00" stroke-opacity=".55" stroke-width="5" stroke-linejoin="round" fill="url(#gold)" d="M196 150 L184 98 L222 124 L256 84 L290 124 L328 98 L316 150 Z"/>
+  <rect x="194" y="148" width="124" height="10" rx="4" fill="#ffb300"/>
+  <circle cx="184" cy="96" r="9" fill="#ffffff"/><circle cx="256" cy="82" r="10" fill="#ffffff"/><circle cx="328" cy="96" r="9" fill="#ffffff"/></svg>
