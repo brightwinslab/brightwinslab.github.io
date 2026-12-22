@@ -632,14 +632,14 @@ function advanceTo(k,r){
 // Finds the best overall line-up between everything heard since the last button press and the text.
 // A word the recognizer missed doesn't block the rest, a split or joined word still counts, and one stray
 // match far ahead isn't enough to jump there.
-function lineUp(toks,from,to){
+function lineUp(toks,from,to,kept={},lead=1e9){ // lead: the most that unmatched words at the start can cost
   const n=toks.length,m=Math.min(to-from,n+30),SK=.25,w=k=>W[from+k].t;
-  const miss=[...Array(m)].map((_,k)=>lenient(w(k))?.05:snd(w(k)).length===0?.15:snd(w(k)).length===1?.4:.6);
+  const miss=[...Array(m)].map((_,k)=>kept[from+k]?.01:lenient(w(k))?.05:snd(w(k)).length===0?.15:snd(w(k)).length===1?.4:.6);
   const D=[],B=[];let best=0,bi=0,bj=0;
   for(let i=0;i<=n;i++){D.push(new Float64Array(m+1));B.push(new Uint8Array(m+1));
     for(let j=0;j<=m;j++){
       if(!i&&!j)continue;let v=-1e9,b=0,x;
-      if(i&&(x=D[i-1][j]-SK)>v){v=x;b=1}
+      if(i&&(x=j?D[i-1][j]-SK:-Math.min(lead,SK*i))>v){v=x;b=1}
       if(j&&(x=D[i][j-1]-miss[j-1])>v){v=x;b=2}
       if(i&&j){const q=match(toks[i-1],w(j-1));if(q&&(x=D[i-1][j-1]+(lenient(w(j-1))?.5:q))>v){v=x;b=3}}
       if(i>1&&j&&toks[i-1].length<9){const q=match(toks[i-2]+toks[i-1],w(j-1));if(q>.8&&!lenient(w(j-1))&&(x=D[i-2][j-1]+q-.05)>v){v=x;b=4}}
@@ -648,16 +648,26 @@ function lineUp(toks,from,to){
     }}
   const hit={};let i=bi,j=bj;
   while(i||j){const b=B[i][j];if(b===1)i--;else if(b===2)j--;else if(b===3){hit[from+j-1]=i;i--;j--}else if(b===4){hit[from+j-1]=i;i-=2;j--}else{hit[from+j-1]=hit[from+j-2]=i;i--;j-=2}}
-  return{hit,pos:from+bj};
+  return{hit,pos:from+bj,used:bi,score:best};
 }
 function align(){
-  const toks=((cur.done||'')+' '+(cur.sess||'')).trim().split(/\s+/).filter(t=>/[\u05D0-\u05EA\d]/.test(t)).slice(cur.tokBase||0);
-  const {hit,pos}=lineUp(toks,cur.alignStart,cur.b);
+  const all=((cur.done||'')+' '+(cur.sess||'')).trim().split(/\s+/).filter(t=>/[\u05D0-\u05EA\d]/.test(t));
+  // Chrome can take words back, so there may be fewer now than were counted as used; without this the next words would be skipped
+  if(cur.tokBase>all.length)cur.tokBase=all.length;
+  const toks=all.slice(cur.tokBase||0),K=cur.kept=cur.kept||{};
+  let {hit,pos,used}=lineUp(toks,cur.alignStart,cur.b,K);
+  // Chrome often shows words for a moment and then drops them. Once a word was heard next to another heard word, it stays heard.
+  const keep=()=>{for(const x in hit){const k=+x;if(hit[k-1]||hit[k+1]||K[k-1]||k===cur.alignStart)K[k]=1}};
+  const reach=()=>{for(let k=cur.b-1;k>=pos;k--)if(K[k]){pos=k+1;break}};
+  keep();reach();
+  // stuck behind a run of badly heard words: pick up again where the person is once two words fit
+  if(pos<=cur.pos&&toks.length-used>2){const z=lineUp(toks.slice(used),pos,cur.b,K,.5);if(z.score>=1.2){for(const k in z.hit)hit[k]=z.hit[k]+used;pos=z.pos;keep();reach()}}
   for(let k=cur.alignStart;k<cur.b;k++){
+    const got=hit[k]||K[k];
     if(k>=pos)delete cur.res[k];
-    else if(hit[k])cur.res[k]=cur.res[k+'h']?'unc':'ok';
+    else if(got)cur.res[k]=cur.res[k+'h']?'unc':'ok';
     // a tiny word (הוא, או) or an abbreviation that went unheard between two words that were heard
-    else cur.res[k]=!cur.res[k+'h']&&(lenient(W[k].t)||!snd(W[k].t))&&(k===cur.alignStart||cur.res[k-1]==='ok')&&hit[k+1]?'ok':'unc';
+    else cur.res[k]=!cur.res[k+'h']&&(lenient(W[k].t)||!snd(W[k].t))&&(k===cur.alignStart||cur.res[k-1]==='ok')&&(hit[k+1]||K[k+1])?'ok':'unc';
   }
   if(pos!==cur.pos){if(pos>cur.pos){cur.lastMove=Date.now();cur.helpLvl=0}cur.pos=pos}
   cur.partialPos=cur.pos;cur.partialRes={};
