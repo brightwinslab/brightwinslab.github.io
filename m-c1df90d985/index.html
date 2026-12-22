@@ -164,7 +164,7 @@ const WSDICT=(()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognit
   const mk=()=>{rec=new R();rec.lang='he-IL';rec.continuous=true;rec.interimResults=true;
     rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)F.forEach(f=>f({text:' '+t}));else interim+=t}P.forEach(f=>f({text:interim}))};
     rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;st('idle','not_granted')}};
-    rec.onend=()=>{if(want){try{rec.start()}catch(e){want=false;st('idle','upstream_error')}}else st('idle','stopped')};};
+    rec.onend=()=>{P.forEach(f=>f({text:''}));if(want){setTimeout(()=>{if(!want)return;try{rec.start()}catch(e){try{mk();rec.start()}catch(e2){want=false;st('idle','upstream_error')}}},120)}else st('idle','stopped')};};
   return{start(){want=true;if(!rec)mk();try{rec.start()}catch(e){}st('listening');return Promise.resolve()},
     async stop(){want=false;try{rec&&rec.stop()}catch(e){}},active:()=>want,
     onPartial:f=>{P.push(f)},onFinal:f=>{F.push(f)},onState:f=>{S.push(f)}};
@@ -353,21 +353,26 @@ function advanceTo(k,r){ // mark words from pos..k-1 unclear (skipped), k as r
 }
 function feed(tokens,commit){
   let pos=cur.pos,miss=0; const res={};
-  for(let t=0;t<tokens.length&&pos<cur.b;t++){
+  const matchAt=(t,p)=>{ // which word (p..p+LA) does spoken token t match?
     const tk=tokens[t],two=t+1<tokens.length?tk+tokens[t+1]:null;
-    let hit=-1,used2=false;
-    for(let k=0;k<5&&pos+k<cur.b;k++){
-      const w=W[pos+k].t;
-      if(same(tk,w)){hit=k;break}
-      if(two&&same(two,w)&&snd(tk).length<snd(w).length){hit=k;used2=true;break}
-    }
-    if(hit>=0){for(let i=pos;i<pos+hit;i++)if(!cur.res[i])res[i]='unc';res[pos+hit]=cur.res[pos+hit]||'ok';pos+=hit+1;miss=0;if(used2)t++}
-    else if(++miss>=2){ // keep pace with him even when a word isn't recognized
-      if(!cur.res[pos])res[pos]='unc';pos++;miss=0;
-    }
+    for(let k=0;k<12&&p+k<cur.b;k++){const w=W[p+k].t;
+      if(same(tk,w))return[k,false];
+      if(two&&same(two,w)&&snd(tk).length<snd(w).length)return[k,true];}
+    return null};
+  for(let t=0;t<tokens.length&&pos<cur.b;t++){
+    let m=matchAt(t,pos);
+    // a far jump needs the next spoken word to confirm it, so a stray match can't skip ahead
+    if(m&&m[0]>3){const nx=t+(m[1]?2:1);const m2=nx<tokens.length?matchAt(nx,pos+m[0]+1):null;if(!(m2&&m2[0]<=1))m=null}
+    if(m){const [hit,used2]=m;for(let i=pos;i<pos+hit;i++)if(!cur.res[i])res[i]='unc';res[pos+hit]=cur.res[pos+hit]||'ok';pos+=hit+1;miss=0;if(used2)t++}
+    else if(++miss>=2){if(!cur.res[pos])res[pos]='unc';pos++;miss=0}
   }
   if(commit){Object.assign(cur.res,res);if(pos>cur.pos){cur.pos=pos;cur.lastMove=Date.now();cur.helpLvl=0}cur.partialRes={};cur.partialPos=cur.pos}
   else{cur.partialRes=res;cur.partialPos=pos}
+}
+function jumpTo(k){ // he tapped the last word he said
+  if(!cur||cur.finished||k<cur.pos||k>=cur.b)return;
+  for(let i=cur.pos;i<=k;i++)if(!cur.res[i])cur.res[i]=cur.res[i+'h']?'unc':'ok';
+  cur.pos=k+1;cur.lastMove=Date.now();cur.helpLvl=0;paintWords();checkEnd();
 }
 function onHeard(text,final){
   if(!cur)return;
@@ -436,6 +441,7 @@ function paintWords(){
     h+=html+' ';
   }
   box.innerHTML=h;
+  if(!box.dataset.tap){box.dataset.tap=1;box.onclick=e=>{const w=e.target.closest('[data-k]');if(w)jumpTo(+w.dataset.k)}}
   if(newly.includes('miss'))FX.play('help');else if(newly.length)FX.play('tick');
   const hd=document.getElementById('heard'); if(hd)hd.textContent=cur.heard?('Heard: '+cur.heard):'';
   const pr=document.getElementById('tprog'); if(pr)pr.style.width=(100*(cur.pos-cur.a)/(cur.b-cur.a))+'%';
@@ -460,6 +466,7 @@ function drawTest(){
    <div class="bar" style="margin:6px 0 12px"><i id="tprog" style="width:0"></i></div>
    <div id="words" class="he mid"></div>
    <div class="heard" id="heard"></div>
+   <p class="note" ${T.finished?'hidden':''} style="margin:4px 0">If it gets stuck, tap the last word he said and it catches up.</p>
    ${res}
    <div class="row" ${T.finished?'hidden':''} style="margin-top:10px">
      <button class="btn pri mic" id="mic" hidden>Say it (microphone)</button>
