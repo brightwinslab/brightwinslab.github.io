@@ -895,10 +895,11 @@ function vSign(){
     mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">Welcome to Lamplighter</h2>
      <p class="he big" style="text-align:center;margin:6px 0">בְּפִיךָ וּבִלְבָבְךָ לַעֲשֹׂתוֹ</p>
      <ul class="tags"><li><b>13 words a day</b>6 chapters of Tanya by heart in a year</li><li><b>25 words a day</b>The first 12 chapters by heart in a year</li></ul>
-     <p>${OLD?'The app now has private accounts. Sign in once, and the progress on this device can come with you.':'Sign in with your email to keep your progress private and on all your devices. No password needed.'}</p>
+     <h3 style="font-size:20px;color:#fff;margin:22px 0 6px">Sign in or sign up</h3>
+     <p style="margin-top:0">${OLD?'The app now has private accounts. Sign in once, and the progress on this device can come with you.':'<b>Already have an account?</b> Enter the same email and your progress comes back.<br><b>New here?</b> Enter your email and we’ll set you up. No password needed.'}</p>
      <label for="em">Your email</label><input id="em" type="email" inputmode="email" autocomplete="email" maxlength="200" value="${esc(email)}" style="width:100%">
      <p class="note" id="smsg" role="status" style="margin:6px 0 0">We keep your email, name and progress only to run your account.</p>
-     <button class="btn pri" id="sgn" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">Email me a code</button></div>`;
+     <button class="btn pri" id="sgn" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">Email me a sign-in code</button></div>`;
     const i=document.getElementById('em'),b=document.getElementById('sgn');
     b.onclick=async()=>{email=i.value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email)){msg(ERR.email,1);i.focus();return}
       b.disabled=true;msg('Sending…');const e=await send();b.disabled=false;if(e&&e!==ERR.wait){msg(e,1);return}step2()};
