@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#0e1733">
 <meta name="description" content="13 words a day. 6 chapters of Tanya by heart in a year. Or 25 a day for the first 12.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Lamplighter">
-<meta property="og:title" content="Lamplighter · Tanya by Heart"><meta property="og:description" content="13 words a day. 6 chapters of Tanya by heart in a year. Or 25 a day for the first 12.">
-<meta property="og:image" content="https://brightwinslab.com/t-186172b9fd/share2.jpg"><meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Lamplighter: Tanya by heart. 13 words a day, 6 chapters in a year.">
+<meta property="og:title" content="Lamplighter · Tanya by Heart (Beta)"><meta property="og:description" content="13 words a day. 6 chapters of Tanya by heart in a year. Or 25 a day for the first 12.">
+<meta property="og:image" content="https://brightwinslab.com/t-186172b9fd/share3.jpg"><meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Lamplighter (beta): Tanya by heart. 13 words a day, 6 chapters in a year.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1204,7 +1204,7 @@ function vSettings(){
   bind('#knb',()=>{const v=document.getElementById('kn').value;if(v==='')return;const t=today();
     ask(`Mark everything through ${pName(+v)} as learned? It will come up for review over the next days.`,()=>{C.forEach((c,i)=>{if(c.p<=+v&&!S.ch[i])S.ch[i]={d:t,iv:2,e:0,n:0,due:add(t,1+(i%4))}});save();setSub();flash('Marked as known.')})});
   bind('#rs',()=>ask('Erase your progress in chapter '+CHAP+'? Your other chapters are not affected. This cannot be undone.',()=>{const k=S.target,f=S.fri,v=S.voice;S=fresh();mark();S.rst=Date.now();S.target=k;S.fri=f;S.voice=v;save();render()},'Erase',true));
-  bind('#shr',async()=>{const text='13 words a day. 6 chapters of Tanya by heart in a year.\n25 words a day. The first 12 chapters of Tanya by heart in a year.\n\n'+location.origin+location.pathname+'?v=2#'+KEY;
+  bind('#shr',async()=>{const text='Lamplighter: Tanya by Heart (BETA)\n\n13 words a day. 6 chapters of Tanya by heart in a year.\n25 words a day. The first 12 chapters of Tanya by heart in a year.\n\n'+location.origin+location.pathname+'?v=3#'+KEY;
     if(navigator.share){try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
     try{await navigator.clipboard.writeText(text);flash('Copied. Paste it into a message to your friend.')}catch(e){flash('Sharing did not work here. Copy the link from the address bar instead.')}});
   bind('#fb',()=>{const x=document.getElementById('fbx');x.hidden=!x.hidden;if(!x.hidden)document.getElementById('fbt').focus()});
