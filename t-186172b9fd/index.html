@@ -41,7 +41,7 @@ nav.tabs button[aria-selected=true]{color:var(--gold2)}
 nav.tabs button[aria-selected=true] svg{transform:translateY(-2px) scale(1.1)}
 main{padding:18px 16px 30px}
 button{font:inherit;color:inherit;cursor:pointer;border-radius:14px}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .btn{min-height:48px;padding:10px 18px;border:2px solid var(--line);background:var(--card);font-weight:500;transition:transform .08s,box-shadow .15s,background .2s}
 .btn:active{transform:scale(.96)}
 .pri{background:linear-gradient(180deg,#f2c95e,#d9a23a);border-color:#c99231;color:var(--btnink);font-weight:700;box-shadow:0 4px 0 #a8761a}
@@ -136,7 +136,7 @@ details.alt{margin-top:14px}details.alt summary{cursor:pointer;color:var(--mute)
 .week{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .week .he{font-size:18px}
 label{display:block;margin:10px 0 4px;font-weight:500}
-input,select{font:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:44px}
+input,select,textarea{font:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:44px}
 dialog{border:0;border-radius:18px;padding:20px;max-width:420px;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(5,10,30,.5)}
 .card,#slot>*{animation:fade .35s ease-out}
@@ -410,7 +410,7 @@ async function push(){
 function rejoin(){if(!USER||!SESS||saving||needSetup)return;const was=db;db=SBDB;if(!was||!synced)push().then(()=>{if(!synced)db=was;if(!busy)setSub()})}
 addEventListener('online',rejoin);
 // a page left open overnight: show the new day
-let shown='';const dayKey=()=>today()+restNow();
+let shown='';const dayKey=today;
 function newDay(){if(USER&&SESS&&!needSetup&&!busy&&document.visibilityState==='visible'&&shown&&shown!==dayKey()&&['today','practice','progress'].includes(view)&&!(cur&&!cur.finished))render()}
 setInterval(newDay,60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){newDay();if(!db||!synced)rejoin()}});
@@ -453,8 +453,7 @@ const HFMT=(()=>{try{return new Intl.DateTimeFormat('en-u-ca-hebrew',{month:'lon
 function isYT(s){if(s in ytMemo)return ytMemo[s];let y=false;try{const o={};HFMT.formatToParts(new Date(+pd(s)+432e5)).forEach(x=>o[x.type]=x.value);const d=+o.day,m=o.month;
   y=/^Tish/.test(m)?[1,2,10,15,22].includes(d)||!IL&&(d===16||d===23):/^Nis/.test(m)?d===15||d===21||!IL&&(d===16||d===22):/^Siv/.test(m)?d===6||!IL&&d===7:false}catch(e){}return ytMemo[s]=y}
 const isRest=s=>dow(s)===6||isYT(s);
-const restNow=()=>{const t=today(),n=new Date();return isRest(t)&&!(n.getHours()*60+n.getMinutes()>=1290&&!isRest(add(t,1)))}; // reopens at 9:30 pm when it is over
-const restHTML=()=>`<p class="done">${dow(today())===6?'Good Shabbos!':'Good Yom Tov!'}</p><p>No practice today. Your place is kept, and your streak is safe.</p><div class="card path">${pathSVG()}</div>`;
+const restHTML=()=>`<p class="done">${dow(today())===6?'Good Shabbos!':'Good Yom Tov!'}</p><p>Nothing is scheduled today. Your place is kept, and your streak is safe.</p><div class="card path">${pathSVG()}</div>`;
 const isLearnDay=s=>{const d=dow(s);return !isRest(s)&&!(d===5&&S.fri!=='learn')};
 function perDayNote(inp,out){const i=document.getElementById(inp),o=document.getElementById(out);if(!i||!o)return;const f=()=>{const d=i.value;if(!goalOK(d)){o.textContent='Pick a date at least 3 days from now.';return}const n=Math.max(1,learnDays(today(),d));o.textContent='About '+Math.ceil(TOTAL/n)+' new words a day ('+n+' learning days).'+(TOTAL/n>40?' That is a lot. A later date will be easier.':'')};i.addEventListener('input',f);i.addEventListener('change',f);f()}
 function learnDays(from,to){let n=0;for(let s=from;s<=to;s=add(s,1))if(isLearnDay(s))n++;return n}
@@ -911,7 +910,7 @@ function planToday(){
 }
 function vToday(){
   const t=today(),dw=dow(t);
-  if(isRest(t)){if(restNow())mainEl.innerHTML=restHTML();else{mainEl.innerHTML=`<p class="done">Good evening!</p><p>New words come back tomorrow. You can practice tonight if you like.</p><div class="row"><button class="btn pri" id="extra">Practice</button></div><div class="card path">${pathSVG()}</div>`;bind('#extra',()=>go('practice'))}return}
+  if(isRest(t)){mainEl.innerHTML=restHTML();return}
   const {rev,nw}=planToday();
   const nWords=nw.reduce((s,c)=>s+C[c].b-C[c].a,0);
   const rWords=rev.reduce((s,p)=>{const r=learnedRange(p);return s+(r?r[1]-r[0]:0)},0);
@@ -1048,7 +1047,6 @@ function learnStep(ci,done){
 /* ---- Practice ---- */
 let pendingRange=null;
 function vPractice(){
-  if(restNow()){mainEl.innerHTML=restHTML();return}
   const opts=[`<option value="learned">Everything I've learned so far</option>`];
   P.forEach((p,i)=>opts.push(`<option value="p:${i}">${pName(i)} · ${esc(words(p.a,p.a+4))}…</option>`));
   opts.push(`<option value="all">The whole chapter</option>`);
@@ -1164,6 +1162,10 @@ function vSettings(){
   <p class="note">"Hear it" uses recordings made with a Hebrew AI voice. "Say it" uses your browser's own speech recognition, which may send the sound to Google or Apple.</p>
   <h3 style="margin-top:24px">Today's numbers</h3>
   <p class="note"><span id="tgq">${quota()}</span> new words a day keeps you on schedule. Saving: ${db?'synced to your account':'this device only right now (offline)'}.</p>
+  <h3 style="margin-top:24px">Feedback</h3>
+  <button class="btn" id="fb">Send feedback</button>
+  <div id="fbx" hidden><label for="fbt">What's working, what isn't, or what would you like?</label><textarea id="fbt" rows="5" maxlength="3000" style="width:100%"></textarea>
+  <p class="note" style="margin:4px 0 10px">We'll see your name and email, so we can write back.</p><button class="btn pri" id="fbs">Send</button></div>
   <h3 style="margin-top:24px">Someone else using this phone?</h3>
   <button class="btn" id="sw">Sign out</button>
   <h3 style="margin-top:24px">Start chapter ${CHAP} over</h3>
@@ -1175,6 +1177,11 @@ function vSettings(){
   bind('#knb',()=>{const v=document.getElementById('kn').value;if(v==='')return;const t=today();
     ask(`Mark everything through ${pName(+v)} as learned? It will come up for review over the next days.`,()=>{C.forEach((c,i)=>{if(c.p<=+v&&!S.ch[i])S.ch[i]={d:t,iv:2,e:0,n:0,due:add(t,1+(i%4))}});save();setSub();flash('Marked as known.')})});
   bind('#rs',()=>ask('Erase your progress in chapter '+CHAP+'? Your other chapters are not affected. This cannot be undone.',()=>{const k=S.target,f=S.fri,v=S.voice;S=fresh();mark();S.rst=Date.now();S.target=k;S.fri=f;S.voice=v;save();render()},'Erase',true));
+  bind('#fb',()=>{const x=document.getElementById('fbx');x.hidden=!x.hidden;if(!x.hidden)document.getElementById('fbt').focus()});
+  bind('#fbs',async()=>{const i=document.getElementById('fbt'),b=document.getElementById('fbs'),m=i.value.trim();if(!m){flash('Write your message first.');i.focus();return}
+    b.disabled=true;let e='The message could not be sent. Check the internet connection and try again.',ok=false;
+    try{const r=await fetch(SB+'/functions/v1/tanya-feedback',{method:'POST',headers:{...await AH(),'Content-Type':'application/json'},body:JSON.stringify({message:m,name:NAME(),about:'Chapter '+CHAP+' · '+navigator.userAgent.slice(0,200)})});ok=r.ok;if(r.status===429)e='That is a lot of messages for one day. Please try again tomorrow.'}catch(x){}
+    b.disabled=false;if(ok){i.value='';document.getElementById('fbx').hidden=true}flash(ok?'Thank you! Your message was sent.':e)});
   bind('#sw',()=>ask('Sign out on this device? Your progress stays in your account.',signOut,'Sign out'));
   const vc=document.getElementById('vc');if(vc){vc.value=VOICES[S.voice]?S.voice:Object.keys(VOICES)[0];vc.onchange=()=>{S.voice=vc.value;try{localStorage.setItem('tanya-voice-'+USER.id,vc.value)}catch(x){}save();loadVoice().then(()=>{if(auOK)play(0,C[0].b)})}}
   const nm=document.getElementById('nm');if(nm)nm.onchange=()=>{const v=nm.value.trim();if(v){S.name=v;keepUser(v);save();setSub()}};
