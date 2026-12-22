@@ -81,6 +81,14 @@ h3{margin:16px 0 6px;font-size:16px;font-weight:700}
 .stage .big{font-size:clamp(30px,8vw,40px);line-height:1.9}
 .stage h2{margin-top:6px}
 body.sess header{padding:8px 16px}body.sess .motto,body.sess .sub{display:none}body.sess .brand img{width:28px;height:28px;border-radius:7px}body.sess h1{font-size:17px}
+details.set{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+details.set summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;min-height:64px}
+details.set summary::-webkit-details-marker{display:none}
+details.set summary b{display:block;font-size:17px}details.set summary small{display:block;font-size:14px;color:var(--mute);margin-top:1px}
+details.set summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 5px 0 0;border:solid var(--gold2);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
+details.set[open] summary::after{transform:rotate(225deg);margin-top:4px}details.set summary:focus-visible{outline:3px solid var(--gold);outline-offset:-3px;border-radius:16px}
+details.set .in{padding:4px 16px 18px;border-top:1px solid var(--line)}
+.shot{position:relative;display:inline-block}.shot img{display:block;height:120px;max-width:140px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.shot button{position:absolute;top:-8px;right:-8px;width:34px;height:34px;border-radius:50%;border:2px solid var(--card);background:#c0392b;color:#fff;font-size:20px;line-height:1;padding:0}
 details.alt{margin-top:14px}details.alt summary{cursor:pointer;color:var(--mute);font-size:14px;padding:12px 0;min-height:44px}
 .dots{display:flex;gap:8px;justify-content:center;margin:2px 0 12px}.dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--gold);transition:background .4s}.dots i.d{background:var(--gold)}.dots i.n{box-shadow:0 0 0 3px rgba(224,176,74,.3)}
 .steps{display:flex;gap:6px;align-items:center;margin:4px 0 6px}
@@ -1173,51 +1181,69 @@ function vText(){
 }
 
 /* ---- Settings ---- */
+const SETOPEN=new Set(); // which Settings sections are open, kept while the app is open
 function vSettings(){
   const popts=P.map((p,i)=>`<option value="${i}">${pName(i)} · ${esc(words(p.a,p.a+4))}…</option>`).join('');
-  mainEl.innerHTML=`<h2>Settings</h2>
-  <p class="note">Your name is for the whole app. The goal date, Fridays and voice are for chapter ${CHAP} only.</p>
-  <label for="nm">Name</label><input id="nm" value="${esc(NAME())}" maxlength="30" autocomplete="off">
-  <p class="note">Signed in as <b>${esc(SESS?SESS.email:'')}</b>. To continue on another phone or computer, open the same link there and sign in with this email.</p>
+  const sec=(id,title,body)=>`<details class="set" data-s="${id}" ${SETOPEN.has(id)?'open':''}><summary><span><b>${title}</b><small id="h-${id}"></small></span></summary><div class="in">${body}</div></details>`;
+  mainEl.innerHTML=`<h2>Settings</h2>`+
+  sec('plan',`Chapter ${CHAP} plan`,`
   <label for="tg">Know chapter ${CHAP} by</label><input type="date" id="tg" value="${S.target}">
+  <p class="note"><span id="tgq">${quota()}</span> new words a day keeps you on schedule.</p>
   <label for="fr">Fridays</label><select id="fr"><option value="review">Review only</option><option value="learn">New words too</option></select>
   <label for="kn">I already know it through…</label>
   <div class="row"><select id="kn" style="flex:1"><option value="">(choose a paragraph)</option>${popts}</select><button class="btn" id="knb">Mark as known</button></div>
-  <label for="vc">Voice for "Hear it"</label>${Object.keys(VOICES).length?`<select id="vc">${Object.entries(VOICES).map(([k,v])=>`<option value="${k}">${esc(vLabel(k,v))}</option>`).join('')}</select>`:`<p class="note">This chapter's recording isn't ready yet. "Hear it" uses your device's Hebrew voice for now.</p>`}
+  <h3 style="margin-top:22px">Start chapter ${CHAP} over</h3>
+  <button class="btn" id="rs">Erase chapter ${CHAP} progress</button>`)+
+  sec('sound','Voice and sounds',`
+  <label for="vc">Voice for "Hear it" in chapter ${CHAP}</label>${Object.keys(VOICES).length?`<select id="vc">${Object.entries(VOICES).map(([k,v])=>`<option value="${k}">${esc(vLabel(k,v))}</option>`).join('')}</select>`:`<p class="note">This chapter's recording isn't ready yet. "Hear it" uses your device's Hebrew voice for now.</p>`}
   <label style="font-weight:500;margin-top:16px"><input type="checkbox" id="snd" ${FX.on?'checked':''} style="min-height:0"> Sound effects on this device</label>
-  <p class="note">"Hear it" uses recordings made with a Hebrew AI voice. "Say it" uses your browser's own speech recognition, which may send the sound to Google or Apple.</p>
-  <h3 style="margin-top:24px">Today's numbers</h3>
-  <p class="note"><span id="tgq">${quota()}</span> new words a day keeps you on schedule. Saving: ${db?'synced to your account':'this device only right now (offline)'}.</p>
-  <h3 style="margin-top:24px">Share with a friend</h3>
-  <p class="note" style="margin:0 0 8px">Sends the app's link with a short message.</p>
-  <button class="btn" id="shr">Share Lamplighter</button>
-  <h3 style="margin-top:24px">Feedback</h3>
-  <button class="btn" id="fb">Send feedback</button>
-  <div id="fbx" hidden><label for="fbt">What's working, what isn't, or what would you like?</label><textarea id="fbt" rows="5" maxlength="3000" style="width:100%"></textarea>
-  <p class="note" style="margin:4px 0 10px">We'll see your name and email, so we can write back.</p><button class="btn pri" id="fbs">Send</button></div>
-  <h3 style="margin-top:24px">Someone else using this phone?</h3>
-  <button class="btn" id="sw">Sign out</button>
-  <h3 style="margin-top:24px">Start chapter ${CHAP} over</h3>
-  <button class="btn" id="rs">Erase chapter ${CHAP} progress</button>`;
+  <p class="note">"Hear it" uses recordings made with a Hebrew AI voice. "Say it" uses your browser's own speech recognition, which may send the sound to Google or Apple.</p>`)+
+  sec('me','Your account',`
+  <label for="nm">Name</label><input id="nm" value="${esc(NAME())}" maxlength="30" autocomplete="off">
+  <p class="note">Signed in as <b>${esc(SESS?SESS.email:'')}</b>. To continue on another phone or computer, open the same link there and sign in with this email.</p>
+  <p class="note">Saving: ${db?'synced to your account':'this device only right now (offline)'}.</p>
+  <button class="btn" id="sw">Sign out</button>`)+
+  sec('share','Share with a friend',`
+  <p class="note" style="margin:0 0 10px">Sends the app's link with a short message.</p>
+  <button class="btn" id="shr">Share Lamplighter</button>`)+
+  sec('fb','Send feedback',`
+  <label for="fbt" style="margin-top:0">What's working, what isn't, or what would you like?</label><textarea id="fbt" rows="5" maxlength="3000" style="width:100%"></textarea>
+  <div id="fbi" class="row" style="margin:8px 0"></div>
+  <input type="file" id="fbf" accept="image/*" multiple hidden><button class="btn" id="fba">Add a screenshot</button>
+  <p class="note" style="margin:10px 0">We'll see your name, email and any screenshots, so we can write back.</p><button class="btn pri" id="fbs">Send</button>`);
+  const hints=()=>{const H={plan:`By ${new Date(S.target+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} · ${quota()} new words a day`,sound:VOICES[S.voice]?vLabel(S.voice,VOICES[S.voice]):'',me:NAME(),share:'Send the link',fb:'Tell us what to fix or add'};
+    for(const k in H){const e=document.getElementById('h-'+k);if(e)e.textContent=H[k]}document.getElementById('tgq').textContent=quota()};
+  hints();mainEl.querySelectorAll('details.set').forEach(d=>d.ontoggle=()=>{d.open?SETOPEN.add(d.dataset.s):SETOPEN.delete(d.dataset.s)});
   const fr=document.getElementById('fr');fr.value=S.fri;
   const sn=document.getElementById('snd');sn.onchange=()=>{FX.on=sn.checked;if(sn.checked)FX.play('chime')};
-  fr.onchange=()=>{S.fri=fr.value;save();setSub()};
-  const tg=document.getElementById('tg');tg.onchange=()=>{if(!goalOK(tg.value)){if(tg.value&&tg.value>'2000'){flash('Pick a date at least 3 days from now.');tg.value=S.target}return}{S.target=tg.value;save();setSub();const q=document.getElementById('tgq');if(q)q.textContent=quota()}};
+  fr.onchange=()=>{S.fri=fr.value;save();setSub();hints()};
+  const tg=document.getElementById('tg');tg.onchange=()=>{if(!goalOK(tg.value)){if(tg.value&&tg.value>'2000'){flash('Pick a date at least 3 days from now.');tg.value=S.target}return}{S.target=tg.value;save();setSub();hints()}};
   bind('#knb',()=>{const v=document.getElementById('kn').value;if(v==='')return;const t=today();
-    ask(`Mark everything through ${pName(+v)} as learned? It will come up for review over the next days.`,()=>{C.forEach((c,i)=>{if(c.p<=+v&&!S.ch[i])S.ch[i]={d:t,iv:2,e:0,n:0,due:add(t,1+(i%4))}});save();setSub();flash('Marked as known.')})});
+    ask(`Mark everything through ${pName(+v)} as learned? It will come up for review over the next days.`,()=>{C.forEach((c,i)=>{if(c.p<=+v&&!S.ch[i])S.ch[i]={d:t,iv:2,e:0,n:0,due:add(t,1+(i%4))}});save();setSub();hints();flash('Marked as known.')})});
   bind('#rs',()=>ask('Erase your progress in chapter '+CHAP+'? Your other chapters are not affected. This cannot be undone.',()=>{const k=S.target,f=S.fri,v=S.voice;S=fresh();mark();S.rst=Date.now();S.target=k;S.fri=f;S.voice=v;save();render()},'Erase',true));
   bind('#shr',async()=>{const text='Lamplighter: Tanya by Heart (BETA)\nBy Ner Tamid Labs\n\n13 words a day. 6 chapters of Tanya by heart in a year.\n25 words a day. The first 12 chapters of Tanya by heart in a year.\n\n'+location.origin+location.pathname+'?v=5#'+KEY;
     if(navigator.share){try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
     try{await navigator.clipboard.writeText(text);flash('Copied. Paste it into a message to your friend.')}catch(e){flash('Sharing did not work here. Copy the link from the address bar instead.')}});
-  bind('#fb',()=>{const x=document.getElementById('fbx');x.hidden=!x.hidden;if(!x.hidden)document.getElementById('fbt').focus()});
-  bind('#fbs',async()=>{const i=document.getElementById('fbt'),b=document.getElementById('fbs'),m=i.value.trim();if(!m){flash('Write your message first.');i.focus();return}
-    b.disabled=true;let e='The message could not be sent. Check the internet connection and try again.',ok=false;
-    try{const r=await fetch(SB+'/functions/v1/tanya-feedback',{method:'POST',headers:{...await AH(),'Content-Type':'application/json'},body:JSON.stringify({message:m,name:NAME(),about:'Chapter '+CHAP+' · '+navigator.userAgent.slice(0,200)})});ok=r.ok;if(r.status===429)e='That is a lot of messages for one day. Please try again tomorrow.'}catch(x){}
-    b.disabled=false;if(ok){i.value='';document.getElementById('fbx').hidden=true}flash(ok?'Thank you! Your message was sent.':e)});
+  const shots=[],box=document.getElementById('fbi'),pick=document.getElementById('fbf'),add1=document.getElementById('fba');
+  const drawShots=()=>{box.innerHTML=shots.map((u,i)=>`<span class="shot"><img src="${u}" alt="Screenshot ${i+1}"><button data-x="${i}" aria-label="Remove screenshot ${i+1}">×</button></span>`).join('');box.hidden=!shots.length;add1.hidden=shots.length>=3;add1.textContent=shots.length?'Add another':'Add a screenshot';
+    box.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{shots.splice(+b.dataset.x,1);drawShots()})};
+  drawShots();bind('#fba',()=>pick.click());
+  pick.onchange=async()=>{const fs=[...pick.files];pick.value='';let bad=false;add1.disabled=true;
+    for(const f of fs){if(shots.length>=3){flash('Up to 3 screenshots at a time.');break}try{shots.push(await shrink(f))}catch(e){bad=true}}
+    add1.disabled=false;drawShots();if(bad)flash('That picture could not be opened. Try a different one.')};
+  bind('#fbs',async()=>{const i=document.getElementById('fbt'),b=document.getElementById('fbs'),m=i.value.trim();if(!m&&!shots.length){flash('Write your message first.');i.focus();return}
+    b.disabled=true;b.textContent='Sending…';let e='The message could not be sent. Check the internet connection and try again.',ok=false,lost=false;const n=shots.length;
+    try{const r=await fetch(SB+'/functions/v1/tanya-feedback',{method:'POST',headers:{...await AH(),'Content-Type':'application/json'},body:JSON.stringify({message:m,name:NAME(),images:shots.map(u=>u.split(',')[1]),about:'Chapter '+CHAP+' · '+navigator.userAgent.slice(0,200)})});ok=r.ok;if(ok&&n)lost=(await r.json().catch(()=>({}))).images!==n;if(r.status===429)e='That is a lot of messages for one day. Please try again tomorrow.'}catch(x){}
+    b.disabled=false;b.textContent='Send';if(ok){i.value='';shots.length=0;drawShots()}flash(!ok?e:lost?'Your message was saved, but the screenshot did not go through.':'Thank you! Your message was sent.')});
   bind('#sw',()=>ask('Sign out on this device? Your progress stays in your account.',signOut,'Sign out'));
-  const vc=document.getElementById('vc');if(vc){vc.value=VOICES[S.voice]?S.voice:Object.keys(VOICES)[0];vc.onchange=()=>{S.voice=vc.value;try{localStorage.setItem('tanya-voice-'+USER.id,vc.value)}catch(x){}save();loadVoice().then(()=>{if(auOK)play(0,C[0].b)})}}
-  const nm=document.getElementById('nm');if(nm)nm.onchange=()=>{const v=nm.value.trim();if(v){S.name=v;keepUser(v);save();setSub()}};
+  const vc=document.getElementById('vc');if(vc){vc.value=VOICES[S.voice]?S.voice:Object.keys(VOICES)[0];vc.onchange=()=>{S.voice=vc.value;hints();try{localStorage.setItem('tanya-voice-'+USER.id,vc.value)}catch(x){}save();loadVoice().then(()=>{if(auOK)play(0,C[0].b)})}}
+  const nm=document.getElementById('nm');if(nm)nm.onchange=()=>{const v=nm.value.trim();if(v){S.name=v;keepUser(v);save();setSub();hints()}};
 }
+// makes a picture small enough to send; redrawing it also drops hidden details such as location
+function shrink(f){return new Promise((yes,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('image'))};
+  im.onload=()=>{let k=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),o='';const c=document.createElement('canvas');
+    for(let t=0;t<4;t++){c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);o=c.toDataURL('image/jpeg',.8);if(o.length<1900000)break;k*=.7}
+    URL.revokeObjectURL(u);o.startsWith('data:image/jpeg')&&o.length<1900000?yes(o):no(new Error('image'))};im.src=u})}
 function ask(t,yes,label,danger){const d=document.getElementById('dlg'),y=document.getElementById('dlgY');document.getElementById('dlgT').textContent=t;y.textContent=label||'Yes';y.className=danger?'btn':'btn pri';y.style.color=danger?'#c0392b':'';y.style.borderColor=danger?'#c0392b':'';y.onclick=()=>{d.close();yes()};document.getElementById('dlgN').onclick=()=>d.close();d.showModal();document.getElementById('dlgN').focus()}
 
 if(USER)startUser();else if(SESS)signedIn();else render();
