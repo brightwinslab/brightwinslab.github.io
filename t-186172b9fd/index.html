@@ -293,6 +293,8 @@ const WSDICT=(()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognit
 })();
 function main(DATA){
 const RAW=DATA.text,VOICES=DATA.voices||(DATA.times?{modern:{label:'Modern Hebrew',file:'tanya41.mp3',times:DATA.times}}:{});
+const VNAME={m:'Yossi · Israeli Hebrew',ash:'Berel · Ashkenazic',modern:'Chana · Israeli Hebrew'}; // our own names for the voices, the same in every chapter
+const vLabel=(k,v)=>VNAME[k]||v.label;
 function setHead(on){ // the chapter is named only once someone is learning it
   document.getElementById('ttl').textContent=on?'Lamplighter · Tanya '+CHAP+(CHAP===41?' (opening)':''):'Lamplighter';
   document.getElementById('motto').textContent=on?RAW[0][1].split(/\s+/).slice(0,4).join(' '):'תניא בעל פה'}
@@ -904,7 +906,7 @@ function vWelcome(){
    <p>Tanya by heart, one small lamp at a time. About 10 minutes a day; Shabbos off.</p>
    <label for="wc">Start with</label><select id="wc" style="width:100%">${CHAPS.map(n=>`<option value="${n}" ${n===CHAP?'selected':''}>Chapter ${n}${n===41?' (opening, 154 words)':''}</option>`).join('')}</select>
    <label for="wn">Your first name</label><input id="wn" maxlength="30" autocomplete="given-name" style="width:100%">
-   <div ${Object.keys(VOICES).length?'':'hidden'}><label for="wv">Pronunciation for listening</label><select id="wv" style="width:100%">${Object.entries(VOICES).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('')}</select></div>
+   <div ${Object.keys(VOICES).length?'':'hidden'}><label for="wv">Pronunciation for listening</label><select id="wv" style="width:100%">${Object.entries(VOICES).map(([k,v])=>`<option value="${k}">${esc(vLabel(k,v))}</option>`).join('')}</select></div>
    ${paceHTML()}
    <button class="btn pri" id="wgo" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">Let's begin ✨</button></div>`;
   pace();
@@ -1181,7 +1183,7 @@ function vSettings(){
   <label for="fr">Fridays</label><select id="fr"><option value="review">Review only</option><option value="learn">New words too</option></select>
   <label for="kn">I already know it through…</label>
   <div class="row"><select id="kn" style="flex:1"><option value="">(choose a paragraph)</option>${popts}</select><button class="btn" id="knb">Mark as known</button></div>
-  <label for="vc">Voice for "Hear it"</label>${Object.keys(VOICES).length?`<select id="vc">${Object.entries(VOICES).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('')}</select>`:`<p class="note">This chapter's recording isn't ready yet. "Hear it" uses your device's Hebrew voice for now.</p>`}
+  <label for="vc">Voice for "Hear it"</label>${Object.keys(VOICES).length?`<select id="vc">${Object.entries(VOICES).map(([k,v])=>`<option value="${k}">${esc(vLabel(k,v))}</option>`).join('')}</select>`:`<p class="note">This chapter's recording isn't ready yet. "Hear it" uses your device's Hebrew voice for now.</p>`}
   <label style="font-weight:500;margin-top:16px"><input type="checkbox" id="snd" ${FX.on?'checked':''} style="min-height:0"> Sound effects on this device</label>
   <p class="note">"Hear it" uses recordings made with a Hebrew AI voice. "Say it" uses your browser's own speech recognition, which may send the sound to Google or Apple.</p>
   <h3 style="margin-top:24px">Today's numbers</h3>
