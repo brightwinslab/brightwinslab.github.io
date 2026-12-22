@@ -235,6 +235,7 @@ const PK=(()=>{
   const plain=c=>{if(typeof c.toJSON==='function')try{return c.toJSON()}catch(e){}
     const o={id:c.id,rawId:c.id,type:'public-key',clientExtensionResults:c.getClientExtensionResults(),response:{}};for(const k of ['attestationObject','clientDataJSON','authenticatorData','signature','userHandle'])if(c.response[k])o.response[k]=b2u(c.response[k]);return o};
   const post=async(path,body,tok)=>{const r=await authPost('passkeys/'+path,body,tok),j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error_code||'server');e.code=j.error_code;throw e}return j};
+  const tip=/Android/i.test(navigator.userAgent)?'tap the button again, then tap “More options” instead of “Continue” and choose another place to save it, such as Samsung Pass.':ios?'open your iPhone’s Settings, search for “AutoFill”, and make sure passwords and passkeys are turned on. Then try again.':'try again and choose another place to save it, such as your phone.';
   let ready=null;
   return{label:ios?'Face ID or Touch ID':'fingerprint or face',
     ok:()=>ready||(ready=(async()=>{try{if(!window.PublicKeyCredential||!navigator.credentials||!await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())return false;
@@ -247,8 +248,8 @@ const PK=(()=>{
       const s=await post('authentication/verify',{challenge_id:j.challenge_id,credential:plain(c)});keepSess(s.session||s);try{localStorage.setItem('tanya-pk','1')}catch(e){}},
     async all(){const r=await fetch(SB+'/auth/v1/passkeys',{headers:await AH()});if(!r.ok)throw new Error('list');const j=await r.json();return Array.isArray(j)?j:j.passkeys||[]},
     async del(id){const r=await fetch(SB+'/auth/v1/passkeys/'+encodeURIComponent(id),{method:'DELETE',headers:await AH()});if(!r.ok)throw new Error('delete')},
-    why:(e,add)=>hlog('passkey '+(add?'add':'sign in'),e.name+' '+(e.code||'')+' '+e.message)||e.name==='InvalidStateError'||e.code==='webauthn_credential_exists'?'It is already on for this device.':e.name==='NotAllowedError'||e.name==='AbortError'?(add?'It was not turned on. You can try again any time.':'That did not sign you in. If you have not turned this on yet, sign in by email first.'):
-      e.code==='webauthn_credential_not_found'?'That one is no longer connected to an account. Please sign in by email.':e.code==='too_many_passkeys'?'Your account has the most devices it can hold. Remove one first.':'That did not work. Please try again'+(add?'.':', or sign in by email.')+' (Your device said: '+e.name+(e.message?', '+String(e.message).slice(0,160):'')+')'};
+    why:(e,add)=>hlog('passkey '+(add?'add':'sign in'),e.name+' '+(e.code||'')+' '+e.message)||e.name==='InvalidStateError'||e.code==='webauthn_credential_exists'?'It is already on for this device.':e.name==='NotAllowedError'||e.name==='AbortError'?(add?'It was not turned on. If you did not cancel it yourself, '+tip:'That did not sign you in. If you have not turned this on yet, sign in by email first.'):
+      e.code==='webauthn_credential_not_found'?'That one is no longer connected to an account. Please sign in by email.':e.code==='too_many_passkeys'?'Your account has the most devices it can hold. Remove one first.':add?'Your device could not save it. To fix this, '+tip+' You can also skip this; the emailed code always works.':'That did not work. Please try again, or sign in by email.'};
 })();
 const PT=SB+'/rest/v1/tanya_progress';
 const AH=async()=>({apikey:AK,Authorization:'Bearer '+await token()});
@@ -935,13 +936,13 @@ function vSign(){
   };
   const step2=()=>{
     mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">Check your email</h2>
-     <p>We sent an 8-digit code to <b>${esc(email)}</b>. It works for up to an hour. If you don't see it in a minute, look in spam.</p>
+     <p>We sent a code to <b>${esc(email)}</b>. It works for up to an hour. If you don't see it in a minute, look in spam.</p>
      <label for="cd">Code</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="12" style="width:100%;font-size:26px;letter-spacing:5px;text-align:center">
      <p class="note" id="smsg" role="status" style="margin:6px 0 0"></p>
      <button class="btn pri" id="sgn" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">Sign in</button>
      <div class="row" style="margin-top:10px"><button class="btn" id="agn">Send a new code</button><button class="btn" id="oth">Different email</button></div></div>`;
     const i=document.getElementById('cd'),b=document.getElementById('sgn');i.focus();
-    b.onclick=async()=>{const code=i.value.replace(/\D/g,'');if(code.length!==8){msg('Type the 8-digit code from the email.',1);return}
+    b.onclick=async()=>{const code=i.value.replace(/\D/g,'');if(code.length<6){msg('Type the whole code from the email.',1);return}
       b.disabled=true;msg('Checking…');
       try{const r=await authPost('verify',{type:'email',email,token:code});
         if(!r.ok){b.disabled=false;msg(r.status===429?'Too many tries. Please wait a few minutes.':'That code did not work. Check it, or send a new one.',1);return}
