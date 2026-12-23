@@ -434,4 +434,9 @@ window.TXT = {
 "Getting the listener ready…": "מ'גרייט צו דעם הערער…",
 "The listener is ready.": "דער הערער איז גרייט.",
 "The listener could not be loaded. Check the internet connection and try again.": "מ'האט נישט געקענט אריינלאדענען דעם הערער. קוקט איבער דעם אינטערנעט און פרובירט נאכאמאל.",
+"Learned by heart in this app": "געלערנט אויסנווייניג אין דעם עפּ",
+"words, everyone together": "ווערטער, אלע צוזאמען",
+"whole chapters": "גאנצע פרקים",
+"people learning": "מענטשן וואס לערנען",
+"Only you can see these totals.": "נאר איר קענט זען די צאלן.",
 };

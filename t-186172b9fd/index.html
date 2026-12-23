@@ -26,7 +26,7 @@ let LPREF='auto';try{LPREF=localStorage.getItem('tanya-lang')||'';
 const LANG=['en','he','yi','xx'].includes(LPREF)?LPREF:(()=>{for(const l of navigator.languages||[navigator.language]){const c=String(l||'').slice(0,2).toLowerCase();if(c==='en')break;if(c==='he'||c==='iw')return'he';if(c==='yi'||c==='ji')return'yi'}return'en'})();
 const RTL=LANG==='he'||LANG==='yi',LNAMES={en:'English',he:'עברית',yi:'אידיש'};
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=12"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=13"><\/script>');
 const tx=(s,v)=>{let o=(window.TXT&&TXT[s])||s;if(v)o=o.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m);return LANG==='xx'?'⟦'+o+'⟧':o};
 const tn=(n,one,many,v)=>tx(n===1?one:many,{n,...v});
 function setLang(c){try{localStorage.setItem('tanya-lang',c)}catch(e){}location.reload()}
@@ -1664,6 +1664,7 @@ function vProgress(){
    ${strong?`<div><b>${strong}</b><span>${tx('words you know well')}</span></div>`:''}
    <div><b>${fmtS(projected())}</b><span>${tx('projected finish · goal {date}',{date:fmtS(S.target)})}</span></div>
   </div>
+  <div id="tot"></div>
   ${mwList.length?`<h3>${tx('Words you miss most')}</h3><div class="miss-list">${mwList.map(([k,v])=>`<button data-mw="${k}">${esc(W[k].t.replace(/[,.:;–]/g,'').trim())} <small dir="ltr">×${v.n}</small></button>`).join('')}</div><p class="note" style="margin:8px 0 0">${tx('Tap a word to practice its section. Words you miss are underlined when you read.')}</p>`:''}
   <h3>${tx('The path to the crown')}</h3>
   <div class="card path">${pathSVG()}${LEG}</div>
@@ -1673,7 +1674,15 @@ function vProgress(){
   <h2>${tx('Schedule to {date}',{date:fmtS(S.target)})}</h2>
   <p class="note">${S.fri==='learn'?tx('New words Sunday to Friday. After that, review every day.'):tx('New words Sunday to Thursday, review on Friday. After that, review every day.')}</p>
   ${scheduleHTML()}`;
+  totals();
   mainEl.querySelectorAll('[data-mw]').forEach(b=>b.onclick=()=>{pendingRange='p:'+W[+b.dataset.mw].p;go('practice')});
+}
+// Everyone's words and chapters together. The server answers only the owner until it is switched on for everyone (table tanya_totals_setting).
+let TOT;
+async function totals(){
+  if(TOT===undefined)try{const r=await fetch(SB+'/rest/v1/rpc/tanya_totals',{method:'POST',headers:{...await AH(),'Content-Type':'application/json'},body:'{}'});if(!r.ok)return;TOT=await r.json();setTimeout(()=>TOT=undefined,6e4)}catch(e){return}
+  const e=document.getElementById('tot');if(!e||!TOT)return;const n=x=>(+x||0).toLocaleString('en-US');
+  e.innerHTML=`<h3>${tx('Learned by heart in this app')}</h3><div class="stat card"><div><b>${n(TOT.words)}</b><span>${tx('words, everyone together')}</span></div><div><b>${n(TOT.chapters)}</b><span>${tx('whole chapters')}</span></div><div><b>${n(TOT.people)}</b><span>${tx('people learning')}</span></div></div>${TOT.everyone?'':`<p class="note" style="margin:8px 0 0">${tx('Only you can see these totals.')}</p>`}`;
 }
 function projected(){
   let rem=TOTAL-learnedWords(),s=today(); if(rem<=0)return s;

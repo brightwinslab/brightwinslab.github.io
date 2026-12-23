@@ -434,4 +434,9 @@ window.TXT = {
 "Getting the listener ready…": "מכין את המאזין…",
 "The listener is ready.": "המאזין מוכן.",
 "The listener could not be loaded. Check the internet connection and try again.": "לא הצלחנו לטעון את המאזין. בדקו את החיבור לאינטרנט ונסו שוב.",
+"Learned by heart in this app": "נלמד בעל פה באפליקציה הזו",
+"words, everyone together": "מילים, של כולם ביחד",
+"whole chapters": "פרקים שלמים",
+"people learning": "לומדים",
+"Only you can see these totals.": "רק אתם רואים את הסיכום הזה.",
 };
