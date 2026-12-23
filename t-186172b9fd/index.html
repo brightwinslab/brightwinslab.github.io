@@ -26,7 +26,7 @@ let LPREF='auto';try{LPREF=localStorage.getItem('tanya-lang')||'';
 const LANG=['en','he','yi','xx'].includes(LPREF)?LPREF:(()=>{for(const l of navigator.languages||[navigator.language]){const c=String(l||'').slice(0,2).toLowerCase();if(c==='en')break;if(c==='he'||c==='iw')return'he';if(c==='yi'||c==='ji')return'yi'}return'en'})();
 const RTL=LANG==='he'||LANG==='yi',LNAMES={en:'English',he:'עברית',yi:'אידיש'};
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=10"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=11"><\/script>');
 const tx=(s,v)=>{let o=(window.TXT&&TXT[s])||s;if(v)o=o.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m);return LANG==='xx'?'⟦'+o+'⟧':o};
 const tn=(n,one,many,v)=>tx(n===1?one:many,{n,...v});
 function setLang(c){try{localStorage.setItem('tanya-lang',c)}catch(e){}location.reload()}
@@ -236,7 +236,7 @@ h2:focus{outline:none}
 </nav>
 <canvas id="fx"></canvas>
 <div class="msg" id="msg" role="status" aria-live="polite"></div>
-<dialog id="tip" aria-labelledby="tipT"><p id="tipT" style="font-size:19px;line-height:1.5;margin-top:0"></p><button class="btn pri" id="tipY" style="width:100%"></button></dialog>
+<dialog id="tip" aria-labelledby="tipT"><p id="tipT" style="font-size:19px;line-height:1.5;margin-top:0"></p><button class="btn pri" id="tipY" style="width:100%"></button><button class="btn" id="tipA" style="width:100%;margin-top:10px"></button></dialog>
 <dialog id="dlg" aria-labelledby="dlgT"><p id="dlgT"></p><div class="row"><button class="btn pri" id="dlgY">Yes</button><button class="btn" id="dlgN" data-t="Cancel">Cancel</button></div></dialog>
 <script>
 /* ---------- private loader: content and progress sit in Supabase behind the code in the link ---------- */
@@ -574,7 +574,7 @@ async function startUser(){
   try{const pv=localStorage.getItem('tanya-voice-'+uk());if(pv&&!S.updated)S.voice=pv;}catch(e){}
   S.name=S.name||USER.name;
   if(!S.updated&&!S.setup){needSetup=true;try{const f=localStorage.getItem('tanya-fri-'+uk());if(f)S.fri=f}catch(e){}}
-  loadVoice();loadOthers();loadPeople().catch(e=>console.log('people',e));
+  loadEar();loadVoice();loadOthers();loadPeople().catch(e=>console.log('people',e));
   if(longAway()&&!busy)view='people';else stillOn();
   if(!busy)render();
 }
@@ -759,8 +759,8 @@ let dict=null,dictHe=true,listening=false;
 // of the recognizer's guesses, take the one with the most words from the part being said now
 const pickAlt=alts=>{if(alts.length<2||!cur)return alts[0];const near=[];for(let k=Math.max(cur.a,cur.pos-15);k<Math.min(cur.b,cur.pos+25);k++)near.push(W[k].t);
   let best=alts[0],bs=-1;alts.forEach((a,i)=>{const t=a.split(/\s+/);let v=0;t.map(asHeb).forEach(x=>{let m=0;for(const w of near)if(!lenient(w))m=Math.max(m,match(x,w));v+=m});v=v-.2*Math.max(0,t.length-v)-.01*i;if(v>bs){bs=v;best=a}});return best};
-Promise.resolve(WSDICT).then(d=>{dict=d;if(d){d.pick=pickAlt;d.onPartial(({text})=>onHeard(text,false));d.onFinal(({text})=>onHeard(text,true));d.onVague(onVague);d.onStart(()=>{if(cur&&!cur.finished&&cur.ding){cur.ding=0;FX.play('ding')}});d.left=()=>cur&&!cur.finished&&byPhrase()?cur.pieces[piece(cur.pos)]-cur.pos:9; // words still to come in this phrase
-    d.onReady(on=>{if(cur&&!cur.finished&&cur.ready!==on){cur.ready=on;paintWords();if(on&&cur.buzz){cur.buzz=0;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}}});d.onState(({state,reason})=>{listening=state!=='idle';if(cur)cur.ready=!listening;if(cur&&!cur.finished)paintWords();if(reason==='unavailable')dictHe=false;drawMic();
+Promise.resolve(WSDICT).then(d=>{dict=d;if(d){d.pick=pickAlt;d.onPartial(({text})=>onHeard(text,false));d.onFinal(({text})=>onHeard(text,true));d.onVague(onVague);d.onStart(()=>{if(TR&&TR.ding){TR.ding=0;FX.play('ding')}if(cur&&!cur.finished&&cur.ding){cur.ding=0;FX.play('ding')}});d.left=()=>cur&&!cur.finished&&byPhrase()?cur.pieces[piece(cur.pos)]-cur.pos:9; // words still to come in this phrase
+    d.onReady(on=>{if(TR){const e=document.getElementById('trw');if(e)e.style.opacity=on?1:.45}if(cur&&!cur.finished&&cur.ready!==on){cur.ready=on;paintWords();if(on&&cur.buzz){cur.buzz=0;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}}});d.onState(({state,reason})=>{listening=state!=='idle';if(TR&&!listening)trStopped();if(cur)cur.ready=!listening;if(cur&&!cur.finished)paintWords();if(reason==='unavailable')dictHe=false;drawMic();
   if(reason==='not_granted'||reason==='failed'||reason==='upstream_error'){flash(reason==='not_granted'?tx('The microphone is blocked. Allow it for this site in your browser settings, or check yourself with the buttons.'):tx('Listening is not working right now. Check yourself with the buttons, or try again later.'));const d=document.querySelector('details.self');if(d)d.open=true}})} if(cur)drawMic()}).catch(()=>{});
 const strip=s=>s.replace(/[\u0591-\u05C7]/g,'').replace(/[^\u05D0-\u05EA]/g,'').replace(/[ךםןףץ]/g,c=>({ך:'כ',ם:'מ',ן:'נ',ף:'פ',ץ:'צ'}[c]));
 const lenient=t=>/[״׳]/.test(t);
@@ -773,14 +773,26 @@ const snd0=s=>{const x=strip(s).replace(/אלו?ק(?=[יו])/g,'אלה');let o='
 const near={TS:.3,ST:.3,SZ:.4,ZS:.4,CS:.4,SC:.4,TD:.5,DT:.5,BP:.4,PB:.4,KG:.5,GK:.5,MN:.5,NM:.5,BV:.3};
 // letters the recognizer drops or adds easily: a soft ב written as ו
 const drop=c=>c==='B'?.4:1;
-function wlev(a,b){const m=a.length,n=b.length;let p=[0];for(let j=1;j<=n;j++)p[j]=p[j-1]+drop(b[j-1]);for(let i=1;i<=m;i++){const q=[p[0]+drop(a[i-1])];for(let j=1;j<=n;j++){const x=a[i-1],y=b[j-1];q[j]=Math.min(p[j]+drop(x),q[j-1]+drop(y),p[j-1]+(x===y?0:(near[x+y]??1)))}p=q}return p[n]}
+/* How this phone writes this person's voice, learned from the one-minute reading and from "I said the dotted words right".
+   w: 'sounds of the word>sounds the phone wrote', s: single sounds it swaps, n: how often each was seen. Text only, kept on this device for each person. */
+let EAR={w:{},s:{},n:{},c:{}};
+const earKey=()=>'tanya-ear-'+uk();
+function loadEar(){EAR={w:{},s:{},n:{},c:{}};try{const e=JSON.parse(localStorage.getItem(earKey())||'null');if(e&&e.w&&e.s&&e.n&&e.c)EAR=e}catch(e){}simMemo.clear();simAll.clear()}
+function saveEar(){simMemo.clear();simAll.clear();try{localStorage.setItem(earKey(),JSON.stringify(EAR))}catch(e){}}
+// a swap counts once it was heard twice and is at least a quarter of the times that sound came up
+const mine=k=>{const n=EAR.s[k]||0;return n>=2&&n>=.25*(EAR.n[k[0]]||1)};
+function wlev(a,b){const m=a.length,n=b.length;let p=[0];for(let j=1;j<=n;j++)p[j]=p[j-1]+drop(b[j-1]);for(let i=1;i<=m;i++){const q=[p[0]+drop(a[i-1])];for(let j=1;j<=n;j++){const x=a[i-1],y=b[j-1];q[j]=Math.min(p[j]+drop(x),q[j-1]+(mine(y+'-')?.25:drop(y)),p[j-1]+(x===y?0:mine(y+x)?.15:(near[x+y]??1)))}p=q}return p[n]}
 // Chrome sometimes writes a spoken number as digits
 const DIG={1:['אחד','אחת'],2:['שני','שתי','שניים','שתיים'],3:['שלוש','שלושה','תלת'],4:['ארבע','ארבעה'],5:['חמש','חמישה'],6:['שש','שישה'],7:['שבע','שבעה'],8:['שמונה'],9:['תשע','תשעה'],10:['עשר','עשרה','עשרת'],100:['מאה'],248:['רמ'],365:['שסה'],613:['תריג']};
 // opposites that sound close to the matcher; one is never accepted for the other
 const OPP=[[/^[והבלמשכד]*טמא(ה|ימ|ות)?$/,/^[והבלמשכד]*טהור(ה|ימ|ות)?$/],[/^[והבלמשכד]*אהב(ה|ת|תו)$/,/^[והבלמשכד]*ירא(ה|ת|תו)$/],[/^[והבלמשכד]*אי?סור(ה|ות|ימ|י|יה)?$/,/^[והבלמשכד]*(מותר|היתר)(ת|ות|ימ|י|יה)?$/]];
 // Ashkenazic: a ת without a dagesh is said as ס, and Chrome, which expects Israeli Hebrew, writes it that way
 const ashk=t=>/[\u05B0-\u05BC]/.test(t)?t.replace(/ת([\u0591-\u05C7]*)/g,(m,n)=>n.includes('\u05BC')?m:'ס'+n):t;
-function sim(spoken,target){const a=ashk(target),v=sim1(spoken,target);return a===target||v===1?v:Math.max(v,sim1(spoken,a))}
+// and a few spellings Chrome uses for sounds it does not expect: וו for a soft ב, טס for צ
+const respell=s=>s.replace(/וו/g,'ב').replace(/[טתד]ס/g,'צ');
+const simAll=new Map();
+function sim(s,t){const k=s+' '+t;let v=simAll.get(k);if(v===undefined){if(simAll.size>60000)simAll.clear();simAll.set(k,v=sim0(s,t))}return v}
+function sim0(spoken,target){const a=ashk(target),z=respell(spoken);let v=0;for(const x of z===spoken?[spoken]:[spoken,z])for(const y of a===target?[target]:[target,a]){v=Math.max(v,sim1(x,y));if(v===1)return 1}return v}
 function sim1(spoken,target){
   if(lenient(target))return 1;
   const a=snd(spoken),b=snd(target);
@@ -795,6 +807,8 @@ function sim1(spoken,target){
 }
 const simMemo=new Map();
 function match(s,t){ // 0 = not the same word, up to 1 = clearly the same
+  if(EAR.w[snd(t)+'>'+snd(s)]&&learnable(s,t))return Math.max(.85,match0(s,t));return match0(s,t)}
+function match0(s,t){
   const x=snd(s).length,y=snd(t).length;if(x&&y&&Math.min(x,y)<.4*Math.max(x,y)&&!lenient(t)&&!/^\d/.test(s))return 0;
   const k=s+' '+t;let v=simMemo.get(k);if(v!==undefined)return v;
   const d=s.match(/^(\d+)/);v=d?Math.max(0,...(DIG[d[1]]||[]).map(x=>sim(x,t))):sim(s,t);
@@ -805,10 +819,29 @@ function match(s,t){ // 0 = not the same word, up to 1 = clearly the same
 // Half the sound is enough for the word that comes next, because its place in the text says what it should be.
 // Not when what was heard is itself another word of this chapter, and not for לא and the like, where one sound changes everything.
 let ownW=null,ownS=null;
-const loose=(s,t)=>{
+const learnable=(s,t)=>{
   if(ownW!==W[0]){ownW=W[0];ownS=new Set(W.map(w=>strip(w.t)))}
-  const a=strip(s),b=strip(t);if(!snd(a)||!snd(b)||/^\d/.test(s)||ownS.has(a)||/^[ושכ]?(לא|אל|אינ|בלי|בלתי)$/.test(b))return 0;
-  const v=sim(s,t);return v>=.5?.6*v:0};
+  const a=strip(s),b=strip(t);return !(!snd(a)||!snd(b)||/^\d/.test(s)||ownS.has(a)||/^[ושכ]?(לא|אל|אינ|בלי|בלתי)$/.test(b)||OPP.some(([x,y])=>x.test(a)&&y.test(b)||y.test(a)&&x.test(b)))};
+const loose=(s,t)=>{if(!learnable(s,t))return 0;const v=sim(s,t);return v>=.5?.6*v:0};
+// Lines up what the phone wrote with what was really said (from..to), and remembers the differences. only: learn just these words.
+function learnFrom(toks,from,to,only){
+  const n=toks.length,m=to-from;if(!n||!m||n>400||m>400)return 0;const D=[],B=[],q=(i,j)=>sim(toks[i],W[from+j].t);
+  for(let i=0;i<=n;i++){D.push(new Float64Array(m+1));B.push(new Uint8Array(m+1));for(let j=0;j<=m;j++){if(!i&&!j)continue;let v=1e9,b=0,x;
+    if(i&&(x=D[i-1][j]+.6)<v){v=x;b=1}if(j&&(x=D[i][j-1]+.6)<v){v=x;b=2}if(i&&j&&(x=D[i-1][j-1]+1-q(i-1,j-1))<v){v=x;b=3}D[i][j]=v;B[i][j]=b}}
+  const pair=[];for(let i=n,j=m;i||j;){const b=B[i][j];if(b===3){pair.unshift([i-1,j-1,q(i-1,j-1)]);i--;j--}else if(b===1)i--;else j--}
+  // sure of the place: the words on both sides were clear, or the edge of what was read
+  const sure=x=>x>=0&&x<pair.length&&pair[x][2]>=.7;let got=0;
+  pair.forEach(([i,j,v],x)=>{const k=from+j,s=toks[i],t=W[k].t,A=snd(s),Z=snd(t);if(only&&!only.has(k)||!A||!Z||lenient(t))return;
+    const L=x>0?pair[x-1]:null,R=pair[x+1],left=L?sure(x-1)&&L[0]===i-1&&L[1]===j-1:i===0&&j===0,right=R?sure(x+1)&&R[0]===i+1&&R[1]===j+1:i===n-1&&j===m-1;
+    if(v<.8&&(left&&right||v>=.4&&(left||right))&&learnable(s,t)){EAR.w[Z+'>'+A]=(EAR.w[Z+'>'+A]||0)+1;got++}
+    if(v>=.4&&(v>=.7||left||right)){const e=swaps(A,Z);for(const c of Z)EAR.n[c]=(EAR.n[c]||0)+1;if(v<1)for(const y of e)EAR.s[y]=(EAR.s[y]||0)+1}});
+  const w=Object.keys(EAR.w);if(w.length>500)w.slice(0,w.length-500).forEach(k=>delete EAR.w[k]);
+  saveEar();return got;
+}
+// which sounds of the real word (b) came out as something else (a): 'TS' = a ת written as ס, 'K-' = left out
+function swaps(a,b){const m=a.length,n=b.length,D=[...Array(m+1)].map((_,i)=>[...Array(n+1)].map((_,j)=>i&&j?0:i+j)),o=[];
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(a[i-1]!==b[j-1]));
+  for(let i=m,j=n;i||j;){if(i&&j&&D[i][j]===D[i-1][j-1]+(a[i-1]!==b[j-1])){if(a[i-1]!==b[j-1])o.push(b[j-1]+a[i-1]);i--;j--}else if(j&&D[i][j]===D[i][j-1]+1){o.push(b[j-1]+'-');j--}else i--}return o}
 
 /* ---------- test engine ---------- */
 let cur=null,busy=false;
@@ -895,12 +928,14 @@ function rebase(){ // after a button press, line up only what is said from here 
 // The phone heard speech but could not write it, which is common with words of Tanya. The next few words may well have been said,
 // so let the line-up pass over them (dotted, not wrong) when a later word fits, and offer a way on if it keeps happening.
 function onVague(ms){
+  if(TR){TR.v=1;TR.last=Date.now();return}
   if(!cur||cur.finished)return;const n=Math.min(8,Math.ceil(ms/550));cur.soft=cur.soft||{};
   let k=cur.pos;while(cur.soft[k])k++;for(let i=0;i<n&&k<cur.pos+10&&k<cur.b;i++,k++)cur.soft[k]=1;
   cur.lastMove=Date.now();cur.quiet=0;cur.vague=(cur.vague||0)+1;hlog('could not write',(ms/1000).toFixed(1)+'s');showStuck();if(!cur.sess)closePiece();
 }
 function showStuck(){const d=document.getElementById('stuck');if(d)d.hidden=!cur||cur.finished||!((cur.vague||0)>=2)}
 function onHeard(text,final){
+  if(TR){trHeard(text,final);return}
   if(!cur||cur.finished)return;
   if(final){if(cur.sess){cur.done=((cur.done||'')+' '+cur.sess).trim();cur.sess=''}closePiece();return}
   cur.sess=text;cur.heardAt=Date.now();cur.quiet=0;const was=cur.pos;
@@ -914,7 +949,7 @@ function help(){
   const k=cur.pos; advanceTo(k,'miss'); if(cur.say)play(k,k+1); paintWords(); checkEnd();
 }
 function saidIt(){ // the recognizer missed them, the person didn't
-  const c=cur;if(!c||!c.finished||!c.unheard.length)return;const touched=new Set();
+  const c=cur;if(!c||!c.finished||!c.unheard.length)return;const touched=new Set();if(c.done||c.sess)learnFrom(heardWords().map(asHeb),c.a,c.b,new Set(c.unheard));
   c.unheard.forEach(k=>{c.res[k]='ok';touched.add(W[k].c);c.cnt.unc--});c.unheard=[];
   touched.forEach(ci=>{let e=0;for(let k=Math.max(c.a,C[ci].a);k<Math.min(c.b,C[ci].b);k++)e+=c.res[k]==='miss'?1:c.res[k]==='unc'?.34:0;c.errs[ci]=e;
     if(c.pre[ci]&&S.ch[ci]){S.ch[ci]={...c.pre[ci]};grade({[ci]:e},c.aided||c.hint==='fl')}else if(S.ch[ci])S.ch[ci].e=e});
@@ -947,6 +982,7 @@ function checkEnd(){
   if(!cur.fix)dayLog().err+=cnt.miss;
   for(let k=cur.a;k<cur.b;k++)if(cur.res[k]==='miss')missWord(k,1);else if(cur.res[k]==='ok'&&cur.hint!=='fl'&&!cur.fix)missWord(k,-1);
   const done=cur.onDone; const c=cur;c.pre={};for(const ci in errs)if(S.ch[ci])c.pre[ci]={...S.ch[ci]}; c.finished=true; c.cnt=cnt; c.errs=errs;c.unheard=[];for(let k=c.a;k<c.b;k++)if(c.res[k]==='unc'&&!c.res[k+'h'])c.unheard.push(k);
+  if((c.done||c.sess)&&c.unheard.length>=.25*(c.b-c.a)&&c.b-c.a>5)try{if(!localStorage.getItem('tanya-ear-ask-'+uk())&&!EAR.at)localStorage.setItem('tanya-ear-ask-'+uk(),'1')}catch(e){}
   if(cnt.miss===0&&cnt.unc===0){setTimeout(()=>{FX.play('chime');FX.sparkle(60,.5,.3);FX.toast([tx('Perfect!'),tx('Yasher koach!'),tx('Like a king!'),tx('Flawless!')][Math.floor(Math.random()*4)])},250)}
   else if(cnt.miss===0){setTimeout(()=>{FX.play('soft');FX.toast([tx('Nice work!'),tx('Almost perfect!'),tx('Strong!')][Math.floor(Math.random()*3)])},250)} else setTimeout(()=>FX.play('soft'),250);
   drawTest();
@@ -994,6 +1030,7 @@ function micTip(){
   stopAudio();const d=document.getElementById('tip'),y=document.getElementById('tipY'),T=cur,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
   document.getElementById('tipT').textContent=tx('Say each word slowly and clearly. The phone understands an Israeli accent best. If it keeps missing your words, no problem. Just tap “Knew this phrase” and keep going.');
   let a=null;const go=()=>{d.close();if(cur===T&&!T.finished&&!listening)toggleMic()};
+  const te=document.getElementById('tipA');te.textContent=tx('Teach it my accent first (1 minute)');te.hidden=!!EAR.at;te.onclick=()=>{d.close();teach('today')};
   y.textContent=tx('Start');y.onclick=go;d.onclose=()=>{if(a){a.onended=null;a.pause()}};
   if(LANG==='en'&&FX.on){a=new Audio('mic-tip-en.mp3');y.textContent=tx('Skip and start');a.onended=()=>{if(ios)y.textContent=tx('Start');else go()};const no=()=>{y.textContent=tx('Start')};a.onerror=no;const p=a.play();if(p)p.catch(no)}
   d.showModal();return true;
@@ -1037,6 +1074,56 @@ function drawTest(){
   const sy=document.getElementById('say');if(sy)sy.onchange=()=>{T.say=sy.checked};
   paintWords();drawMic();
 }
+/* ---- One minute of reading that teaches the app how this phone writes this person's voice ---- */
+let TR=null;
+const trList=()=>{ // about 60 words near the place they are up to, not yet taught
+  const t=EAR.c[CHAP]=EAR.c[CHAP]||[],nx=nextNewChunk(),from=Math.max(0,(nx<0?C.length:nx)-6);let o=[],n=0;
+  if(t.length>=C.length)t.length=0;
+  for(let x=0;x<C.length&&n<55;x++){const i=(from+x)%C.length;if(t.includes(i))continue;o.push(i);n+=C[i].b-C[i].a}return o};
+function teach(back){
+  if(!dict||!dictHe){flash(tx('This browser cannot listen. On Android or a computer, open the app in Chrome.'));return}
+  cur=null;frame(back,0,1);
+  slot.innerHTML=`<div class="midc" style="justify-content:flex-start"><h2 style="color:#ffd768;font-size:26px;margin-top:0">${tx('Teach the phone your accent')}</h2>
+   <p style="margin-top:12px">${tx('Read a few phrases out loud, the way you always say them. It takes about a minute.')}</p>
+   <p style="margin-top:12px">${tx('The app remembers how the phone writes your words, so it can recognize them next time. It works best for the words you read here.')}</p>
+   <p class="note" style="text-align:start;margin-top:12px">${tx('Only text is kept, on this device. Your voice is not saved.')}</p></div>
+   <div class="acts"><button class="btn pri" id="trg">${tx('🎤 Start reading')}</button></div>`;
+  bind('#trg',()=>{stopAudio();FX.wake();try{localStorage.setItem('tanya-mic-'+uk(),Date.now())}catch(e){}
+    TR={list:trList(),i:0,words:0,wrote:0,learned:0,got:'',sess:'',base:0,ding:1,last:Date.now(),t0:Date.now()};trDraw();dict.start().catch(()=>go(BACK))});
+}
+function trDraw(){
+  const c=C[TR.list[TR.i]];setProg(TR.i/TR.list.length);
+  slot.innerHTML=`<h2>${tx('Read this out loud')}</h2><div class="midc"><p id="trw" class="he big" style="color:#ffd768;opacity:.45">${esc(words(c.a,c.b))}</p></div>
+   <div class="heard" id="trh"></div><div class="acts"><button class="btn" id="trs">${tx('Skip this phrase')}</button></div>`;
+  bind('#trs',()=>trNext(true));
+}
+const trToks=()=>(TR.got+' '+TR.sess.split(/\s+/).slice(TR.base).join(' ')).trim().split(/\s+/).filter(t=>/[\u05D0-\u05EA\da-z]/i.test(t));
+function trHeard(text,final){
+  if(final){TR.got=trToks().join(' ');TR.sess='';TR.base=0;return}
+  if(text!==TR.sess){TR.sess=text;TR.last=Date.now()}
+  const h=document.getElementById('trh');if(h)h.textContent=trToks().length?tx('Heard: {words}',{words:trToks().slice(-10).join(' ')}):'';
+}
+function trNext(skip){
+  const T=TR,ci=T.list[T.i],c=C[ci],w=trToks();
+  if(!skip){T.words+=c.b-c.a;T.wrote+=Math.min(w.length,c.b-c.a);if(w.length){T.learned+=learnFrom(w.map(asHeb),c.a,c.b);if(!EAR.c[CHAP].includes(ci))EAR.c[CHAP].push(ci)}}
+  if(++T.i>=T.list.length){trEnd();return}
+  T.got='';T.v=0;T.last=T.t0=Date.now();
+  // what is said from here on belongs to the next phrase, also when the phone has not closed this recording yet
+  T.base=T.sess.split(/\s+/).filter(Boolean).length;const fresh=dict.byPhrase&&T.sess;if(fresh){T.ding=1;dict.phraseDone()}
+  trDraw();if(!fresh)document.getElementById('trw').style.opacity=1;
+}
+setInterval(()=>{
+  if(!TR||!listening)return;const n=trToks().length,c=C[TR.list[TR.i]],need=c.b-c.a,q=Date.now()-TR.last;
+  if(n>=need&&q>600||n&&q>1800||TR.v&&q>900||!n&&Date.now()-TR.t0>12000)trNext();
+},150);
+function trStopped(){const T=TR;TR=null;if(document.getElementById('trw'))setTimeout(()=>{if(!TR&&document.getElementById('trw'))go(BACK)},50)}
+function trEnd(){
+  const T=TR;TR=null;dict.stop().catch(()=>{});if(!T.words){go(BACK);return}setProg(1);const p=T.words?Math.round(100*T.wrote/T.words):0,good=p>=60;EAR.at=today();saveEar();try{localStorage.removeItem('tanya-ear-ask-'+uk())}catch(e){}
+  slot.innerHTML=`<div class="midc" style="text-align:center"><h2 style="color:#ffd768;font-size:26px">${good?tx('Done. The phone knows you better now.'):tx('The phone has a hard time with your voice')}</h2>
+   <p style="margin-top:12px">${good?tx('It also learns when you tap “I said the dotted words right” after a test.'):tx('It wrote only about {p}% of what you read. You can still learn everything here: say it out loud and use the check buttons.',{p})}</p></div>
+   <div class="acts"><button class="btn" id="trm">${tx('Teach it more words')}</button><button class="btn pri" id="trd">${tx('Done')}</button></div>`;
+  if(good)FX.play('chime');bind('#trm',()=>teach(BACK));bind('#trd',()=>go(BACK));
+}
 let slot=null,BACK='today',PG={i:0,n:1,base:0,span:1};
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function setProg(f){const e=document.getElementById('sprog');if(e)e.style.width=100*(PG.i+PG.base+PG.span*Math.min(1,f))/PG.n+'%'}
@@ -1078,7 +1165,7 @@ let view='today';
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{FX.play('tap');go(b.dataset.v)});
 function go(v){
   if(listening&&dict)dict.stop().catch(()=>{});
-  busy=false;cur=null;view=v;stopAudio();{const d=document.getElementById('tip');if(d.open)d.close()}document.body.classList.remove('sess');document.querySelectorAll('.toast').forEach(t=>t.remove());
+  busy=false;cur=null;TR=null;view=v;stopAudio();{const d=document.getElementById('tip');if(d.open)d.close()}document.body.classList.remove('sess');document.querySelectorAll('.toast').forEach(t=>t.remove());
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   render();scrollTo({top:0});
 }
@@ -1255,7 +1342,9 @@ function vToday(){
   const pathCard=`<div class="card path${C.length>40?' tall':''}">${pathSVG({todays:nw})}<p class="note" style="margin:6px 0 0;text-align:center">${tx('{n} of {total} words',{n:learnedWords(),total:TOTAL})}${streakN()>1?' · '+tx('🔥 {n} days in a row',{n:streakN()}):''}. ${tx('Each lamp is a phrase. Light them all to reach the crown.')}</p></div>`;
   const gone=away(),back=gone>=3&&!allDone&&rev.length>0;
   const listenBtn=Object.keys(S.ch).length?`<button class="btn" id="fh" style="width:100%;margin-top:10px">${tx('🗣️ Say it to someone')}</button>`:'';
-  const show=(l,r)=>{mainEl.innerHTML=`<div class="two"><div>${l}</div><div>${r}</div></div>`;bind('#fh',()=>farher())};
+  let askEar=false;try{askEar=!!dict&&dictHe&&localStorage.getItem('tanya-ear-ask-'+uk())==='1'}catch(e){} // set when a test ended with many words the phone did not catch
+  const earCard=askEar?`<div class="card"><b>${tx('Is the phone missing your words?')}</b><p style="margin:6px 0 10px">${tx('Read to it for a minute, and it will learn how you say them.')}</p><div class="row"><button class="btn" id="eay">${tx('Teach the phone your accent')}</button><button class="btn" id="ean">${tx('Not now')}</button></div></div>`:'';
+  const show=(l,r)=>{mainEl.innerHTML=`<div class="two"><div>${l+earCard}</div><div>${r}</div></div>`;bind('#fh',()=>farher());bind('#eay',()=>teach('today'));bind('#ean',()=>{try{localStorage.setItem('tanya-ear-ask-'+uk(),'0')}catch(e){}render()})};
   let h=`<div class="hero"><h2 style="margin:0">${fmt(t)}</h2>${back?'':chip(st)}</div>`;
   if(!allDone&&S.target<t)h+=`<div class="card"><b>${tx('Your goal date has passed.')}</b><p style="margin:6px 0 10px">${tx("You're still moving forward. Pick a new date and the daily amount will adjust.")}</p><button class="btn" id="newgoal">${tx('Pick a new date')}</button></div>`;
   const other=dueElsewhere(),nextCh=CHAPS[CHAPS.indexOf(CHAP)+1];
@@ -1602,6 +1691,9 @@ function vSettings(){
   <label for="vc">${tx('Voice for "Hear it"')}</label>${Object.keys(VOICES).length?`<select id="vc">${Object.entries(VOICES).map(([k,v])=>`<option value="${k}">${esc(vLabel(k,v))}</option>`).join('')}</select>`:`<p class="note">${tx('This recording is not ready yet. "Hear it" uses the Hebrew voice of this device for now.')}</p>`}
   <label style="font-weight:500;margin-top:16px"><input type="checkbox" id="snd" ${FX.on?'checked':''} style="min-height:0"> ${tx('Sound effects on this device')}</label>
   <p class="note">${tx('"Hear it" uses recordings made with a Hebrew AI voice. "Say it" uses the speech recognition built into your browser, which may send the sound to Google or Apple.')}</p>`)+
+  (dict&&dictHe?sec('ear',tx('Teach the phone your accent'),`
+  <p class="note" style="margin:0 0 10px">${tx('For anyone whose words the phone keeps missing. You read a few phrases for a minute, and the app remembers how the phone writes your voice.')}</p>
+  <div class="row"><button class="btn pri" id="earb">${EAR.at?tx('Teach it more words'):tx('Start')}</button>${EAR.at?`<button class="btn" id="earx">${tx('Forget what it learned')}</button>`:''}</div>`):'')+
   sec('lang',tx('Language'),`
   <p class="note" style="margin:0 0 10px">${tx('For the menus, buttons and instructions. The Tanya itself does not change.')}</p>
   <div class="row">${Object.entries(LNAMES).map(([c,n])=>`<button class="btn${c===LANG?' pri':''}" data-lang="${c}" lang="${c}" aria-pressed="${c===LANG}">${n}</button>`).join('')}</div>`)+
@@ -1624,7 +1716,7 @@ function vSettings(){
   <input type="file" id="fbf" accept="image/*" multiple hidden><button class="btn" id="fba">${tx('Add a screenshot')}</button>
   <label style="font-weight:500;margin-top:14px"><input type="checkbox" id="fbl" checked style="min-height:0"> ${tx('Include the words the phone heard last time (text only, never sound)')}</label>
   <p class="note" style="margin:10px 0">${tx("We'll see your name, email and any screenshots, so we can write back.")}</p><button class="btn pri" id="fbs">${tx('Send')}</button>`);
-  const hints=()=>{const H={lang:LANG==='en'?Object.values(LNAMES).join(' · '):LNAMES[LANG],plan:tx('By {date} · {n} new words a day',{date:dateText(new Date(S.target+'T12:00'),{month:'short',day:'numeric',year:'numeric'}),n:quota()}),sound:VOICES[S.voice]?vLabel(S.voice,VOICES[S.voice]):'',me:NAME(),people:PEOPLE.length>1?PEOPLE.map(p=>p.name).join(', '):tx('Add your family'),share:tx('Send the link'),fb:tx('Tell us what to fix or add')};
+  const hints=()=>{const H={lang:LANG==='en'?Object.values(LNAMES).join(' · '):LNAMES[LANG],plan:tx('By {date} · {n} new words a day',{date:dateText(new Date(S.target+'T12:00'),{month:'short',day:'numeric',year:'numeric'}),n:quota()}),sound:VOICES[S.voice]?vLabel(S.voice,VOICES[S.voice]):'',me:NAME(),ear:EAR.at?tx('Last taught {date}',{date:fmtS(EAR.at)}):tx('One minute, once'),people:PEOPLE.length>1?PEOPLE.map(p=>p.name).join(', '):tx('Add your family'),share:tx('Send the link'),fb:tx('Tell us what to fix or add')};
     for(const k in H){const e=document.getElementById('h-'+k);if(e)e.textContent=H[k]}document.getElementById('tgq').textContent=quota()};
   hints();mainEl.querySelectorAll('details.set').forEach(d=>d.ontoggle=()=>{d.open?SETOPEN.add(d.dataset.s):SETOPEN.delete(d.dataset.s)});
   mainEl.querySelectorAll('[data-lang]').forEach(b=>b.onclick=async()=>{if(b.dataset.lang===LANG)return;clearTimeout(saveT);if(!synced)await push();setLang(b.dataset.lang)});
@@ -1649,6 +1741,7 @@ function vSettings(){
     b.disabled=true;b.textContent=tx('Sending…');let e=tx('The message could not be sent. Check the internet connection and try again.'),ok=false,lost=false;const n=shots.length;
     try{const r=await fetch(SB+'/functions/v1/tanya-feedback',{method:'POST',headers:{...await AH(),'Content-Type':'application/json'},body:JSON.stringify({message:m,name:NAME(),images:shots.map(u=>u.split(',')[1]),log:document.getElementById('fbl').checked?HLOG.join('\n'):'',about:'Chapter '+CHAP+' · '+LANG+' · '+navigator.userAgent.slice(0,200)})});ok=r.ok;if(ok&&n)lost=(await r.json().catch(()=>({}))).images!==n;if(r.status===429)e=tx('That is a lot of messages for one day. Please try again tomorrow.')}catch(x){}
     b.disabled=false;b.textContent=tx('Send');if(ok){i.value='';shots.length=0;drawShots()}flash(!ok?e:lost?tx('Your message was saved, but the screenshot did not go through.'):tx('Thank you! Your message was sent.'))});
+  bind('#earb',()=>teach('settings'));bind('#earx',()=>ask(tx('Forget how the phone writes your voice? Your learning is not affected.'),()=>{try{localStorage.removeItem(earKey())}catch(e){}loadEar();render()},tx('Forget')));
   drawPK();bind('#pplb',()=>go('people'));
   mainEl.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const p=PEOPLE[+b.dataset.rm];ask(tx('Remove {name}? Their learning will no longer show on any device.',{name:p.name}),async()=>{try{await putPerson({...p,gone:true});keepPeople(PEOPLE.filter(x=>x.pid!==p.pid));render()}catch(e){flash(tx('They could not be removed. Please try again.'))}},tx('Remove'),true)});
   bind('#sw',()=>ask(tx('Sign out on this device? Your progress stays in your account.'),signOut,tx('Sign out')));
