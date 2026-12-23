@@ -923,11 +923,24 @@ function align(){
     // a tiny word (הוא, או) or an abbreviation that went unheard between two words that were heard
     else cur.res[k]=!cur.res[k+'h']&&(lenient(W[k].t)||!snd(W[k].t))&&(k===cur.alignStart||cur.res[k-1]==='ok')&&(hit[k+1]||K[k+1])?'ok':'unc';
   }
+  nearly(toks,hit,pos);
   if(pos!==cur.pos){if(pos>cur.pos){cur.lastMove=Date.now();cur.helpLvl=0}cur.pos=pos}
   cur.partialPos=cur.pos;cur.partialRes={};
   cur.heard=said.slice(cur.tokBase||0).slice(-12).join(' ');
   if(toks.length>120&&pos===cur.alignStart)cur.tokBase=(cur.tokBase||0)+80; // a long stretch that fits nothing: let it go
   else if(toks.length>55){let k=pos-1;while(k>cur.alignStart&&!(hit[k]&&hit[k]<=toks.length-30))k--;if(k>cur.alignStart&&hit[k]){cur.tokBase=(cur.tokBase||0)+hit[k];cur.alignStart=k+1}} // long recital: settle the early part
+}
+// Loose marking, as Gershon asked: a dotted word between two heard words still counts when what was heard there, taken together with
+// its neighbours, clearly fits the text better with the word than without it. So a word written a little wrong, or run into the next one,
+// counts, and a word that was left out does not. Never for לא and the like.
+const FIT={min:.7,gain:.2}; // tuned on 31 real recordings from 4 readers
+function nearly(toks,hit,pos){
+  const at=k=>k>=cur.alignStart&&hit[k],txt=(a,b,skip)=>{let o='';for(let k=a;k<=b;k++)if(!skip||hit[k])o+=W[k].t.replace(/[^\u0591-\u05C7\u05D0-\u05EA]/g,'');return o};
+  for(let k=cur.alignStart;k<pos;k++){
+    if(cur.res[k]!=='unc'||hit[k])continue;let e=k;while(e+1<pos&&cur.res[e+1]==='unc'&&!hit[e+1])e++;
+    const lo=at(k-1)?k-1:k,hi=e+1;let bad=!at(hi)||lo===k&&k!==cur.alignStart;for(let j=k;j<=e;j++)if(cur.res[j+'h']||/^[ושכ]?(לא|אל|אינ|בלי|בלתי)$/.test(strip(W[j].t)))bad=true;
+    if(!bad){const said=toks.slice(lo<k?hit[lo]-1:0,hit[hi]).join(''),v=sim(said,txt(lo,hi));if(v>=FIT.min&&v-sim(said,txt(lo,hi,1))>=FIT.gain)for(let j=k;j<=e;j++)cur.res[j]='ok'}
+    k=e}
 }
 function rebase(){ // after a button press, line up only what is said from here on
   cur.tokBase=heardWords().length;cur.alignStart=cur.pos;
