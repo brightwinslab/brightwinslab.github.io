@@ -132,7 +132,7 @@ async function start(){
 }
 $('retry').onclick=start;
 $('f').onsubmit=async e=>{e.preventDefault();const name=$('nm').value.trim(),sound=$('so').value;
-  $('fe').textContent=!name?'Please enter your name.':!sound?'Please choose how you say Hebrew.':'';if(!name||!sound)return;
+  $('fe').textContent=!name?'Please enter your name.':!sound?'Please choose how you pronounce Hebrew.':'';if(!name||!sound)return;
   $('go').disabled=true;
   try{await openMic()}catch(err){$('fe').textContent=micText(err);$('go').disabled=false;return}
   try{const j=await call({action:'register',name,sound});mem.set(j.speaker.id);take(j);line();show('read')}catch(err){$('fe').textContent=err.message}

@@ -78,7 +78,7 @@ button:disabled{opacity:.4;cursor:default}
 {
 const EAR='https://mwoiwjtxasuaukducaxo.supabase.co/functions/v1/tanya-ear',CODE=decodeURIComponent(location.hash.slice(1)),$=id=>document.getElementById(id);
 const L=["בְּרַם, צָרִיךְ לִהְיוֹת לְזִכָּרוֹן תָּמִיד רֵאשִׁית הָעֲבוֹדָה וְעִיקָּרָהּ וְשָׁרְשָׁהּ", "שֶׁמְּעַט אוֹר גַּשְׁמִי דּוֹחֶה הַרְבֵּה מִן הַחשֶׁךְ", "וְשׁוּב יִתְלַהֵב לִבּוֹ בְּאַהֲבָה עַזָּה כְּרִשְׁפֵּי אֵשׁ", "כִּי כְּמוֹ שֶׁהַלֶּחֶם הַגַּשְׁמִי זָן אֶת הַגּוּף כְּשֶׁמַּכְנִיסוֹ בְּתוֹכוֹ וְקִרְבּוֹ מַמָּשׁ", "וּכְמוֹ שֶׁשְּׁנֵי מְלָכִים נִלְחָמִים עַל עִיר אַחַת", "לְהִתְנַהֵג עִם חֲבֵירוֹ בְּמִדַּת חֶסֶד, וְחִיבָּה יְתֵרָה מוּדַעַת לוֹ", "וּלְפָחוֹת צָרִיךְ לְעוֹרֵר תְּחִלָּה הַיִּרְאָה הַטִּבְעִית הַמְסוּתֶּרֶת בְּלֵב כָּל יִשְׂרָאֵל", "שֶׁלֹּא לִמְרוֹד בְּמֶלֶךְ מַלְכֵי הַמְּלָכִים הַקָּדוֹשׁ בָּרוּךְ הוּא", "לִהְיוֹת מֶלֶךְ עָלָיו, וּלְעָבְדוֹ וְלַעֲשׂוֹת רְצוֹנוֹ בְּכָל מִינֵי עֲבוֹדַת עָבֶד", "וּמַבִּיט עָלָיו, וּבוֹחֵן כְּלָיוֹת וָלֵב אִם עוֹבְדוֹ כָּרָאוּי", "וְעַל כֵּן צָרִיךְ לַעֲבוֹד לְפָנָיו בְּאֵימָה וּבְיִרְאָה", "וְלָכֵן נִמְשְׁלָה הַתּוֹרָה לְמַיִם; מַה מַּיִם יוֹרְדִים מִמָּקוֹם גָּבוֹהַּ לְמָקוֹם נָמוּךְ"];
-let at=0,W=[],ear=null,ctx=null,stream=null,on=false;
+let at=0,said='',now='',W=[],ear=null,ctx=null,stream=null,on=false;
 const st=(t,bad)=>{$('st').textContent=t;$('st').classList.toggle('bad',!!bad)};
 
 /* ---------- download, then listen in a worker so the page stays smooth ---------- */
@@ -87,11 +87,11 @@ $('go').onclick=async()=>{const b=$('go');b.disabled=true;$('se').textContent=''
     if(!CODE)throw new Error('This link is not complete. Please ask for a new one.');
     const r=await fetch(EAR,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:CODE})}).catch(()=>{throw new Error('Could not connect. Please check your internet and try again.')}),j=await r.json();
     if(!r.ok)throw new Error(j.error);
-    ear=new Worker('ear.js?v=1');
+    ear=new Worker('/ear/ear.js?v=1');
     await new Promise((ok,no)=>{ear.onerror=e=>no(new Error(e.message||'The listener could not start in this browser.'));
       ear.onmessage=({data:d})=>{if(d.progress!=null){$('dlv').style.width=d.progress*100+'%';$('se').textContent=d.progress<1?'Downloading… '+Math.round(d.progress*100)+'%':'Almost ready…'}if(d.ready)ok();if(d.error)no(new Error(d.error))};
-      ear.postMessage({init:{base:j.base,files:j.files}})});
-    ear.onerror=null;ear.onmessage=({data:d})=>{if(d.error){finish();return st('The listener stopped: '+d.error,true)}if(d.text!=null)got(d)};
+      ear.postMessage({init:{base:j.base,key:j.key,files:j.files.map(f=>({...f,url:new URL(f.url,location.href).href}))}})});
+    ear.onerror=null;ear.onmessage=({data:d})=>{if(d.error){finish();return st('The listener stopped: '+d.error,true)}got(d)};
     $('v-start').hidden=true;$('v-say').hidden=false;line();
   }catch(e){$('se').textContent=e.message;if(ear){ear.terminate();ear=null}}
   b.disabled=false};
@@ -110,7 +110,7 @@ $('rec').onclick=async()=>{const b=$('rec');b.disabled=true;
   if(on){await new Promise(r=>setTimeout(r,250));on=false;st('One moment…');ear.postMessage({stop:1});return}
   line();$('next').disabled=$('back').disabled=true;
   try{await mic()}catch(e){finish();b.textContent='● Say it';return st(e.name==='NotAllowedError'?"The microphone is blocked. Please allow it for this page in your browser's settings.":e.message,true)}
-  ear.postMessage({start:1});on=true;b.disabled=false;b.className='on';b.textContent='■ Stop';st('Listening… the words appear about a second behind you.')};
+  said=now='';ear.postMessage({start:1});on=true;b.disabled=false;b.className='on';b.textContent='■ Stop';st('Listening… the words appear about a second behind you.')};
 
 /* ---------- which words were understood ---------- */
 const plain=t=>t.replace(/[\u0591-\u05C7]/g,'').replace(/־/g,' ').replace(/[^א-ת ]/g,'').replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'})[c]);
@@ -123,7 +123,8 @@ function mark(text){const H=text.split(/\s+/).filter(h=>plain(h)),n=H.length,m=W
   const v=H.map(h=>W.map(w=>{const s=sim(h,w);return s>=.6?s:0}));
   for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)S[i][j]=Math.max(S[i-1][j],S[i][j-1],S[i-1][j-1]+v[i-1][j-1]);
   const ok=new Set();for(let i=n,j=m;i&&j;){if(v[i-1][j-1]&&S[i][j]===S[i-1][j-1]+v[i-1][j-1]){ok.add(j-1);i--;j--}else if(S[i][j]===S[i-1][j])i--;else j--}return ok}
-function got(d){const ok=mark(d.text);$('heard').textContent=d.text;[...$('line').children].forEach((e,i)=>e.className=ok.has(i)?'ok':d.final?'no':'');
+function got(d){if(d.id==null)return;if(d.text!=null)now=d.text;if(d.cut||d.final){said=(said+' '+now).trim();now=''}
+  const all=(said+' '+now).trim(),ok=mark(all);$('heard').textContent=all;[...$('line').children].forEach((e,i)=>e.className=ok.has(i)?'ok':d.final?'no':'');
   if(d.sec)$('spd').textContent='speed '+(d.sec*1000/Math.max(1,d.ms)).toFixed(1)+'×';
   if(d.final){finish();st(ok.size===W.length?'It understood every word.':'It understood '+ok.size+' of '+W.length+' words.')}}
 function line(){W=L[at].split(/\s+/).filter(w=>plain(w));$('line').textContent='';W.forEach((w,i)=>{const s=document.createElement('span');s.textContent=w;$('line').append(s,' ')});
