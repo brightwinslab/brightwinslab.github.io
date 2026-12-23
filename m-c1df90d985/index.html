@@ -96,6 +96,8 @@ dialog{border:0;border-radius:14px;padding:20px;max-width:420px;background:var(-
 #fx{position:fixed;inset:0;pointer-events:none;z-index:50}
 .toast{position:fixed;left:50%;top:24%;transform:translate(-50%,0);background:var(--acc);color:light-dark(#fff,#062a26);font:800 26px Heebo,sans-serif;padding:12px 26px;border-radius:40px;z-index:51;animation:toast 1.4s forwards;pointer-events:none}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,20px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+.fw .wd{cursor:pointer;padding:0 .16em;margin:0 .06em}.fw .wd.off{opacity:.3}.fw.pick .wd{box-shadow:inset 0 -2px 0 var(--acc)}.fw p{margin:0 0 12px}
+.miss-list{display:flex;flex-wrap:wrap;gap:8px;direction:rtl}.miss-list button{font:700 21px "Frank Ruhl Libre",serif;padding:6px 14px;min-height:44px;border:2px solid var(--line);background:var(--card)}.miss-list small{color:var(--mute);font:600 14px Heebo,sans-serif}
 .big-ring{display:flex;align-items:center;gap:16px}
 @media(prefers-reduced-motion:reduce){.wd.pop,.done,.card,#slot>*,.toast{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -239,6 +241,10 @@ function merge(x,y){
   const nw=(x.updated||0)>=(y.updated||0)?x:y,set=(x.setAt||0)===(y.setAt||0)?nw:(x.setAt||0)>(y.setAt||0)?x:y;
   const o={...nw,start:x.start<y.start?x.start:y.start,target:set.target,fri:set.fri,setAt:set.setAt||0,ch:{...x.ch},days:{...x.days}};
   for(const [i,c] of Object.entries(y.ch||{})){const m=o.ch[i];if(!m||(c.u||0)>(m.u||0)||((c.u||0)===(m.u||0)&&(c.n||0)>(m.n||0)))o.ch[i]=c}
+  // f: the last day a phrase was said to a person without a mistake
+  for(const i in o.ch){const f=[(x.ch||{})[i],(y.ch||{})[i]].map(c=>c&&c.f).filter(Boolean).sort().pop();if(f&&o.ch[i].f!==f)o.ch[i]={...o.ch[i],f}}
+  const mw={...x.mw};for(const [k,v] of Object.entries(y.mw||{}))if(!mw[k]||v.t>mw[k].t)mw[k]=v;if(Object.keys(mw).length)o.mw=mw;
+  const fh={...x.fh,...y.fh};if(Object.keys(fh).length)o.fh=fh;
   for(const [d,v] of Object.entries(y.days||{})){const m={...(o.days[d]||{})};for(const k in v)m[k]=Math.max(m[k]||0,v[k]||0);o.days[d]=m}
   return o;
 }
@@ -265,6 +271,9 @@ addEventListener('online',()=>sync());
 /* ---------- scheduling ---------- */
 const learned=ci=>!!S.ch[ci];
 function level(ci){const c=S.ch[ci];if(!c)return 0;if(c.e>0||c.iv<=1)return c.iv>1?2:1;return c.iv>=7?4:3}
+// words missed: up by one each miss, down by one each time the word is known without hints
+function missWord(k,d){const was=(S.mw&&S.mw[k]&&S.mw[k].n)||0,n=Math.max(0,was+d);if(n!==was)(S.mw=S.mw||{})[k]={n,t:Date.now()}}
+const words=(a,b)=>W.slice(a,b).map(x=>x.t).join(' ');
 const learnedWords=()=>W.filter(w=>learned(w.c)).length;
 const isLearnDay=s=>{const d=dow(s);return d!==6&&!(d===5&&S.fri!=='learn')};
 function learnDays(from,to){let n=0;for(let s=from;s<=to;s=add(s,1))if(isLearnDay(s))n++;return n}
@@ -362,7 +371,7 @@ const same=(s,t)=>sim(s,t)>=0.7;
 let cur=null,busy=false;
 // cur: {a,b,pos,res:{}, hint:'fl'|'blank', show:bool, onDone, startPos, committed:{pos,res}}
 function startTest(a,b,opts={}){
-  cur={a,b,pos:a,res:{},hint:opts.hint||'blank',onDone:opts.onDone,title:opts.title||'',ctx:opts.ctx,heard:'',lastMove:Date.now(),helpLvl:0,partialPos:a,partialRes:{}};
+  cur={a,b,pos:a,res:{},hint:opts.hint||'blank',onDone:opts.onDone,title:opts.title||'',ctx:opts.ctx,fix:!!opts.fix,heard:'',lastMove:Date.now(),helpLvl:0,partialPos:a,partialRes:{}};
   drawTest();
 }
 function mark(k,r){cur.res[k]=r}
@@ -410,6 +419,7 @@ function speakWord(k){ if(cur&&cur.say)play(k,k+1) }
 function selfOk(){if(!cur||cur.pos>=cur.b)return;advanceTo(cur.pos,cur.res[cur.pos+'h']?'unc':'ok');paintWords();checkEnd()}
 function selfPhrase(ok){ // mark rest of current chunk
   if(!cur||cur.pos>=cur.b)return;const c=W[cur.pos].c,end=Math.min(cur.b,C[c].b);
+  if(!ok)for(let k=cur.pos;k<end;k++)cur.res[k+'p']=1; // the whole phrase was missed, not one hard word
   for(let k=cur.pos;k<end;k++)advanceTo(k,ok?(cur.res[k+'h']?'unc':'ok'):'miss');paintWords();checkEnd();
 }
 let ticker=setInterval(()=>{ // auto help while listening
@@ -425,7 +435,8 @@ function checkEnd(){
   if(listening&&dict)dict.stop().catch(()=>{});
   const errs={},cnt={miss:0,unc:0};
   for(let k=cur.a;k<cur.b;k++){const r=cur.res[k];const ci=W[k].c;errs[ci]=(errs[ci]||0)+(r==='miss'?1:r==='unc'?.34:0);if(r==='miss')cnt.miss++;if(r==='unc')cnt.unc++}
-  const d=dayLog(); d.err+=cnt.miss;
+  if(!cur.fix)dayLog().err+=cnt.miss;
+  for(let k=cur.a;k<cur.b;k++)if(cur.res[k]==='miss'&&!cur.res[k+'p'])missWord(k,1);else if(cur.res[k]==='ok'&&cur.hint!=='fl'&&!cur.fix)missWord(k,-1);
   const done=cur.onDone; const c=cur; c.finished=true; c.cnt=cnt; c.errs=errs;
   if(cnt.miss===0&&cnt.unc===0){setTimeout(()=>{FX.play('chime');FX.confetti(70);FX.toast(['Perfect!','Excellent!','Yasher koach!','Amazing!'][Math.floor(Math.random()*4)])},250)}
   else if(cnt.miss===0){setTimeout(()=>{FX.play('soft');FX.toast('Very good!')},250)} else setTimeout(()=>FX.play('soft'),250);
@@ -552,9 +563,9 @@ function vToday(){
   if(!rev.length&&!nw.length){
     h+=`<p class="done" style="margin-top:20px">${allDone?'You know the whole maamar!':'All done for today.'}</p>
     <p>${allDone?'Keep it fresh: run through one אות a day until Pesach.':'Come back tomorrow for the next words.'}</p>
-    <div class="row"><button class="btn pri" id="extra">Extra practice</button>${!allDone&&isLearnDay(t)?'<button class="btn" id="ahead">Learn ahead</button>':''}</div>`;
+    <div class="row"><button class="btn pri" id="extra">Extra practice</button>${Object.keys(S.ch).length?'<button class="btn" id="fh">Say it to someone</button>':''}${!allDone&&isLearnDay(t)?'<button class="btn" id="ahead">Learn ahead</button>':''}</div>`;
     main.innerHTML=h;
-    bind('#extra',()=>go('practice'));
+    bind('#extra',()=>go('practice'));bind('#fh',()=>farher());
     bind('#ahead',()=>{const q=Math.max(8,quota());runSession([],newChunksFor(q))});
     return;
   }
@@ -566,9 +577,10 @@ function vToday(){
   ${nw.length?`<p class="he mid" style="margin:12px 0 0">${esc(W.slice(C[nw[0]].a,Math.min(C[nw[0]].a+8,C[nw[nw.length-1]].b)).map(x=>x.t).join(' '))}…</p>`:''}
   </div>
   <button class="btn pri" id="go" style="width:100%;font-size:18px">Start today's session</button>
+  ${Object.keys(S.ch).length?'<button class="btn" id="fh" style="width:100%;margin-top:12px">Say it to someone</button>':''}
   ${dw===5&&S.fri==='review'?'<p class="note">Friday is a review day: no new words, a bigger review.</p>':dw===6?'<p class="note">No new words on Shabbos, only review.</p>':''}`;
   main.innerHTML=h;
-  bind('#go',()=>runSession(rev,nw));
+  bind('#go',()=>runSession(rev,nw));bind('#fh',()=>farher());
 }
 function streakN(){const t=today();let n=0,s=t;if(!S.days[s]||!(S.days[s].sec>30||S.days[s].nw))s=add(s,-1);for(let i=0;i<400;i++){if(dow(s)===6){s=add(s,-1);continue}const d=S.days[s];if(d&&(d.sec>30||d.nw||d.rv)){n++;s=add(s,-1)}else break}return n}
 function chip(st){if(!st)return'';return `<span class="chip ${st.c}">${st.t}</span>`}
@@ -582,11 +594,12 @@ function onTrack(){
 }
 
 /* session runner */
-function runSession(rev,nw){
+function runSession(rev,nw,fixes=[]){
   busy=true;
   const steps=[];
   rev.forEach(p=>steps.push({k:'rev',p}));
   nw.forEach((c,i)=>{steps.push({k:'learn',c}); const last=i===nw.length-1||C[nw[i+1]].p!==C[c].p; if(last)steps.push({k:'chain',c})});
+  fixes.forEach(f=>steps.push({k:'fix',...f}));
   let i=0;
   const frame=()=>{
     main.innerHTML=`<div class="steps">${steps.map((s,j)=>`<i class="${j<i?'d':''}"></i>`).join('')}</div><div id="slot"></div>`;
@@ -595,28 +608,98 @@ function runSession(rev,nw){
   const next=()=>{
     if(i>=steps.length){finish();return}
     const s=steps[i];frame();
-    const after=fn=>{const a=document.getElementById('after');a.innerHTML=`<button class="btn pri" id="nx">${i+1<steps.length?'Next':'Finish'}</button><button class="btn" id="again">Try again</button>`;bind('#nx',()=>{fn&&fn();i++;next()});bind('#again',()=>{next()})};
+    const after=(fn,x)=>{const a=document.getElementById('after'),fx=missedIn(x);a.innerHTML=`<button class="btn pri" id="nx">${fx.length?'Fix it now':i+1<steps.length?'Next':'Finish'}</button><button class="btn" id="again">Try again</button>`;bind('#nx',()=>{fn&&fn();steps.splice(i+1,0,...fx.map(f=>({k:'fix',...f})));i++;next()});bind('#again',()=>{next()})};
     if(s.k==='rev'){
       const r=learnedRange(s.p);
-      startTest(r[0],r[1],{title:`Review · paragraph ${s.p+1}`,hint:'blank',onDone:c=>after(()=>{grade(c.errs);dayLog().rv+=r[1]-r[0];save()})});
+      startTest(r[0],r[1],{title:`Review · paragraph ${s.p+1}`,hint:'blank',onDone:c=>after(()=>{grade(c.errs);dayLog().rv+=r[1]-r[0];save()},c)});
+    } else if(s.k==='fix'){
+      fixStep(s,()=>{i++;next()});
     } else if(s.k==='learn'){
       learnStep(s.c,()=>{i++;next()});
     } else {
       const c=C[s.c],pa=P[c.p].a,a=Math.max(pa,c.b-45);
-      startTest(a,c.b,{title:'Link it: from the beginning',hint:'fl',ctx:a>pa?[pa,a]:null,onDone:x=>after(()=>{grade(x.errs);save()})});
+      startTest(a,c.b,{title:'Link it: from the beginning',hint:'fl',ctx:a>pa?[pa,a]:null,onDone:x=>after(()=>{grade(x.errs);save()},x)});
     }
   };
   const finish=()=>{
     busy=false;
     const d=dayLog(); if(nw.length)d.newDone=1; save();
     FX.play('drum');setTimeout(()=>{FX.play('fanfare');FX.confetti(220,.3)},750);
-    try{const st=onTrack(),weak=C.map((c,i)=>i).filter(i=>level(i)===1).slice(0,3).map(i=>W.slice(C[i].a,Math.min(C[i].b,C[i].a+4)).map(x=>x.t).join(' ')+'…').join('  ·  ');
+    if(!fixes.length)try{const st=onTrack(),weak=C.map((c,i)=>i).filter(i=>level(i)===1).slice(0,3).map(i=>W.slice(C[i].a,Math.min(C[i].b,C[i].a+4)).map(x=>x.t).join(' ')+'…').join('  ·  ');
       fetch(SB+'/functions/v1/daily-report',{method:'POST',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify({day:today(),newWords:nw.reduce((s,c)=>s+C[c].b-C[c].a,0),learned:learnedWords(),total:TOTAL,minutes:Math.max(1,Math.round(d.sec/60)),misses:d.err,streak:streakN(),status:st?st.t:'',from:nw.length?W.slice(C[nw[0]].a,C[nw[0]].a+6).map(x=>x.t).join(' '):'',weak})}).catch(()=>{});
     }catch(e){}
-    main.innerHTML=`<p class="done">Well done, Zev!</p><p>${nw.length?`You learned ${nw.reduce((s,c)=>s+C[c].b-C[c].a,0)} new words today. `:''}You now know ${learnedWords()} of ${TOTAL} words.</p><div class="row"><button class="btn pri" id="home">Back to Today</button><button class="btn" id="pr">See progress</button></div>`;
-    bind('#home',()=>go('today'));bind('#pr',()=>go('progress'));setSub();
+    main.innerHTML=`<p class="done">Well done, Zev!</p><p>${nw.length?`You learned ${nw.reduce((s,c)=>s+C[c].b-C[c].a,0)} new words today. `:''}You now know ${learnedWords()} of ${TOTAL} words.</p><div class="row"><button class="btn pri" id="home">Back to Today</button><button class="btn" id="pr">See progress</button></div>
+    ${!fixes.length&&!Object.keys(S.fh||{}).some(k=>ds(new Date(+k))===today())?`<div class="card" style="margin-top:20px"><b>Say it to someone today</b><p style="margin:6px 0 10px">Hand someone the phone and say ${nw.length?"today's words":'a part of the maamar'} to them by heart.</p><button class="btn" id="fh">Say it to someone</button></div>`:''}`;
+    bind('#fh',()=>farher(nw.length?C[nw[0]].p:undefined));bind('#home',()=>go('today'));bind('#pr',()=>go('progress'));setSub();
   };
   next();
+}
+// phrases of a finished test with a word that needed help: at most the four worst, in order
+function missedIn(x){const m={};for(let k=x.a;k<x.b;k++)if(x.res[k]==='miss')(m[W[k].c]=m[W[k].c]||[]).push(k);return Object.entries(m).map(([ci,ws])=>({c:+ci,ws})).sort((a,b)=>b.ws.length-a.ws.length||a.c-b.c).slice(0,4).sort((a,b)=>a.c-b.c)}
+function fixStep({c:ci,ws},done){
+  const c=C[ci],prevC=ci>0&&C[ci-1].p===c.p?C[ci-1]:null,all=ws.length===c.b-c.a;cur=null;
+  slot.innerHTML=`<h2>Fix this phrase</h2>
+    ${prevC?`<p class="he ctx mid" style="margin:0">${esc(words(prevC.a,prevC.b))}</p>`:''}
+    <p class="he big" style="margin:4px 0 12px">${W.slice(c.a,c.b).map((x,i)=>`<span class="wd${!all&&ws.includes(c.a+i)?' miss':''}">${esc(x.t)}</span>`).join(' ')}</p>
+    <p class="note">${all?'Say the whole phrase aloud twice.':'Look at the marked words, and say the whole phrase aloud twice.'}</p>
+    <div class="row"><button class="btn" id="hear">Hear it</button><button class="btn" id="slow">Hear it slowly</button><button class="btn pri" id="nx">Hide it and say it</button></div>`;
+  bind('#hear',()=>play(c.a,c.b));bind('#slow',()=>play(c.a,c.b,true));
+  bind('#nx',()=>{stopAudio();startTest(c.a,c.b,{title:'Now from memory',ctx:prevC?[prevC.a,prevC.b]:null,fix:true,onDone:x=>{
+    save();const m=missedIn(x),a=document.getElementById('after');
+    a.innerHTML=`<button class="btn${m.length?'':' pri'}" id="nx">Next</button><button class="btn${m.length?' pri':''}" id="again">Try again</button>`;
+    bind('#nx',done);bind('#again',()=>fixStep({c:ci,ws:m.length?m[0].ws:ws},done))}})});
+}
+// a phrase from the middle of what he knows, the phrase before it, and the next forty words or so
+function anySpot(){const ok=C.map((_,i)=>i).filter(i=>i>0&&learned(i)&&learned(i-1));if(ok.length<2)return null;
+  const f=ok[Math.floor(Math.random()*ok.length)];let l=f;while(l+1<C.length&&learned(l+1)&&C[l+1].b-C[f].a<=40)l++;return{f,l,a:C[f].a,b:C[l].b,lead:[C[f-1].a,C[f-1].b]}}
+
+/* ---- Say it to someone: they see the words, Zev doesn't ---- */
+function farher(p0){
+  const ps=P.map((_,i)=>i).filter(i=>C.some((c,ci)=>c.p===i&&learned(ci)));
+  if(!ps.length){flash('Nothing learned yet. Start with Today.');return}
+  if(listening&&dict)dict.stop().catch(()=>{});stopAudio();cur=null;busy=true;
+  const one=p0!==undefined&&ps.includes(p0),opt=ps.map(i=>`<option value="${i}">¶${i+1} · ${esc(words(P[i].a,Math.min(P[i].a+4,P[i].b)))}…</option>`).join('');
+  main.innerHTML='<div id="slot"></div>';slot=document.getElementById('slot');
+  slot.innerHTML=`<h2>Say it to someone</h2><p>Choose the part, then hand over the phone. They see the words, and you don't.</p>
+    <div ${ps.length<2?'hidden':''}><label for="fa">From</label><select id="fa" style="width:100%">${opt}</select><label for="fb">Through</label><select id="fb" style="width:100%">${opt}</select></div>
+    <div class="row" style="margin-top:16px"><button class="btn pri" id="fgo">Start</button>${anySpot()?'<button class="btn" id="fany">Start anywhere</button>':''}<button class="btn" id="fx0">Cancel</button></div>`;
+  const fa=document.getElementById('fa'),fb=document.getElementById('fb');fa.value=one?p0:ps[0];fb.value=one?p0:ps[ps.length-1];
+  fa.onchange=()=>{if(+fb.value<+fa.value)fb.value=fa.value};fb.onchange=()=>{if(+fb.value<+fa.value)fa.value=fb.value};
+  bind('#fgo',()=>hearThem(C.map((_,i)=>i).filter(i=>learned(i)&&C[i].p>=+fa.value&&C[i].p<=+fb.value)));
+  bind('#fany',()=>{const r=anySpot();hearThem(C.map((_,i)=>i).filter(i=>i>=r.f&&i<=r.l),r.lead)});
+  bind('#fx0',()=>go(view));scrollTo({top:0});
+}
+function hearThem(list,lead){
+  const bad=new Set(),t0=Date.now();let end=null,pick=false;
+  const byP=[];list.forEach(ci=>{const l=byP[byP.length-1];if(l&&C[l[0]].p===C[ci].p)l.push(ci);else byP.push([ci])});
+  slot.innerHTML=`<h2>Listening to Zev</h2>
+    ${lead?`<div class="card"><span class="note">Read this line aloud, and let Zev go on:</span><p class="he mid" style="margin:0">${esc(words(lead[0],lead[1]))}</p></div>`:''}
+    <p class="note" id="fn" role="status"></p>
+    <div class="fw he mid">${byP.map(l=>`<p>${l.map(ci=>W.slice(C[ci].a,C[ci].b).map((x,i)=>`<span class="wd" role="button" tabindex="0" data-w="${C[ci].a+i}">${esc(x.t)}</span>`).join(' ')).join(' ')}</p>`).join('')}</div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="fs"></button><button class="btn pri" id="ff"></button></div>`;
+  const box=slot.querySelector('.fw'),last=C[list[list.length-1]].b-1,stop=()=>end===null?last:end;
+  const paint=()=>{box.classList.toggle('pick',pick);box.querySelectorAll('.wd').forEach(e=>{const k=+e.dataset.w;e.classList.toggle('miss',bad.has(k)&&k<=stop());e.classList.toggle('off',k>stop());e.setAttribute('aria-pressed',bad.has(k))});
+    const n=[...bad].filter(k=>k<=stop()).length;
+    document.getElementById('fn').textContent=pick?'Tap the last word that was said.':end!==null?'Only the part before the stop will count.':'Tap any word that was wrong or left out. Tap it again to undo.';
+    document.getElementById('fs').textContent=pick?'Cancel':end!==null?'Zev went on':'Zev stopped here';
+    const b=document.getElementById('ff');b.textContent=n?`Finish: ${n} mistake${n>1?'s':''}`:'Finish: no mistakes';b.disabled=pick};
+  box.onclick=e=>{const w=e.target.closest('.wd');if(!w)return;const k=+w.dataset.w;if(pick){end=k;pick=false}else if(k<=stop()){bad.has(k)?bad.delete(k):bad.add(k)}paint()};
+  box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}};
+  bind('#fs',()=>{if(pick)pick=false;else if(end!==null)end=null;else{pick=true;document.getElementById('fn').scrollIntoView({block:'nearest'})}paint()});
+  bind('#ff',()=>{if(Date.now()-t0<900)return; // a double tap on Start is not a finished listening
+    const t=today(),good=[],due={},errs={},fixes=[];let n=0,x=0;
+    list.forEach(ci=>{const c=C[ci],m=[];for(let k=c.a;k<c.b&&k<=stop();k++)if(bad.has(k))m.push(k);
+      if(m.length){errs[ci]=m.length;x+=m.length;fixes.push({c:ci,ws:m})}else if(c.b-1<=stop()){good.push(ci);if(S.ch[ci].due<=t)due[ci]=0}else return; // saying it early doesn't push the next review away
+      n+=c.b-c.a;for(let k=c.a;k<c.b&&k<=stop();k++)missWord(k,bad.has(k)?1:-1)});
+    if(!n){go(view);return}
+    grade(due);grade(errs);good.forEach(ci=>{S.ch[ci].f=t;S.ch[ci].u=Date.now()});
+    const d=dayLog();d.rv+=n;d.err+=x;(S.fh=S.fh||{})[Date.now()]={n,x};save();
+    slot.innerHTML=`<p class="done" style="margin-top:20px">${fixes.length?'Good. Now you know what to fix.':'Every word!'}</p>
+      <p>${good.length} phrase${good.length===1?'':'s'} said without a mistake.${fixes.length?` ${fixes.length} to fix.`:''}</p>
+      <div class="row">${fixes.length?'<button class="btn pri" id="fixn">Fix it now</button><button class="btn" id="dn">Not now</button>':'<button class="btn pri" id="dn">Done</button>'}</div>`;
+    scrollTo({top:0});if(!fixes.length){FX.play('chime');FX.confetti(120)}
+    bind('#dn',()=>go(view));bind('#fixn',()=>runSession([],[],fixes.sort((a,b)=>b.ws.length-a.ws.length).slice(0,6).sort((a,b)=>a.c-b.c)))});
+  paint();scrollTo({top:0});
 }
 function learnStep(ci,done){
   const c=C[ci],prevC=ci>0&&C[ci-1].p===c.p?C[ci-1]:null;
@@ -674,10 +757,21 @@ function vPractice(){
    <button class="btn" data-m="fl">Say it with first letters</button>
    <button class="btn pri" data-m="blank">Test me (no hints)</button>
   </div>
+  <label>More ways</label>
+  <div class="row"><button class="btn" id="any">Start anywhere</button><button class="btn" id="fh">Say it to someone</button></div>
+  <p class="note" style="margin:6px 0 0">Start anywhere shows you one phrase from the middle, and you go on from there.</p>
   <p class="note" style="margin-top:14px">Tip: tap a paragraph in the Text tab to jump straight to it.</p>
   <div id="slot"></div>`;
   slot=document.getElementById('slot');
   if(pendingRange){document.getElementById('rng').value=pendingRange;pendingRange=null}
+  const test=(a,b2,m,o={},another)=>startTest(a,b2,{hint:m,...o,onDone:x=>{
+    const g={};Object.entries(x.errs).forEach(([ci,e])=>{if(S.ch[ci])g[ci]=e});grade(g);dayLog().rv+=b2-a;save();
+    const f=missedIn(x);
+    document.getElementById('after').innerHTML=(f.length?'<button class="btn pri" id="fixn">Fix it now</button>':'')+`<button class="btn${f.length?'':' pri'}" id="again">${another?'Another one':'Again'}</button>`;
+    bind('#fixn',()=>runSession([],[],f));bind('#again',()=>another?another():test(a,b2,m,o));
+  }});
+  const anywhere=()=>{const r=anySpot();if(!r){flash('Learn a few more phrases first.');return}busy=true;test(r.a,r.b,'blank',{title:'Go on from here',ctx:r.lead},anywhere);slot.scrollIntoView({behavior:'smooth'})};
+  bind('#any',anywhere);bind('#fh',()=>farher());
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
     const v=document.getElementById('rng').value; let a,b2;
     if(v==='learned'){const lw=W.findIndex(w=>!learned(w.c));a=0;b2=lw<0?TOTAL:lw;if(b2===0){flash('Nothing learned yet. Start with Today.');return}}
@@ -685,11 +779,7 @@ function vPractice(){
     else if(v.startsWith('ot:')){const ps=P.filter(p=>p.ot==='אות '+v.slice(3)||p.ot===v.slice(3)||p.ot.endsWith(v.slice(3)));a=ps[0].a;b2=ps[ps.length-1].b}
     else{const p=P[+v.slice(2)];a=p.a;b2=p.b}
     busy=true;
-    if(b.dataset.m==='read')readAlong(a,b2);
-    else startTest(a,b2,{hint:b.dataset.m,onDone:x=>{
-      const g={};Object.entries(x.errs).forEach(([ci,e])=>{if(S.ch[ci])g[ci]=e});grade(g);dayLog().rv+=b2-a;save();
-      document.getElementById('after').innerHTML=`<button class="btn pri" id="again">Again</button>`;bind('#again',()=>startTest(a,b2,{hint:b.dataset.m,onDone:cur.onDone}));
-    }});
+    if(b.dataset.m==='read')readAlong(a,b2);else test(a,b2,b.dataset.m);
     slot.scrollIntoView({behavior:'smooth'});
   });
 }
@@ -720,14 +810,17 @@ function vProgress(){
   const mins=wk.map(s=>Math.round(((S.days[s]||{}).sec||0)/60));
   const mx=Math.max(10,...mins);
   const finish=projected();
+  const mwList=Object.entries(S.mw||{}).filter(([k,v])=>v.n>0&&W[k]).sort((a,b)=>b[1].n-a[1].n||b[1].t-a[1].t).slice(0,12),told=C.filter((_,i)=>S.ch[i]&&S.ch[i].f).length;
   let h=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Progress</h2>${chip(st)}</div>
   <div class="stat card">
    <div><b>${lw}</b><span>of ${TOTAL} words learned</span></div>
    <div><b>${strong}</b><span>words solid (reviewed well)</span></div>
+   ${told?`<div><b>${told}</b><span>of ${C.length} phrases said to someone without a mistake</span></div>`:''}
    <div><b>${streak}</b><span>day streak (Shabbos skipped)</span></div>
    <div><b>${fmtS(finish)}</b><span>projected finish · goal ${fmtS(S.target)}</span></div>
   </div>
   <div class="bar" style="height:16px"><i style="width:${100*lw/TOTAL}%"></i></div>
+  ${mwList.length?`<h3>Words missed most</h3><div class="miss-list">${mwList.map(([k,v])=>`<button data-mw="${k}">${esc(W[k].t.replace(/[,.:;–]/g,'').trim())} <small dir="ltr">×${v.n}</small></button>`).join('')}</div><p class="note" style="margin:8px 0 0">Tap a word to practice its paragraph.</p>`:''}
   <h3>How well each phrase is known</h3>`;
   ['א׳','ב׳','ג׳'].forEach(o=>{
     const cs=C.map((c,i)=>i).filter(i=>P[C[i].p].ot.endsWith(o));
@@ -741,6 +834,7 @@ function vProgress(){
   <p class="note">New words on ${S.fri==='learn'?'Sunday to Friday':'Sunday to Thursday'}${S.fri==='review'?', review on Friday':''}. After the goal date, review every day until Pesach (${fmtS(S.pesach)}).</p>
   ${scheduleHTML()}`;
   main.innerHTML=h;
+  main.querySelectorAll('[data-mw]').forEach(b=>b.onclick=()=>{pendingRange='p:'+W[+b.dataset.mw].p;go('practice')});
 }
 function projected(){
   let rem=TOTAL-learnedWords(),s=today(); if(rem<=0)return s;
