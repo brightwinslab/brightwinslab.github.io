@@ -26,7 +26,7 @@ let LPREF='auto';try{LPREF=localStorage.getItem('tanya-lang')||'';
 const LANG=['en','he','yi','xx'].includes(LPREF)?LPREF:(()=>{for(const l of navigator.languages||[navigator.language]){const c=String(l||'').slice(0,2).toLowerCase();if(c==='en')break;if(c==='he'||c==='iw')return'he';if(c==='yi'||c==='ji')return'yi'}return'en'})();
 const RTL=LANG==='he'||LANG==='yi',LNAMES={en:'English',he:'עברית',yi:'אידיש'};
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=13"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=14"><\/script>');
 const tx=(s,v)=>{let o=(window.TXT&&TXT[s])||s;if(v)o=o.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m);return LANG==='xx'?'⟦'+o+'⟧':o};
 const tn=(n,one,many,v)=>tx(n===1?one:many,{n,...v});
 function setLang(c){try{localStorage.setItem('tanya-lang',c)}catch(e){}location.reload()}
@@ -226,7 +226,7 @@ h2:focus{outline:none}
 <div class="langs" id="langs" role="group" aria-label="Language · שפה · שפראך" hidden></div>
 </div></header>
 <main class="w" id="main"><p id="boot" data-t="Loading…">Loading…</p></main>
-<footer class="w" style="text-align:center;font-size:12px;color:var(--mute);padding:4px 16px 18px"><span data-t="Beta">Beta</span> · <bdi>© 2026 Ner Tamid Labs</bdi><span id="cred" hidden> · <span data-t="Text: Kehot (via Sefaria)">Text: Kehot (via Sefaria)</span></span></footer>
+<footer class="w" style="text-align:center;font-size:12px;color:var(--mute);padding:4px 16px 18px"><span data-t="Beta">Beta</span> · <bdi>© 2026 Ner Tamid Labs</bdi></footer>
 <nav class="tabs" role="tablist">
 <button role="tab" data-v="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 6 8l4 4 2-6 2 6 4-4 2 10z"/></svg><span data-t="Today">Today</span></button>
 <button role="tab" data-v="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-t="Practice">Practice</span></button>
@@ -420,7 +420,7 @@ const OWNEAR=(()=>{
 })();
 function main(DATA){
 const RAW=DATA.text,VOICES=DATA.voices||(DATA.times?{modern:{label:'Modern Hebrew',file:'tanya41.mp3',times:DATA.times}}:{});
-const VNAME={m:tx('Yossi · Israeli Hebrew'),ash:tx('Berel · Ashkenazic'),modern:tx('Chana · Israeli Hebrew')}; // our own names for the voices, the same in every chapter
+const VNAME={m:tx('Adam · Israeli Hebrew'),ash:tx('Adam · Ashkenazic'),modern:tx('Chana · Israeli Hebrew')}; // our own names for the voices, the same in every chapter
 if(!VOICES.modern)VOICES.modern={file:CONTENT_ID+'-chana.mp3',tfile:CONTENT_ID+'-chana.json'}; // Chana's timings are a file next to her recording
 const vLabel=(k,v)=>VNAME[k]||v.label;
 /* ---------- text model ---------- */
@@ -1353,7 +1353,7 @@ function setSub(){
   const lw=learnedWords(),pct=Math.round(100*lw/TOTAL);
   document.getElementById('sub').innerHTML='<b>'+tx('Chapter {n}',{n:chn(CHAP)})+'</b> · '+tx('{n} of {total} words · {pct}% · goal {date}',{n:lw,total:TOTAL,pct,date:fmtS(S.target)})+(db?'':' · '+tx('saved on this device'));
 }
-function render(){document.getElementById('cred').hidden=!SESS; // Kehot's licence needs this credit wherever the text shows
+function render(){
   showLangs(!SESS||!USER||USER.nw);document.body.classList.toggle('wide',!!SESS&&!!USER&&view==='today'&&!needSetup);if(!SESS){vSign();return}drawWho();if(!USER||USER.nw){vWelcome();return}setSub();shown=dayKey();if(view==='people'){vPeople();return}document.querySelectorAll('nav.tabs').forEach(n=>n.hidden=false);if(needSetup){vSetup();return}({today:vToday,practice:vPractice,progress:vProgress,text:vText,chapters:vChapters,settings:vSettings})[view]()}
 
 /* ---- Today ---- */
@@ -1708,7 +1708,7 @@ function scheduleHTML(){
 
 /* ---- Text ---- */
 function vText(){
-  let h=`<h2>תניא · פרק ${HEB[CHAP]}</h2><p class="note">${tx('Tap a section to practice it. The sections are only for learning; the printed Tanya has no such breaks. Grey is not learned yet, shaded is new or still settling, red needs review, and plain is solid. Source: Kehot edition (via Sefaria).')}</p><p><button class="btn" id="prn">${tx('🖨 Print this chapter')}</button></p><p class="note">${tx('Two versions print: the full text, and first letters only.')}</p>`;
+  let h=`<h2>תניא · פרק ${HEB[CHAP]}</h2><p class="note">${tx('Tap a section to practice it. The sections are only for learning; the printed Tanya has no such breaks. Grey is not learned yet, shaded is new or still settling, red needs review, and plain is solid.')}</p><p><button class="btn" id="prn">${tx('🖨 Print this chapter')}</button></p><p class="note">${tx('Two versions print: the full text, and first letters only.')}</p>`;
   P.forEach((p,i)=>{h+=`<div class="para he mid" data-p="${i}" role="button" tabindex="0">${p.ot==='הגהה'?'<span class="tag">הגהה</span> ':''}${W.slice(p.a,p.b).map((w,j)=>{const l=level(w.c),w0=p.a+j;return `<span class="${missed(w.c)?'s9':l===0?'s0':l===1?'s1':l===2?'s2':''}${weak(w0)?' weak':''}">${esc(w.t)}</span>`}).join(' ')}</div>`});
   mainEl.innerHTML=h;bind('#prn',printSheets);
   mainEl.querySelectorAll('[data-p]').forEach(e=>{e.onclick=()=>{pendingRange='p:'+e.dataset.p;go('practice')};e.onkeydown=k=>{if(k.key==='Enter')e.onclick()}});
@@ -1731,7 +1731,7 @@ function vSettings(){
   sec('sound',tx('Voice and sounds'),`
   <label for="vc">${tx('Voice for "Hear it"')}</label>${Object.keys(VOICES).length?`<select id="vc">${Object.entries(VOICES).map(([k,v])=>`<option value="${k}">${esc(vLabel(k,v))}</option>`).join('')}</select>`:`<p class="note">${tx('This recording is not ready yet. "Hear it" uses the Hebrew voice of this device for now.')}</p>`}
   <label style="font-weight:500;margin-top:16px"><input type="checkbox" id="snd" ${FX.on?'checked':''} style="min-height:0"> ${tx('Sound effects on this device')}</label>
-  <p class="note">${tx('"Hear it" uses recordings made with a Hebrew AI voice. "Say it" listens on this device, and your voice is not sent anywhere.')} ${tx('The listener is based on {name} by Yakov Kolani (CC BY 4.0), trained further here on Ashkenazic speech.',{name:'<a href="https://huggingface.co/ivrit-ai/zipformer2-66m-streaming-he" style="color:inherit">zipformer2-66m-streaming-he</a>'})}</p>`)+
+  <p class="note">${tx('"Hear it" uses recordings made with a Hebrew AI voice. "Say it" listens on this device, and your voice is not sent anywhere.')}</p>`)+
   (dict&&dictHe?sec('ear',tx('Teach the phone your accent'),`
   <p class="note" style="margin:0 0 10px">${tx('For anyone whose words the phone keeps missing. You read a few phrases for a minute, and the app remembers how the phone writes your voice.')}</p>
   <div class="row"><button class="btn pri" id="earb">${EAR.at?tx('Teach it more words'):tx('Start')}</button>${EAR.at?`<button class="btn" id="earx">${tx('Forget what it learned')}</button>`:''}</div>`):'')+
@@ -1756,8 +1756,12 @@ function vSettings(){
   <div id="fbi" class="row" style="margin:8px 0"></div>
   <input type="file" id="fbf" accept="image/*" multiple hidden><button class="btn" id="fba">${tx('Add a screenshot')}</button>
   <label style="font-weight:500;margin-top:14px"><input type="checkbox" id="fbl" checked style="min-height:0"> ${tx('Include the words the phone heard last time (text only, never sound)')}</label>
-  <p class="note" style="margin:10px 0">${tx("We'll see your name, email and any screenshots, so we can write back.")}</p><button class="btn pri" id="fbs">${tx('Send')}</button>`);
-  const hints=()=>{const H={lang:LANG==='en'?Object.values(LNAMES).join(' · '):LNAMES[LANG],plan:tx('By {date} · {n} new words a day',{date:dateText(new Date(S.target+'T12:00'),{month:'short',day:'numeric',year:'numeric'}),n:quota()}),sound:VOICES[S.voice]?vLabel(S.voice,VOICES[S.voice]):'',me:NAME(),ear:EAR.at?tx('Last taught {date}',{date:fmtS(EAR.at)}):tx('One minute, once'),people:PEOPLE.length>1?PEOPLE.map(p=>p.name).join(', '):tx('Add your family'),share:tx('Send the link'),fb:tx('Tell us what to fix or add')};
+  <p class="note" style="margin:10px 0">${tx("We'll see your name, email and any screenshots, so we can write back.")}</p><button class="btn pri" id="fbs">${tx('Send')}</button>`)+
+  sec('cred',tx('Credits'),`
+  <p class="note" style="margin:0 0 10px"><bdi>${tx('Text: Kehot (via Sefaria)')}</bdi> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color:inherit"><bdi>CC BY-NC 4.0</bdi></a> · ${tx('Not for sale')}</p>
+  <p class="note" style="margin:0 0 10px">${tx('Adam’s voice is made with {name}, from the LibriTTS-R recordings by Koizumi and others (CC BY 4.0).',{name:'<a href="https://github.com/maxmelichov/BlueTTS" style="color:inherit">BlueTTS</a>'})}</p>
+  <p class="note" style="margin:0">${tx('The listener is based on {name} by Yakov Kolani (CC BY 4.0), trained further here on Ashkenazic speech.',{name:'<a href="https://huggingface.co/ivrit-ai/zipformer2-66m-streaming-he" style="color:inherit">zipformer2-66m-streaming-he</a>'})}</p>`);
+  const hints=()=>{const H={lang:LANG==='en'?Object.values(LNAMES).join(' · '):LNAMES[LANG],plan:tx('By {date} · {n} new words a day',{date:dateText(new Date(S.target+'T12:00'),{month:'short',day:'numeric',year:'numeric'}),n:quota()}),sound:VOICES[S.voice]?vLabel(S.voice,VOICES[S.voice]):'',me:NAME(),ear:EAR.at?tx('Last taught {date}',{date:fmtS(EAR.at)}):tx('One minute, once'),people:PEOPLE.length>1?PEOPLE.map(p=>p.name).join(', '):tx('Add your family'),share:tx('Send the link'),fb:tx('Tell us what to fix or add'),cred:tx('Text, voice and listener')};
     for(const k in H){const e=document.getElementById('h-'+k);if(e)e.textContent=H[k]}document.getElementById('tgq').textContent=quota()};
   hints();mainEl.querySelectorAll('details.set').forEach(d=>d.ontoggle=()=>{d.open?SETOPEN.add(d.dataset.s):SETOPEN.delete(d.dataset.s)});
   mainEl.querySelectorAll('[data-lang]').forEach(b=>b.onclick=async()=>{if(b.dataset.lang===LANG)return;clearTimeout(saveT);if(!synced)await push();setLang(b.dataset.lang)});
