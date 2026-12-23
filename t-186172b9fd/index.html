@@ -26,7 +26,7 @@ let LPREF='auto';try{LPREF=localStorage.getItem('tanya-lang')||'';
 const LANG=['en','he','yi','xx'].includes(LPREF)?LPREF:(()=>{for(const l of navigator.languages||[navigator.language]){const c=String(l||'').slice(0,2).toLowerCase();if(c==='en')break;if(c==='he'||c==='iw')return'he';if(c==='yi'||c==='ji')return'yi'}return'en'})();
 const RTL=LANG==='he'||LANG==='yi',LNAMES={en:'English',he:'עברית',yi:'אידיש'};
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=3"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=4"><\/script>');
 const tx=(s,v)=>{let o=(window.TXT&&TXT[s])||s;if(v)o=o.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m);return LANG==='xx'?'⟦'+o+'⟧':o};
 const tn=(n,one,many,v)=>tx(n===1?one:many,{n,...v});
 function setLang(c){try{localStorage.setItem('tanya-lang',c)}catch(e){}location.reload()}
@@ -57,6 +57,8 @@ body.sess #slot{display:flex;flex-direction:column;min-height:calc(100vh - 150px
 .midc{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 0}.midc>*{margin-top:0}
 .midc .he{text-align:center;text-wrap:balance}.midc #words.long{text-align:right;text-wrap:wrap}.midc .reps{justify-content:center}.midc .note{text-align:center}
 .stage .midc .big{font-size:clamp(32px,9vw,52px)}
+.wd.nxt.hid{background:#4A5CB4}
+.self2{flex-wrap:nowrap!important}.self2 .btn{flex:1 1 auto;padding-left:8px;padding-right:8px;white-space:nowrap;border-color:#E0B24A;border-width:2px;font-weight:700}
 .acts{position:sticky;bottom:0;z-index:5;display:grid;gap:10px;margin:8px -18px 0;padding:20px 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(13,21,54,0),#0d1536 18px);border-radius:0 0 24px 24px}
 .acts .pri{width:100%;min-height:58px;font-size:18px}.acts .row .btn{flex:1 1 auto;padding:10px 8px;white-space:nowrap}.acts:empty{display:none}
 .wd.lift{animation:lift .42s cubic-bezier(.4,0,.8,.4) both;animation-delay:calc(var(--i)*45ms)}@keyframes lift{35%{color:#ffd768}to{opacity:0;transform:translateY(-30px)}}
@@ -714,7 +716,7 @@ function wlev(a,b){const m=a.length,n=b.length;let p=[0];for(let j=1;j<=n;j++)p[
 // Chrome sometimes writes a spoken number as digits
 const DIG={1:['אחד','אחת'],2:['שני','שתי','שניים','שתיים'],3:['שלוש','שלושה','תלת'],4:['ארבע','ארבעה'],5:['חמש','חמישה'],6:['שש','שישה'],7:['שבע','שבעה'],8:['שמונה'],9:['תשע','תשעה'],10:['עשר','עשרה','עשרת'],100:['מאה'],248:['רמ'],365:['שסה'],613:['תריג']};
 // opposites that sound close to the matcher; one is never accepted for the other
-const OPP=[[/^[והבלמשכד]*אי?סור(ה|ות|ימ|י|יה)?$/,/^[והבלמשכד]*(מותר|היתר)(ת|ות|ימ|י|יה)?$/]];
+const OPP=[[/^[והבלמשכד]*טמא(ה|ימ|ות)?$/,/^[והבלמשכד]*טהור(ה|ימ|ות)?$/],[/^[והבלמשכד]*אהב(ה|ת|תו)$/,/^[והבלמשכד]*ירא(ה|ת|תו)$/],[/^[והבלמשכד]*אי?סור(ה|ות|ימ|י|יה)?$/,/^[והבלמשכד]*(מותר|היתר)(ת|ות|ימ|י|יה)?$/]];
 function sim(spoken,target){
   if(lenient(target))return 1;
   const a=snd(spoken),b=snd(target);
@@ -735,6 +737,14 @@ function match(s,t){ // 0 = not the same word, up to 1 = clearly the same
   if(!snd(t)&&v<1&&!snd(s)&&strip(s)&&!lenient(t))v=.7; // הוא, היא, או: nothing but vowels to go by
   if(v<(snd(t).length<=2?.7:.6))v=0;
   if(simMemo.size>40000)simMemo.clear();simMemo.set(k,v);return v}
+
+// Half the sound is enough for the word that comes next, because its place in the text says what it should be.
+// Not when what was heard is itself another word of this chapter, and not for לא and the like, where one sound changes everything.
+let ownW=null,ownS=null;
+const loose=(s,t)=>{
+  if(ownW!==W[0]){ownW=W[0];ownS=new Set(W.map(w=>strip(w.t)))}
+  const a=strip(s),b=strip(t);if(!snd(a)||!snd(b)||/^\d/.test(s)||ownS.has(a)||/^[ושכ]?(לא|אל|אינ|בלי|בלתי)$/.test(b))return 0;
+  const v=sim(s,t);return v>=.5?.6*v:0};
 
 /* ---------- test engine ---------- */
 let cur=null,busy=false;
@@ -774,14 +784,14 @@ function lineUp(toks,from,to,kept={},lead=1e9,soft=(cur&&cur.soft)||{}){ // lead
       if(!i&&!j)continue;let v=-1e9,b=0,x;
       if(i&&(x=j?D[i-1][j]-SK:-Math.min(lead,SK*i))>v){v=x;b=1}
       if(j&&(x=D[i][j-1]-miss[j-1])>v){v=x;b=2}
-      if(i&&j){const q=match(toks[i-1],w(j-1));if(q&&(x=D[i-1][j-1]+(lenient(w(j-1))?.5:q))>v){v=x;b=3}}
+      if(i&&j){const q=match(toks[i-1],w(j-1))||loose(toks[i-1],w(j-1));if(q&&(x=D[i-1][j-1]+(lenient(w(j-1))?.5:q))>v){v=x;b=3}}
       if(i>1&&j&&toks[i-1].length<9){const q=match(toks[i-2]+toks[i-1],w(j-1));if(q>.8&&!lenient(w(j-1))&&(x=D[i-2][j-1]+q-.05)>v){v=x;b=4}}
       if(i&&j>1&&toks[i-1].length>4&&snd(w(j-1))&&snd(w(j-2))&&!lenient(w(j-1))&&!lenient(w(j-2))){const q=match(toks[i-1],strip(w(j-2))+strip(w(j-1)));if(q>.8&&(x=D[i-1][j-2]+q+.6)>v){v=x;b=5}}
       D[i][j]=v;B[i][j]=b;if(b>2&&v>best+1e-9){best=v;bi=i;bj=j}
     }}
-  const hit={};let i=bi,j=bj;
-  while(i||j){const b=B[i][j];if(b===1)i--;else if(b===2)j--;else if(b===3){hit[from+j-1]=i;i--;j--}else if(b===4){hit[from+j-1]=i;i-=2;j--}else{hit[from+j-1]=hit[from+j-2]=i;i--;j-=2}}
-  return{hit,pos:from+bj,used:bi,score:best};
+  const hit={},half={};let i=bi,j=bj;
+  while(i||j){const b=B[i][j];if(b===1)i--;else if(b===2)j--;else if(b===3){hit[from+j-1]=i;if(!match(toks[i-1],w(j-1)))half[from+j-1]=1;i--;j--}else if(b===4){hit[from+j-1]=i;i-=2;j--}else{hit[from+j-1]=hit[from+j-2]=i;i--;j-=2}}
+  return{hit,half,pos:from+bj,used:bi,score:best};
 }
 // Chrome sometimes writes the Hebrew it hears as English words. Their sounds still show what was said ("racist" is ראשית).
 const LAT=[['tch','צ'],['sch','ש'],['sh','ש'],['ch','כ'],['kh','כ'],['ck','ק'],['ts','צ'],['tz','צ'],['th','ת'],['ph','פ'],['gh',''],['wh',''],['ce','ס'],['ci','ס'],['cy','ס'],['b','ב'],['c','ק'],['d','ד'],['f','פ'],['g','ג'],['j','ג'],['k','ק'],['l','ל'],['m','מ'],['n','נ'],['p','פ'],['q','ק'],['r','ר'],['s','ס'],['t','ט'],['v','ב'],['x','קס'],['z','ז']];
@@ -793,15 +803,17 @@ function align(){
   // Chrome can take words back, so there may be fewer now than were counted as used; without this the next words would be skipped
   if(cur.tokBase>all.length)cur.tokBase=all.length;
   const toks=all.slice(cur.tokBase||0),K=cur.kept=cur.kept||{};
-  let {hit,pos,used}=lineUp(toks,cur.alignStart,cur.b,K);
+  let {hit,half,pos,used}=lineUp(toks,cur.alignStart,cur.b,K);
+  // a word that only half sounds right counts as known when a clearly heard word is beside it; alone it is dotted
+  const clear=k=>K[k]||hit[k]&&!half[k],sure=k=>hit[k]&&(!half[k]||clear(k-1)||clear(k+1));
   // Chrome often shows words for a moment and then drops them. Once a word was heard next to another heard word, it stays heard.
-  const keep=()=>{for(const x in hit){const k=+x;if(hit[k-1]||hit[k+1]||K[k-1]||k===cur.alignStart)K[k]=1}};
+  const keep=()=>{for(const x in hit){const k=+x;if(sure(k)&&(hit[k-1]||hit[k+1]||K[k-1]||k===cur.alignStart))K[k]=1}};
   const reach=()=>{for(let k=cur.b-1;k>=pos;k--)if(K[k]){pos=k+1;break}};
   keep();reach();
   // stuck behind a run of badly heard words: pick up again where the person is once two words fit
-  if(pos<=cur.pos&&toks.length-used>2){const z=lineUp(toks.slice(used),pos,cur.b,K,.5);if(z.score>=1.2){for(const k in z.hit)hit[k]=z.hit[k]+used;pos=z.pos;keep();reach()}}
+  if(pos<=cur.pos&&toks.length-used>2){const z=lineUp(toks.slice(used),pos,cur.b,K,.5);if(z.score>=1.2){for(const k in z.hit){hit[k]=z.hit[k]+used;if(z.half[k])half[k]=1}pos=z.pos;keep();reach()}}
   for(let k=cur.alignStart;k<cur.b;k++){
-    const got=hit[k]||K[k];
+    const got=sure(k)||K[k];
     if(k>=pos)delete cur.res[k];
     else if(got)cur.res[k]=cur.res[k+'h']?'unc':'ok';
     // a tiny word (הוא, או) or an abbreviation that went unheard between two words that were heard
@@ -896,6 +908,7 @@ function paintWords(){
     if((st==='ok'||st==='unc'||st==='miss')&&!cur.seen[k]){cur.seen[k]=1;html=html.replace('class="wd','class="wd pop');newly.push(st)}
     if(k===cur.pos&&!cur.finished)html=html.replace('class="wd','class="wd cur');
     if(one&&k>=ps&&k<pe)html=html.replace('class="wd','class="wd now');
+    if(!one&&!cur.finished&&!st&&k>=cur.pos&&W[k].c===W[cur.pos].c)html=html.replace('class="wd','class="wd nxt'); // the phrase the check buttons are about
     h+=html+' ';
   }
   box.innerHTML=h;
@@ -935,12 +948,14 @@ function drawTest(){
    </div>
    <div class="acts"><div ${T.finished?'hidden':''} style="display:${T.finished?'none':'grid'};gap:10px">
      ${mic?'':'<div id="selfbox"></div>'}
+     ${mic?`<p class="note" id="slowly" style="margin:0;text-align:center">${tx('Say each word slowly and clearly.')}</p>`:''}
      <button class="btn pri mic" id="mic" hidden style="min-height:64px;font-size:19px">${tx('🎤 Say it')}</button>
+     ${mic?`<div><p class="note" style="margin:0 0 6px;text-align:center">${tx('Or say it out loud and check yourself:')}</p><div class="row self2"><button class="btn" id="okp">${tx('✓ Knew this phrase')}</button><button class="btn" id="badp">${tx('✗ Missed it')}</button></div></div>`:''}
      <div class="row"><button class="btn" id="help">${tx('💡 Hint')}</button><button class="btn" id="hearT">${tx('🔊 Hear it')}</button></div></div>
    <div class="row" id="after"></div></div>`;
-  const selfHTML=`<p class="note" style="margin:12px 0 6px">${tx('Say it out loud, then check yourself:')}</p><div class="row"><button class="btn" id="okw">${tx('✓ Knew this word')}</button><button class="btn" id="okp">${tx('✓ Knew this phrase')}</button><button class="btn" id="badp">${tx('✗ Missed it')}</button></div>
+  const selfHTML=`${mic?'':`<p class="note" style="margin:12px 0 6px">${tx('Say it out loud, then check yourself:')}</p>`}<div class="row"><button class="btn" id="okw">${tx('✓ Knew this word')}</button>${mic?'':`<button class="btn" id="okp">${tx('✓ Knew this phrase')}</button><button class="btn" id="badp">${tx('✗ Missed it')}</button>`}</div>
      <div class="row" style="margin-top:10px"><label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="fl" ${T.hint==='fl'?'checked':''} style="min-height:0"> ${tx('First-letter hints')}</label><label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="say" ${T.say?'checked':''} style="min-height:0"> ${tx('Say the word when I need help')}</label></div>`;
-  const sb=document.getElementById('selfbox');if(sb&&!T.finished)sb.innerHTML=(dict&&dictHe)?`<details class="alt self"><summary>${tx('No mic? Check yourself')}</summary>${selfHTML}</details>`:selfHTML;
+  const sb=document.getElementById('selfbox');if(sb&&!T.finished)sb.innerHTML=(dict&&dictHe)?`<details class="alt self"><summary>${tx('More options')}</summary>${selfHTML}</details>`:selfHTML;
   bind('#said',saidIt);bind('#mic',toggleMic);bind('#help',help);hearBtn('#hearT',T.a,T.b);bind('#stk',()=>{cur.vague=0;selfPhrase(true);showStuck()});bind('#okw',selfOk);bind('#okp',()=>selfPhrase(true));bind('#badp',()=>selfPhrase(false));
   const fl=document.getElementById('fl');if(fl)fl.onchange=()=>{T.hint=fl.checked?'fl':'blank';if(fl.checked)T.aided=true;paintWords()};
   const sy=document.getElementById('say');if(sy)sy.onchange=()=>{T.say=sy.checked};
