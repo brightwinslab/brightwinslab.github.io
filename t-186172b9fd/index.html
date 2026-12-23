@@ -26,7 +26,7 @@ let LPREF='auto';try{LPREF=localStorage.getItem('tanya-lang')||'';
 const LANG=['en','he','yi','xx'].includes(LPREF)?LPREF:(()=>{for(const l of navigator.languages||[navigator.language]){const c=String(l||'').slice(0,2).toLowerCase();if(c==='en')break;if(c==='he'||c==='iw')return'he';if(c==='yi'||c==='ji')return'yi'}return'en'})();
 const RTL=LANG==='he'||LANG==='yi',LNAMES={en:'English',he:'עברית',yi:'אידיש'};
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=7"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=8"><\/script>');
 const tx=(s,v)=>{let o=(window.TXT&&TXT[s])||s;if(v)o=o.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m);return LANG==='xx'?'⟦'+o+'⟧':o};
 const tn=(n,one,many,v)=>tx(n===1?one:many,{n,...v});
 function setLang(c){try{localStorage.setItem('tanya-lang',c)}catch(e){}location.reload()}
@@ -192,6 +192,8 @@ details.alt{margin-top:14px}details.alt summary{cursor:pointer;color:var(--mute)
 .week .he{font-size:18px}
 label{display:block;margin:10px 0 4px;font-weight:500}
 input,select,textarea{font:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:44px}
+#who{margin-inline-start:auto;flex:none;background:none;border:0;color:#fff;padding:2px 0;min-width:48px;max-width:84px;display:flex;flex-direction:column;align-items:center;gap:2px}#who[hidden],body.sess #who{display:none}#who small{font-size:12px;line-height:1.2;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.face{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 20px Rubik,sans-serif;color:#fff}#who .face{width:34px;height:34px;font-size:16px;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
 dialog{border:0;border-radius:18px;padding:20px;max-width:420px;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(5,10,30,.5)}
 .card,#slot>*{animation:fade .35s ease-out}
@@ -219,7 +221,7 @@ h2:focus{outline:none}
 <div class="brand">
 <img src="icon-192.png" width="46" height="46" alt="" style="border-radius:11px;display:block">
 <div><h1><span id="ttl">Lamplighter</span> <span data-t="BETA" style="font:600 11px Rubik,sans-serif;background:#e0b04a;color:#1a1300;padding:2px 7px;border-radius:8px;vertical-align:3px">BETA</span></h1><p class="motto">תניא בעל פה</p></div>
-</div>
+<button id="who" hidden></button></div>
 <p class="sub" id="sub" data-t="Loading your progress…">Loading your progress…</p>
 <div class="langs" id="langs" role="group" aria-label="Language · שפה · שפראך" hidden></div>
 </div></header>
@@ -303,11 +305,13 @@ const PK=(()=>{
     why:(e,add)=>hlog('passkey '+(add?'add':'sign in'),e.name+' '+(e.code||'')+' '+e.message)||e.name==='InvalidStateError'||e.code==='webauthn_credential_exists'?tx('It is already on for this device.'):e.name==='NotAllowedError'||e.name==='AbortError'?(add?tx('It was not turned on. If you did not cancel it yourself, {tip}',{tip}):tx('That did not sign you in. If you have not turned this on yet, sign in by email first.')):
       e.code==='webauthn_credential_not_found'?tx('That one is no longer connected to an account. Please sign in by email.'):e.code==='too_many_passkeys'?tx('Your account has the most devices it can hold. Remove one first.'):add?tx('Your device could not save it. To fix this, {tip} You can also skip this; the emailed code always works.',{tip}):tx('That did not work. Please try again, or sign in by email.')};
 })();
-const PT=SB+'/rest/v1/tanya_progress';
+// Several people can share one sign-in. The first person's progress is in tanya_progress; the others have an id (WHO) and their own table.
+let WHO='';
+const PQ=()=>SB+'/rest/v1/'+(WHO?'tanya_person_progress?pid=eq.'+WHO+'&':'tanya_progress?'),PPL=SB+'/rest/v1/tanya_people';
 const AH=async()=>({apikey:AK,Authorization:'Bearer '+await token()});
 const SBDB={doc:n=>({
-  async get(){const r=await fetch(PT+'?chapter=eq.'+n+'&select=data',{headers:await AH()});if(!r.ok)throw new Error('load '+r.status);const j=await r.json();return{exists:j.length>0,data:()=>j[0]&&j[0].data}},
-  async set(obj){const r=await fetch(PT,{method:'POST',headers:{...await AH(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({chapter:n,data:obj,updated:obj.updated||0})});if(!r.ok)throw new Error('save '+r.status)}
+  async get(){const r=await fetch(PQ()+'chapter=eq.'+n+'&select=data',{headers:await AH()});if(!r.ok)throw new Error('load '+r.status);const j=await r.json();return{exists:j.length>0,data:()=>j[0]&&j[0].data}},
+  async set(obj){const r=await fetch(SB+'/rest/v1/'+(WHO?'tanya_person_progress':'tanya_progress'),{method:'POST',headers:{...await AH(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({...(WHO?{pid:WHO}:{}),chapter:n,data:obj,updated:obj.updated||0})});if(!r.ok)throw new Error('save '+r.status)}
 })};
 /* header starfield */
 (()=>{const s=document.getElementById('stars');let h='';for(let i=0;i<40;i++){const x=Math.random()*100,y=Math.random()*100,r=Math.random()*1.3+.3;h+=`<circle cx="${x}%" cy="${y}%" r="${r}" fill="#fff"><animate attributeName="opacity" values="1;.2;1" dur="${2+Math.random()*4}s" begin="${-Math.random()*4}s" repeatCount="indefinite"/></circle>`}s.innerHTML=h})();
@@ -449,9 +453,11 @@ const fmtS=s=>dateText(pd(s),{month:'short',day:'numeric'});
 /* ---------- people + state ---------- */
 let USER=null;try{USER=JSON.parse(localStorage.getItem('tanya-person')||'null')}catch(e){}
 if(!SESS||USER&&USER.id!==SESS.uid)USER=null;
-const docId=()=>USER.id+'/'+CHAP;
-const lkey=(n=CHAP)=>'tanya-acct-'+USER.id+'-'+n;
-function keepUser(name){USER={name,id:SESS.uid};try{localStorage.setItem('tanya-person',JSON.stringify(USER))}catch(e){}}
+WHO=USER&&USER.pid||'';
+const uk=()=>USER.id+(WHO?'~'+WHO:''); // whose things these are on this device
+const docId=()=>uk()+'/'+CHAP;
+const lkey=(n=CHAP)=>'tanya-acct-'+uk()+'-'+n;
+function keepUser(name){USER={name,id:SESS.uid,...(WHO?{pid:WHO}:{})};try{localStorage.setItem('tanya-person',JSON.stringify(USER))}catch(e){}}
 // progress saved under just a name, before there were accounts
 let OLD=null;try{OLD=JSON.parse(localStorage.getItem('tanya41-user')||'null')}catch(e){}
 const oldKey=n=>n===41?'tanya41-v1-'+OLD.id:'tanya-v1-'+OLD.id+'-'+n;
@@ -540,11 +546,11 @@ document.addEventListener('visibilitychange',async()=>{
 });
 // what the person has in their other chapters: practice days (one streak for all) and phrases due for review
 let OTHERS=[];
-const oKey=()=>'tanya-others-'+USER.id;
+const oKey=()=>'tanya-others-'+uk();
 async function loadOthers(){
   try{OTHERS=JSON.parse(localStorage.getItem(oKey())||'[]').filter(x=>x.chapter!==CHAP)}catch(e){OTHERS=[]}
   try{
-    const r=await fetch(PT+'?select=chapter,ch:data->ch,days:data->days,fri:data->>fri&order=updated.desc',{headers:await AH()});if(!r.ok)return;
+    const r=await fetch(PQ()+'select=chapter,ch:data->ch,days:data->days,fri:data->>fri&order=updated.desc',{headers:await AH()});if(!r.ok)return;
     const j=await r.json();try{localStorage.setItem(oKey(),JSON.stringify(j))}catch(e){}
     OTHERS=j.filter(x=>x.chapter!==CHAP);if(!busy&&(view==='today'||view==='progress'))render();
   }catch(e){}
@@ -562,13 +568,63 @@ async function startUser(){
     if(snap.exists){const r=snap.data();if(r&&r.v===1){if(S.updated)take(r);else{S=JSON.parse(JSON.stringify(r));mark();try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}}if(progSig(S)!==progSig(r))push()}else if(S.updated)push()}
     else push();
   }catch(e){console.log('db',e);if(!SESS){USER=null;render();return}}
-  try{const pv=localStorage.getItem('tanya-voice-'+USER.id);if(pv&&!S.updated)S.voice=pv;}catch(e){}
+  try{const pv=localStorage.getItem('tanya-voice-'+uk());if(pv&&!S.updated)S.voice=pv;}catch(e){}
   S.name=S.name||USER.name;
-  if(!S.updated&&!S.setup){needSetup=true;try{const f=localStorage.getItem('tanya-fri-'+USER.id);if(f)S.fri=f}catch(e){}}
-  loadVoice();loadOthers();
+  if(!S.updated&&!S.setup){needSetup=true;try{const f=localStorage.getItem('tanya-fri-'+uk());if(f)S.fri=f}catch(e){}}
+  loadVoice();loadOthers();loadPeople().catch(e=>console.log('people',e));
+  if(longAway()&&!busy)view='people';else stillOn();
   if(!busy)render();
 }
 const NAME=()=>(USER&&USER.name)||S.name||'';
+/* ---------- the people who share this sign-in ---------- */
+const MAXP=8,PCOL=['#a97410','#3f62c9','#1d7f74','#b4472f','#7a4bb5','#2f7d3a','#a53d73','#51607c'];
+let PEOPLE=[];if(SESS)try{PEOPLE=JSON.parse(localStorage.getItem('tanya-people-'+SESS.uid)||'[]')}catch(e){}
+const face=(p,i)=>`<span class="face" style="background:${PCOL[Math.max(0,i)%PCOL.length]}" aria-hidden="true">${esc([...(p.name||'?').trim()][0]||'?')}</span>`;
+const meAt=()=>PEOPLE.findIndex(p=>(p.pid||'')===WHO);
+function drawWho(){const b=document.getElementById('who');if(!b)return;b.hidden=!(SESS&&USER&&!USER.nw)||view==='people';if(b.hidden)return;b.innerHTML=face({name:NAME()},meAt())+`<small>${esc(NAME())}</small>`;b.setAttribute('aria-label',tx('{name}. Change who is learning',{name:NAME()}));b.onclick=()=>go('people')}
+function keepPeople(l){PEOPLE=l;try{localStorage.setItem('tanya-people-'+SESS.uid,JSON.stringify(l))}catch(e){}}
+async function loadPeople(){
+  const h=await AH(),[a,b]=await Promise.all([fetch(PPL+'?select=pid,name&gone=eq.false&order=made',{headers:h}),fetch(SB+'/rest/v1/tanya_progress?select=name:data->>name&order=updated.desc&limit=1',{headers:h})]);
+  if(!a.ok||!b.ok)throw new Error('people');const l=await a.json(),m=(await b.json())[0],was=PEOPLE.find(p=>!p.pid);
+  keepPeople([{pid:'',name:(!WHO&&USER&&USER.name)||(m&&m.name)||(was&&was.name)||SESS.email.split('@')[0]},...l]);
+  const me=PEOPLE[meAt()];if(USER&&WHO&&me&&me.name!==USER.name&&!USER.nw){keepUser(me.name);S.name=me.name}
+  if(USER&&WHO&&!me){await switchTo(PEOPLE[0]);return} // removed on another device
+  drawWho();
+}
+const putPerson=async o=>{const r=await fetch(PPL,{method:'POST',headers:{...await AH(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify(o)});if(!r.ok)throw new Error('person '+r.status)};
+async function switchTo(p,isNew){
+  if(USER&&!USER.nw&&(p.pid||'')===WHO){go('today');return}
+  mainEl.innerHTML='<p>'+tx('Loading…')+'</p>';clearTimeout(saveT);if(USER&&!USER.nw&&!synced){db=db||SBDB;await push()} // if this fails it is still on the device, and is sent when they come back
+  try{if(USER&&!USER.nw)localStorage.setItem('tanya-chap-'+uk(),String(CHAP));
+    localStorage.setItem('tanya-person',JSON.stringify({name:p.name,id:SESS.uid,...(p.pid?{pid:p.pid}:{}),...(isNew?{nw:1}:{})}));
+    const c=localStorage.getItem('tanya-chap-'+SESS.uid+(p.pid?'~'+p.pid:''));c?localStorage.setItem('tanya-chap',c):localStorage.removeItem('tanya-chap');
+    localStorage.removeItem('tanya-welcome');localStorage.setItem('tanya-last',Date.now())}catch(e){}
+  location.reload();
+}
+function vPeople(){
+  const list=PEOPLE.length?PEOPLE:[{pid:WHO,name:NAME()}];document.querySelectorAll('nav.tabs').forEach(n=>n.hidden=true);
+  if(!USER)document.getElementById('sub').textContent=tx('Tanya by heart, a few minutes a day.');
+  mainEl.innerHTML=`<h2 style="font-size:26px">${list.length>1?tx('Who is learning?'):tx('Learning together')}</h2>
+   <div class="clist">${list.map((p,i)=>`<button class="crow${USER&&(p.pid||'')===WHO?' on':''}" data-who="${i}">${face(p,i)}<span class="cmid"><b style="font-size:19px"><bdi>${esc(p.name)}</bdi></b>${USER&&(p.pid||'')===WHO?`<span class="note">${tx('Learning now')}</span>`:''}</span></button>`).join('')}
+   ${list.length<MAXP?`<button class="crow" id="addp"><span class="face" style="background:none;border:2px dashed var(--gold2);color:var(--gold2)" aria-hidden="true">+</span><span class="cmid"><b>${tx('Add someone')}</b></span></button>`:''}</div>
+   <div id="addf" class="card" hidden><label for="an" style="margin-top:0">${tx('Their first name')}</label><input id="an" maxlength="30" autocomplete="off" style="width:100%"><button class="btn pri" id="ago" style="width:100%;margin-top:12px">${tx('Add and start')}</button></div>
+   <p class="note">${tx('Everyone here shares one sign-in. Each person has their own chapters, lamps, streak and settings.')}</p>`;
+  mainEl.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>switchTo(list[+b.dataset.who]));
+  const n=document.getElementById('an'),b=document.getElementById('ago');
+  bind('#addp',()=>{document.getElementById('addf').hidden=false;document.getElementById('addp').hidden=true;n.focus()});
+  n.onkeydown=e=>{if(e.key==='Enter')b.click()};
+  b.onclick=async()=>{const name=n.value.trim();if(!name){n.focus();return}
+    if(list.some(p=>p.name.trim().toLowerCase()===name.toLowerCase())){flash(tx('That name is already here. Add a last initial to tell them apart.'));return}
+    b.disabled=true;const p={pid:[...crypto.getRandomValues(new Uint8Array(12))].map(x=>(x%36).toString(36)).join(''),name};
+    try{await putPerson(p)}catch(e){b.disabled=false;flash(tx('Could not add them. Check the internet connection and try again.'));return}
+    keepPeople([...(PEOPLE.length?PEOPLE:list),p]);await switchTo(p,true)};
+}
+// on a shared phone, ask who it is when the app was away for half an hour
+let lastOn=0;try{lastOn=+localStorage.getItem('tanya-last')||0}catch(e){}
+const longAway=()=>PEOPLE.length>1&&lastOn>0&&Date.now()-lastOn>18e5;
+const stillOn=()=>{lastOn=Date.now();try{localStorage.setItem('tanya-last',lastOn)}catch(e){}};
+setInterval(()=>{if(document.visibilityState==='visible'&&view!=='people')stillOn()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(view!=='people')stillOn()}else if(USER&&SESS&&!USER.nw&&!busy&&longAway())go('people')});
 let needSetup=false;
 
 /* ---------- scheduling ---------- */
@@ -1034,7 +1090,7 @@ async function vChapters(){
     try{
       const r=await fetch(SB+'/rest/v1/content?select=id,words:data->words&id=like.tanya*',{headers:H()});const j=r.ok?await r.json():[];
       j.forEach(x=>{const n=x.id==='tanya41'?41:+x.id.slice(6);chapInfo[n]={words:x.words||(n===41?154:0)}});
-      const q=await fetch(PT+'?select=chapter,lw:data->lw,total:data->total',{headers:await AH()});const p=q.ok?await q.json():[];
+      const q=await fetch(PQ()+'select=chapter,lw:data->lw,total:data->total',{headers:await AH()});const p=q.ok?await q.json():[];
       p.forEach(x=>Object.assign(chapInfo[x.chapter]=chapInfo[x.chapter]||{},{lw:x.lw||0,total:x.total||0}));
     }catch(e){console.log(e)}
     chapInfo[CHAP]=Object.assign(chapInfo[CHAP]||{},{lw:learnedWords(),total:TOTAL});
@@ -1100,14 +1156,15 @@ function vSign(){
 async function signedIn(){
   mainEl.innerHTML='<p>'+tx('Loading…')+'</p>';
   const enter=async n=>{if(n!==CHAP){switchChapter(n);return}document.querySelectorAll('nav.tabs').forEach(x=>x.hidden=false);view='today';needSetup=false;await startUser()};
-  const mine=async()=>{const r=await fetch(PT+'?select=chapter,name:data->>name&order=updated.desc',{headers:await AH()});if(!r.ok)throw new Error('load '+r.status);return r.json()};
+  const mine=async()=>{const r=await fetch(PQ()+'select=chapter,name:data->>name&order=updated.desc',{headers:await AH()});if(!r.ok)throw new Error('load '+r.status);return r.json()};
   const go2=async()=>{
     let rows;try{rows=await mine()}catch(e){if(!SESS){render();return}
       mainEl.innerHTML='<p>'+tx('Could not load your progress. Check the internet connection.')+'</p><button class="btn pri" id="rt">'+tx('Try again')+'</button>';bind('#rt',signedIn);return}
-    if(!rows.length){render();return}
+    if(!USER){try{await loadPeople()}catch(e){}if(PEOPLE.length>1){vPeople();return}}
+    if(!rows.length){if(WHO)USER.nw=1;else USER=null;render();return}
     keepUser(rows[0].name||'');await enter(rows[0].chapter);
   };
-  if(!OLD){await go2();return}
+  if(!OLD||USER){await go2();return}
   const forget=()=>{try{localStorage.removeItem('tanya41-user')}catch(e){}OLD=null};
   mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:24px;color:#ffd768;margin-top:0">${tx('Bring your progress along?')}</h2>
    <p>${tx('This device has progress saved under the name <b>{name}</b>. Is it yours?',{name:esc(OLD.name)})}</p>
@@ -1142,17 +1199,18 @@ function vWelcome(){
    <label for="wn">${tx('Your first name')}</label><input id="wn" maxlength="30" autocomplete="given-name" style="width:100%">
    <div ${Object.keys(VOICES).length?'':'hidden'}><label for="wv">${tx('Pronunciation for listening')}</label><select id="wv" style="width:100%">${Object.entries(VOICES).map(([k,v])=>`<option value="${k}">${esc(vLabel(k,v))}</option>`).join('')}</select></div>
    ${paceHTML()}
-   <button class="btn pri" id="wgo" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">${tx("Let's begin ✨")}</button></div>`;
+   <button class="btn pri" id="wgo" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">${tx("Let's begin ✨")}</button>${USER&&USER.nw?`<button class="btn" id="wback" style="width:100%;margin-top:10px">${tx('Not now, go back')}</button>`:''}</div>`;
   pace();
-  const n=document.getElementById('wn');n.focus();
+  const n=document.getElementById('wn');if(USER&&USER.nw)n.value=USER.name;else n.focus();
+  bind('#wback',()=>switchTo(PEOPLE[0]||{pid:'',name:''}));
   document.getElementById('wc').onchange=e=>{try{localStorage.setItem('tanya-welcome',JSON.stringify({name:n.value,wv:document.getElementById('wv').value,w:document.getElementById('pw').value}))}catch(x){}switchChapter(+e.target.value)};
   try{const pre=JSON.parse(localStorage.getItem('tanya-welcome')||'null');if(pre){n.value=pre.name||'';if(pre.wv)document.getElementById('wv').value=pre.wv;if(pre.w)pace(pre.w);localStorage.removeItem('tanya-welcome')}}catch(x){}
   bind('#wgo',async()=>{const name=n.value.trim();if(!name){n.focus();n.style.borderColor='#d97a6c';return}
     const d=document.getElementById('pd').value,wv=document.getElementById('wv').value;if(!goalOK(d)){flash(tx('Pick a date at least 3 days from now.'));return}
-    keepUser(name);
+    const ren=WHO&&USER.name!==name;keepUser(name);if(ren)putPerson({pid:WHO,name}).catch(()=>{});
     document.querySelectorAll('nav.tabs').forEach(x=>x.hidden=false);
     mainEl.innerHTML='<p>'+tx('Loading…')+'</p>';busy=true;await startUser();busy=false;
-    if(!S.ch||!Object.keys(S.ch).length){S.name=name;S.target=d;S.start=today();S.voice=wv;S.setup=1;needSetup=false;try{localStorage.setItem('tanya-voice-'+USER.id,wv)}catch(x){}save();loadVoice()}
+    if(!S.ch||!Object.keys(S.ch).length){S.name=name;S.target=d;S.start=today();S.voice=wv;S.setup=1;needSetup=false;try{localStorage.setItem('tanya-voice-'+uk(),wv)}catch(x){}save();loadVoice()}
     FX.play('rise');go('today')});
 }
 function setSub(){
@@ -1160,7 +1218,7 @@ function setSub(){
   document.getElementById('sub').textContent=tx('{n} of {total} words · {pct}% · goal {date}',{n:lw,total:TOTAL,pct,date:fmtS(S.target)})+(db?'':' · '+tx('saved on this device'));
 }
 function render(){document.getElementById('cred').hidden=!SESS; // Kehot's licence needs this credit wherever the text shows
-  showLangs(!SESS||!USER);document.body.classList.toggle('wide',!!SESS&&!!USER&&view==='today'&&!needSetup);if(!SESS){vSign();return}if(!USER){vWelcome();return}setSub();shown=dayKey();if(needSetup){vSetup();return}({today:vToday,practice:vPractice,progress:vProgress,text:vText,chapters:vChapters,settings:vSettings})[view]()}
+  showLangs(!SESS||!USER||USER.nw);document.body.classList.toggle('wide',!!SESS&&!!USER&&view==='today'&&!needSetup);if(!SESS){vSign();return}drawWho();if(!USER||USER.nw){vWelcome();return}setSub();shown=dayKey();if(view==='people'){vPeople();return}document.querySelectorAll('nav.tabs').forEach(n=>n.hidden=false);if(needSetup){vSetup();return}({today:vToday,practice:vPractice,progress:vProgress,text:vText,chapters:vChapters,settings:vSettings})[view]()}
 
 /* ---- Today ---- */
 function planToday(){
@@ -1536,6 +1594,10 @@ function vSettings(){
   <p class="note">${db?tx('Saving: synced to your account.'):tx('Saving: this device only right now (offline).')}</p>
   <div id="pkset" hidden></div>
   <button class="btn" id="sw">${tx('Sign out')}</button>`)+
+  sec('people',tx('People'),`
+  <p class="note" style="margin:0 0 10px">${tx('Let the family learn on one device. Each person has their own chapters, lamps, streak and settings.')}</p>
+  ${PEOPLE.map((p,i)=>`<div class="row" style="align-items:center;margin-bottom:8px">${face(p,i)}<span style="flex:1"><bdi>${esc(p.name)}</bdi></span>${p.pid&&p.pid!==WHO?`<button class="btn" data-rm="${i}">${tx('Remove')}</button>`:''}</div>`).join('')}
+  <button class="btn" id="pplb">${tx('Add or switch')}</button>`)+
   sec('share',tx('Share with a friend'),`
   <p class="note" style="margin:0 0 10px">${tx("Sends the app's link with a short message.")}</p>
   <button class="btn" id="shr">${tx('Share Lamplighter')}</button>`)+
@@ -1545,13 +1607,13 @@ function vSettings(){
   <input type="file" id="fbf" accept="image/*" multiple hidden><button class="btn" id="fba">${tx('Add a screenshot')}</button>
   <label style="font-weight:500;margin-top:14px"><input type="checkbox" id="fbl" checked style="min-height:0"> ${tx('Include the words the phone heard last time (text only, never sound)')}</label>
   <p class="note" style="margin:10px 0">${tx("We'll see your name, email and any screenshots, so we can write back.")}</p><button class="btn pri" id="fbs">${tx('Send')}</button>`);
-  const hints=()=>{const H={lang:LANG==='en'?Object.values(LNAMES).join(' · '):LNAMES[LANG],plan:tx('By {date} · {n} new words a day',{date:dateText(new Date(S.target+'T12:00'),{month:'short',day:'numeric',year:'numeric'}),n:quota()}),sound:VOICES[S.voice]?vLabel(S.voice,VOICES[S.voice]):'',me:NAME(),share:tx('Send the link'),fb:tx('Tell us what to fix or add')};
+  const hints=()=>{const H={lang:LANG==='en'?Object.values(LNAMES).join(' · '):LNAMES[LANG],plan:tx('By {date} · {n} new words a day',{date:dateText(new Date(S.target+'T12:00'),{month:'short',day:'numeric',year:'numeric'}),n:quota()}),sound:VOICES[S.voice]?vLabel(S.voice,VOICES[S.voice]):'',me:NAME(),people:PEOPLE.length>1?PEOPLE.map(p=>p.name).join(', '):tx('Add your family'),share:tx('Send the link'),fb:tx('Tell us what to fix or add')};
     for(const k in H){const e=document.getElementById('h-'+k);if(e)e.textContent=H[k]}document.getElementById('tgq').textContent=quota()};
   hints();mainEl.querySelectorAll('details.set').forEach(d=>d.ontoggle=()=>{d.open?SETOPEN.add(d.dataset.s):SETOPEN.delete(d.dataset.s)});
   mainEl.querySelectorAll('[data-lang]').forEach(b=>b.onclick=async()=>{if(b.dataset.lang===LANG)return;clearTimeout(saveT);if(!synced)await push();setLang(b.dataset.lang)});
   const fr=document.getElementById('fr');fr.value=S.fri;
   const sn=document.getElementById('snd');sn.onchange=()=>{FX.on=sn.checked;if(sn.checked)FX.play('chime')};
-  fr.onchange=()=>{S.fri=fr.value;try{localStorage.setItem('tanya-fri-'+USER.id,fr.value)}catch(e){}save();setSub();hints()};
+  fr.onchange=()=>{S.fri=fr.value;try{localStorage.setItem('tanya-fri-'+uk(),fr.value)}catch(e){}save();setSub();hints()};
   const tg=document.getElementById('tg');tg.onchange=()=>{if(!goalOK(tg.value)){if(tg.value&&tg.value>'2000'){flash(tx('Pick a date at least 3 days from now.'));tg.value=S.target}return}{S.target=tg.value;save();setSub();hints()}};
   bind('#knb',()=>{const v=document.getElementById('kn').value;if(v==='')return;const t=today();
     ask(tx('Mark everything through {part} as learned? It will come up for review over the next days.',{part:pName(+v)}),()=>{C.forEach((c,i)=>{if(c.p<=+v&&!S.ch[i])S.ch[i]={d:t,iv:2,e:0,n:0,due:add(t,1+(i%4))}});save();setSub();hints();flash(tx('Marked as known.'))})});
@@ -1570,10 +1632,11 @@ function vSettings(){
     b.disabled=true;b.textContent=tx('Sending…');let e=tx('The message could not be sent. Check the internet connection and try again.'),ok=false,lost=false;const n=shots.length;
     try{const r=await fetch(SB+'/functions/v1/tanya-feedback',{method:'POST',headers:{...await AH(),'Content-Type':'application/json'},body:JSON.stringify({message:m,name:NAME(),images:shots.map(u=>u.split(',')[1]),log:document.getElementById('fbl').checked?HLOG.join('\n'):'',about:'Chapter '+CHAP+' · '+LANG+' · '+navigator.userAgent.slice(0,200)})});ok=r.ok;if(ok&&n)lost=(await r.json().catch(()=>({}))).images!==n;if(r.status===429)e=tx('That is a lot of messages for one day. Please try again tomorrow.')}catch(x){}
     b.disabled=false;b.textContent=tx('Send');if(ok){i.value='';shots.length=0;drawShots()}flash(!ok?e:lost?tx('Your message was saved, but the screenshot did not go through.'):tx('Thank you! Your message was sent.'))});
-  drawPK();
+  drawPK();bind('#pplb',()=>go('people'));
+  mainEl.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const p=PEOPLE[+b.dataset.rm];ask(tx('Remove {name}? Their learning will no longer show on any device.',{name:p.name}),async()=>{try{await putPerson({...p,gone:true});keepPeople(PEOPLE.filter(x=>x.pid!==p.pid));render()}catch(e){flash(tx('They could not be removed. Please try again.'))}},tx('Remove'),true)});
   bind('#sw',()=>ask(tx('Sign out on this device? Your progress stays in your account.'),signOut,tx('Sign out')));
-  const vc=document.getElementById('vc');if(vc){vc.value=VOICES[S.voice]?S.voice:Object.keys(VOICES)[0];vc.onchange=()=>{S.voice=vc.value;hints();try{localStorage.setItem('tanya-voice-'+USER.id,vc.value)}catch(x){}save();loadVoice().then(()=>{if(auOK)play(0,C[0].b)})}}
-  const nm=document.getElementById('nm');if(nm)nm.onchange=()=>{const v=nm.value.trim();if(v){S.name=v;keepUser(v);save();setSub();hints()}};
+  const vc=document.getElementById('vc');if(vc){vc.value=VOICES[S.voice]?S.voice:Object.keys(VOICES)[0];vc.onchange=()=>{S.voice=vc.value;hints();try{localStorage.setItem('tanya-voice-'+uk(),vc.value)}catch(x){}save();loadVoice().then(()=>{if(auOK)play(0,C[0].b)})}}
+  const nm=document.getElementById('nm');if(nm)nm.onchange=()=>{const v=nm.value.trim();if(v){S.name=v;keepUser(v);save();setSub();if(PEOPLE[meAt()])PEOPLE[meAt()].name=v;keepPeople(PEOPLE);drawWho();hints();if(WHO)putPerson({pid:WHO,name:v}).catch(()=>flash(tx('The new name could not be saved. Check the internet connection and try again.')))}};
 }
 // makes a picture small enough to send; redrawing it also drops hidden details such as location
 function shrink(f){return new Promise((yes,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('image'))};
@@ -1582,7 +1645,7 @@ function shrink(f){return new Promise((yes,no)=>{const u=URL.createObjectURL(f),
     URL.revokeObjectURL(u);o.startsWith('data:image/jpeg')&&o.length<1900000?yes(o):no(new Error('image'))};im.src=u})}
 function ask(t,yes,label,danger){const d=document.getElementById('dlg'),y=document.getElementById('dlgY');document.getElementById('dlgT').textContent=t;y.textContent=label||tx('Yes');y.className=danger?'btn':'btn pri';y.style.color=danger?'#c0392b':'';y.style.borderColor=danger?'#c0392b':'';y.onclick=()=>{d.close();yes()};document.getElementById('dlgN').onclick=()=>d.close();d.showModal();document.getElementById('dlgN').focus()}
 
-if(USER&&(CHOSEN||!SESS))startUser();else if(SESS)signedIn();else render(); // no chapter remembered on this device: signedIn opens the one used last
+if(USER&&USER.nw)render();else if(USER&&(CHOSEN||!SESS))startUser();else if(SESS)signedIn();else render(); // no chapter remembered on this device: signedIn opens the one used last
 }
 </script>
 </body></html>
