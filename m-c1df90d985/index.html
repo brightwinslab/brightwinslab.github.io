@@ -541,7 +541,6 @@ function planToday(){
 }
 function vToday(){
   const t=today(),d=S.days[t]||{},dw=dow(t);
-  if(dw===6){main.innerHTML=`<p class="done">Good Shabbos!</p><p>No practice today.</p>`;return}
   const {rev,nw}=planToday();
   const nWords=nw.reduce((s,c)=>s+C[c].b-C[c].a,0);
   const rWords=rev.reduce((s,p)=>{const r=learnedRange(p);return s+(r?r[1]-r[0]:0)},0);
@@ -567,7 +566,7 @@ function vToday(){
   ${nw.length?`<p class="he mid" style="margin:12px 0 0">${esc(W.slice(C[nw[0]].a,Math.min(C[nw[0]].a+8,C[nw[nw.length-1]].b)).map(x=>x.t).join(' '))}…</p>`:''}
   </div>
   <button class="btn pri" id="go" style="width:100%;font-size:18px">Start today's session</button>
-  ${dw===5&&S.fri==='review'?'<p class="note">Friday is a review day: no new words, a bigger review.</p>':''}`;
+  ${dw===5&&S.fri==='review'?'<p class="note">Friday is a review day: no new words, a bigger review.</p>':dw===6?'<p class="note">No new words on Shabbos, only review.</p>':''}`;
   main.innerHTML=h;
   bind('#go',()=>runSession(rev,nw));
 }
