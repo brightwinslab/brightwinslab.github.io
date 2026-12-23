@@ -934,12 +934,25 @@ function align(){
 // its neighbours, clearly fits the text better with the word than without it. So a word written a little wrong, or run into the next one,
 // counts, and a word that was left out does not. Never for לא and the like.
 const FIT={min:.7,gain:.2}; // tuned on 31 real recordings from 4 readers
+// Something was said where the word belongs and half of its sound is there: right. Measured on 8 real readers: asking for less than
+// half gained no right words and let many more wrong ones through.
+const PART=.5;
+const part=(s,t)=>{const a=ashk(t);let v=0;for(const x of [s,respell(s)])for(const y of [t,a]){const p=snd(x),q=snd(y);if(p&&q)v=Math.max(v,1-wlev(p,q)/Math.max(p.length,q.length))}return v};
+// Words our listener often leaves out even when they were said (found by running every chapter and 57 real recordings through it),
+// and words this person has twice said were right after they were dotted. Between two heard words, they count.
+const HARD=new Set(['ביה','רע','אש','האש','בסוד','רלא','מאד','במאד','בכ','עת']);
+const hard=k=>{const w=strip(W[k].t);return HARD.has(w)||!!EAR.h&&EAR.h[w]>=2};
+// an opposite was said there, such as טהור for טמא
+const OPP_IN=(gap,k,e)=>{for(let j=k;j<=e;j++){const t=strip(W[j].t);if(gap.some(s=>{const a=strip(s);return OPP.some(([x,y])=>x.test(a)&&y.test(t)||y.test(a)&&x.test(t))}))return true}return false};
 function nearly(toks,hit,pos){
   const at=k=>k>=cur.alignStart&&hit[k],txt=(a,b,skip)=>{let o='';for(let k=a;k<=b;k++)if(!skip||hit[k])o+=W[k].t.replace(/[^\u0591-\u05C7\u05D0-\u05EA]/g,'');return o};
   for(let k=cur.alignStart;k<pos;k++){
     if(cur.res[k]!=='unc'||hit[k])continue;let e=k;while(e+1<pos&&cur.res[e+1]==='unc'&&!hit[e+1])e++;
     const lo=at(k-1)?k-1:k,hi=e+1;let bad=!at(hi)||lo===k&&k!==cur.alignStart;for(let j=k;j<=e;j++)if(cur.res[j+'h']||/^[ושכ]?(לא|אל|אינ|בלי|בלתי)$/.test(strip(W[j].t)))bad=true;
-    if(!bad){const said=toks.slice(lo<k?hit[lo]-1:0,hit[hi]).join(''),v=sim(said,txt(lo,hi));if(v>=FIT.min&&v-sim(said,txt(lo,hi,1))>=FIT.gain)for(let j=k;j<=e;j++)cur.res[j]='ok'}
+    if(!bad){const gap=toks.slice(lo<k?hit[lo]:0,hit[hi]-1);if(OPP_IN(gap,k,e)){k=e;continue}const said=toks.slice(lo<k?hit[lo]-1:0,hit[hi]).join(''),v=sim(said,txt(lo,hi));if(v>=FIT.min&&v-sim(said,txt(lo,hi,1))>=FIT.gain)for(let j=k;j<=e;j++)cur.res[j]='ok';
+      else{const g=gap.join('');
+        if(g&&gap.length<=e-k+3&&part(g,txt(k,e))>=PART)for(let j=k;j<=e;j++)cur.res[j]='ok';
+        else if(k===e&&hard(k))cur.res[k]='ok'}}
     k=e}
 }
 function rebase(){ // after a button press, line up only what is said from here on
@@ -970,6 +983,7 @@ function help(){
 }
 function saidIt(){ // the recognizer missed them, the person didn't
   const c=cur;if(!c||!c.finished||!c.unheard.length)return;const touched=new Set();if(c.done||c.sess)learnFrom(heardWords().map(asHeb),c.a,c.b,new Set(c.unheard));
+  EAR.h=EAR.h||{};c.unheard.forEach(k=>{const w=strip(W[k].t);if(!/^[ושכ]?(לא|אל|אינ|בלי|בלתי)$/.test(w))EAR.h[w]=(EAR.h[w]||0)+1});saveEar();
   c.unheard.forEach(k=>{c.res[k]='ok';touched.add(W[k].c);c.cnt.unc--});c.unheard=[];
   touched.forEach(ci=>{let e=0;for(let k=Math.max(c.a,C[ci].a);k<Math.min(c.b,C[ci].b);k++)e+=c.res[k]==='miss'?1:c.res[k]==='unc'?.34:0;c.errs[ci]=e;
     if(c.pre[ci]&&S.ch[ci]){S.ch[ci]={...c.pre[ci]};grade({[ci]:e},c.aided||c.hint==='fl')}else if(S.ch[ci])S.ch[ci].e=e});
