@@ -26,7 +26,7 @@ let LPREF='auto';try{LPREF=localStorage.getItem('tanya-lang')||'';
 const LANG=['en','he','yi','xx'].includes(LPREF)?LPREF:(()=>{for(const l of navigator.languages||[navigator.language]){const c=String(l||'').slice(0,2).toLowerCase();if(c==='en')break;if(c==='he'||c==='iw')return'he';if(c==='yi'||c==='ji')return'yi'}return'en'})();
 const RTL=LANG==='he'||LANG==='yi',LNAMES={en:'English',he:'עברית',yi:'אידיש'};
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=9"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=10"><\/script>');
 const tx=(s,v)=>{let o=(window.TXT&&TXT[s])||s;if(v)o=o.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m);return LANG==='xx'?'⟦'+o+'⟧':o};
 const tn=(n,one,many,v)=>tx(n===1?one:many,{n,...v});
 function setLang(c){try{localStorage.setItem('tanya-lang',c)}catch(e){}location.reload()}
@@ -194,7 +194,7 @@ label{display:block;margin:10px 0 4px;font-weight:500}
 input,select,textarea{font:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:44px}
 #who{margin-inline-start:auto;flex:none;background:none;border:0;color:#fff;padding:2px 0;min-width:48px;max-width:84px;display:flex;flex-direction:column;align-items:center;gap:2px}#who[hidden],body.sess #who{display:none}#who small{font-size:12px;line-height:1.2;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .face{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 20px Rubik,sans-serif;color:#fff}#who .face{width:34px;height:34px;font-size:16px;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
-dialog{border:0;border-radius:18px;padding:20px;max-width:420px;background:var(--card);color:var(--ink)}
+dialog{border:0;border-radius:18px;padding:20px;max-width:min(420px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(5,10,30,.5)}
 .card,#slot>*{animation:fade .35s ease-out}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -236,6 +236,7 @@ h2:focus{outline:none}
 </nav>
 <canvas id="fx"></canvas>
 <div class="msg" id="msg" role="status" aria-live="polite"></div>
+<dialog id="tip" aria-labelledby="tipT"><p id="tipT" style="font-size:19px;line-height:1.5;margin-top:0"></p><button class="btn pri" id="tipY" style="width:100%"></button></dialog>
 <dialog id="dlg" aria-labelledby="dlgT"><p id="dlgT"></p><div class="row"><button class="btn pri" id="dlgY">Yes</button><button class="btn" id="dlgN" data-t="Cancel">Cancel</button></div></dialog>
 <script>
 /* ---------- private loader: content and progress sit in Supabase behind the code in the link ---------- */
@@ -985,9 +986,22 @@ function drawMic(){
   const ok=dict&&dictHe; m.hidden=!ok;
   m.classList.toggle('on',listening); m.textContent=listening?tx('Listening… tap to stop'):tx('🎤 Say it');
 }
+// The first time someone taps "Say it", and after two weeks without it: a short spoken tip, with the words on screen. The recording is in English,
+// so the other languages show the words alone. When it ends, listening starts by itself; an iPhone needs a tap for that.
+function micTip(){
+  const key='tanya-mic-'+uk();let last=0;try{last=+localStorage.getItem(key)||0;localStorage.setItem(key,Date.now())}catch(e){return false}
+  if(Date.now()-last<14*864e5)return false;
+  stopAudio();const d=document.getElementById('tip'),y=document.getElementById('tipY'),T=cur,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
+  document.getElementById('tipT').textContent=tx('Say each word slowly and clearly. The phone understands an Israeli accent best. If it keeps missing your words, no problem. Just tap “Knew this phrase” and keep going.');
+  let a=null;const go=()=>{d.close();if(cur===T&&!T.finished&&!listening)toggleMic()};
+  y.textContent=tx('Start');y.onclick=go;d.onclose=()=>{if(a){a.onended=null;a.pause()}};
+  if(LANG==='en'&&FX.on){a=new Audio('mic-tip-en.mp3');y.textContent=tx('Skip and start');a.onended=()=>{if(ios)y.textContent=tx('Start');else go()};const no=()=>{y.textContent=tx('Start')};a.onerror=no;const p=a.play();if(p)p.catch(no)}
+  d.showModal();return true;
+}
 function toggleMic(){
   if(!dict)return;
   if(listening){dict.stop().catch(()=>{});return}
+  if(micTip())return;
   stopAudio(); cur.lastMove=Date.now();cur.ding=1;FX.wake();
   dict.start().catch(()=>{drawMic()});
 }
@@ -1064,7 +1078,7 @@ let view='today';
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{FX.play('tap');go(b.dataset.v)});
 function go(v){
   if(listening&&dict)dict.stop().catch(()=>{});
-  busy=false;cur=null;view=v;stopAudio();document.body.classList.remove('sess');document.querySelectorAll('.toast').forEach(t=>t.remove());
+  busy=false;cur=null;view=v;stopAudio();{const d=document.getElementById('tip');if(d.open)d.close()}document.body.classList.remove('sess');document.querySelectorAll('.toast').forEach(t=>t.remove());
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   render();scrollTo({top:0});
 }
