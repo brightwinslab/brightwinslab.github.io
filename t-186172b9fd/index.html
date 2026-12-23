@@ -26,7 +26,7 @@ let LPREF='auto';try{LPREF=localStorage.getItem('tanya-lang')||'';
 const LANG=['en','he','yi','xx'].includes(LPREF)?LPREF:(()=>{for(const l of navigator.languages||[navigator.language]){const c=String(l||'').slice(0,2).toLowerCase();if(c==='en')break;if(c==='he'||c==='iw')return'he';if(c==='yi'||c==='ji')return'yi'}return'en'})();
 const RTL=LANG==='he'||LANG==='yi',LNAMES={en:'English',he:'עברית',yi:'אידיש'};
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=5"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=6"><\/script>');
 const tx=(s,v)=>{let o=(window.TXT&&TXT[s])||s;if(v)o=o.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m);return LANG==='xx'?'⟦'+o+'⟧':o};
 const tn=(n,one,many,v)=>tx(n===1?one:many,{n,...v});
 function setLang(c){try{localStorage.setItem('tanya-lang',c)}catch(e){}location.reload()}
@@ -57,7 +57,6 @@ body.sess #slot{display:flex;flex-direction:column;min-height:calc(100vh - 150px
 .midc{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 0}.midc>*{margin-top:0}
 .midc .he{text-align:center;text-wrap:balance}.midc #words.long{text-align:right;text-wrap:wrap}.midc .reps{justify-content:center}.midc .note{text-align:center}
 .stage .midc .big{font-size:clamp(32px,9vw,52px)}
-.wd.nxt.hid{background:#4A5CB4}
 .acts.tight{padding:16px 14px calc(10px + env(safe-area-inset-bottom))}.say1{display:flex;gap:8px}.say1 .mic{flex:1;width:auto;min-width:0;min-height:52px;padding:6px 8px;font-size:17px;line-height:1.2}.say1 .mini{flex:0 0 60px;min-height:52px;padding:4px 2px;font-size:12.5px;line-height:1.3;white-space:pre-line;text-align:center}.say1:has(.mic[hidden]) .mini{flex:1}.acts .self2 .btn{min-height:44px;padding:6px 8px;border-width:1.5px;font-size:15px}
 .self2{flex-wrap:nowrap!important}.self2 .btn{flex:1 1 auto;padding-left:8px;padding-right:8px;white-space:nowrap;border-color:#E0B24A;border-width:2px;font-weight:700}
 .acts{position:sticky;bottom:0;z-index:5;display:grid;gap:10px;margin:8px -18px 0;padding:20px 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(13,21,54,0),#0d1536 18px);border-radius:0 0 24px 24px}
@@ -116,6 +115,7 @@ h3{margin:16px 0 6px;font-size:16px;font-weight:700}
 .wd.fl{color:var(--mute)}
 .ctx{color:var(--mute);font-size:.8em}
 .one .wd.hid{opacity:.35}.one .wd.now.hid{opacity:1;box-shadow:0 0 0 2px var(--gold)}.one.wait .wd.now.hid{opacity:.35;box-shadow:none}
+.wd.nxt.hid,.one .wd.now.hid{background:#DCA93F;box-shadow:inset 0 -2px 0 #A87718}.wd.cur.nxt.hid,.one .wd.cur.now.hid{background:#FFD768;box-shadow:0 0 0 2px #FFF1C4}.one.wait .wd.now.hid{opacity:.45}.wd.nxt.fl,.one .wd.now.fl{color:#FFD768}
 .wd.pop{animation:glint .5s ease-out}
 @keyframes glint{0%{transform:translateY(0)}35%{transform:translateY(-6px);box-shadow:0 0 0 3px var(--glint)}100%{transform:none;box-shadow:0 0 0 0 transparent}}
 .wd.miss.pop{animation:wob .4s}
@@ -628,7 +628,7 @@ function leftToday(){ // today's share, less what was already learned today
   return Math.max(0,share-done);
 }
 const goalOK=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d>=add(today(),3)&&d<=add(today(),3650);
-const pName=i=>P[i].ot==='הגהה'?tx('Haghah (note)'):tx('Paragraph {n}',{n:P.slice(0,i+1).filter(p=>p.ot!=='הגהה').length});
+const pName=i=>P[i].ot==='הגהה'?tx('Haghah (note)'):tx('Section {n}',{n:P.slice(0,i+1).filter(p=>p.ot!=='הגהה').length});
 const isHag=ci=>P[C[ci].p].ot==='הגהה';
 function newChunksFor(q){
   const out=[];let w=0;
@@ -1249,7 +1249,7 @@ function runSession(rev,nw,fixes=[]){
     const nW=nw.reduce((s,c)=>s+C[c].b-C[c].a,0),all=nextNewChunk()<0;
     // paragraphs finished just now, and something to say to a person today
     const newP=[...new Set(nw.map(c=>C[c].p))].filter(p=>C.every((c,ci)=>c.p!==p||learned(ci)));
-    const frames=newP.map(p=>`<div class="gframe"><svg aria-hidden="true"><rect x="2" y="2" style="width:calc(100% - 4px);height:calc(100% - 4px)" rx="14" pathLength="1"/><rect x="8" y="8" style="width:calc(100% - 16px);height:calc(100% - 16px)" rx="9" pathLength="1"/></svg><b style="color:#ffd768">${tx('You finished a whole paragraph')}</b><p class="he mid" style="text-align:center;margin:6px 0 0">${esc(words(P[p].a,Math.min(P[p].a+5,P[p].b)))}…</p></div>`).join('');
+    const frames=newP.map(p=>`<div class="gframe"><svg aria-hidden="true"><rect x="2" y="2" style="width:calc(100% - 4px);height:calc(100% - 4px)" rx="14" pathLength="1"/><rect x="8" y="8" style="width:calc(100% - 16px);height:calc(100% - 16px)" rx="9" pathLength="1"/></svg><b style="color:#ffd768">${tx('You finished a whole section')}</b><p class="he mid" style="text-align:center;margin:6px 0 0">${esc(words(P[p].a,Math.min(P[p].a+5,P[p].b)))}…</p></div>`).join('');
     const said=Object.keys(S.fh||{}).some(k=>ds(new Date(+k))===today());
     const ask1=said?'':`<div class="card" style="text-align:start"><b>${tx('Say it to someone today')}</b><p style="margin:6px 0 10px">${nw.length?tx("Hand someone the phone and say today's words to them by heart."):tx('Hand someone the phone and say a part of the chapter to them by heart.')}</p><button class="btn" id="fh" style="width:100%">${tx('🗣️ Say it to someone')}</button></div>`;
     const btns=ask1+`<div class="row" style="justify-content:center;margin-top:16px"><button class="btn pri" id="home">${tx('Back to Today')}</button><button class="btn" id="pr">${tx('See progress')}</button></div>`;
@@ -1465,7 +1465,7 @@ function vProgress(){
    ${strong?`<div><b>${strong}</b><span>${tx('words you know well')}</span></div>`:''}
    <div><b>${fmtS(projected())}</b><span>${tx('projected finish · goal {date}',{date:fmtS(S.target)})}</span></div>
   </div>
-  ${mwList.length?`<h3>${tx('Words you miss most')}</h3><div class="miss-list">${mwList.map(([k,v])=>`<button data-mw="${k}">${esc(W[k].t.replace(/[,.:;–]/g,'').trim())} <small dir="ltr">×${v.n}</small></button>`).join('')}</div><p class="note" style="margin:8px 0 0">${tx('Tap a word to practice its paragraph. Words you miss are underlined when you read.')}</p>`:''}
+  ${mwList.length?`<h3>${tx('Words you miss most')}</h3><div class="miss-list">${mwList.map(([k,v])=>`<button data-mw="${k}">${esc(W[k].t.replace(/[,.:;–]/g,'').trim())} <small dir="ltr">×${v.n}</small></button>`).join('')}</div><p class="note" style="margin:8px 0 0">${tx('Tap a word to practice its section. Words you miss are underlined when you read.')}</p>`:''}
   <h3>${tx('The path to the crown')}</h3>
   <div class="card path">${pathSVG()}${LEG}</div>
   ${daysWith>=3?`<h3>${tx('Minutes practiced, last 2 weeks')}</h3>
@@ -1500,7 +1500,7 @@ function scheduleHTML(){
 
 /* ---- Text ---- */
 function vText(){
-  let h=`<h2>תניא · פרק ${HEB[CHAP]}</h2><p class="note">${tx('Tap a paragraph to practice it. Grey is not learned yet, shaded is new or still settling, red needs review, and plain is solid. Source: Kehot edition (via Sefaria).')}</p><p><button class="btn" id="prn">${tx('🖨 Print this chapter')}</button></p><p class="note">${tx('Two versions print: the full text, and first letters only.')}</p>`;
+  let h=`<h2>תניא · פרק ${HEB[CHAP]}</h2><p class="note">${tx('Tap a section to practice it. The sections are only for learning; the printed Tanya has no such breaks. Grey is not learned yet, shaded is new or still settling, red needs review, and plain is solid. Source: Kehot edition (via Sefaria).')}</p><p><button class="btn" id="prn">${tx('🖨 Print this chapter')}</button></p><p class="note">${tx('Two versions print: the full text, and first letters only.')}</p>`;
   P.forEach((p,i)=>{h+=`<div class="para he mid" data-p="${i}" role="button" tabindex="0">${p.ot==='הגהה'?'<span class="tag">הגהה</span> ':''}${W.slice(p.a,p.b).map((w,j)=>{const l=level(w.c),w0=p.a+j;return `<span class="${missed(w.c)?'s9':l===0?'s0':l===1?'s1':l===2?'s2':''}${weak(w0)?' weak':''}">${esc(w.t)}</span>`}).join(' ')}</div>`});
   mainEl.innerHTML=h;bind('#prn',printSheets);
   mainEl.querySelectorAll('[data-p]').forEach(e=>{e.onclick=()=>{pendingRange='p:'+e.dataset.p;go('practice')};e.onkeydown=k=>{if(k.key==='Enter')e.onclick()}});
@@ -1517,7 +1517,7 @@ function vSettings(){
   <p class="note">${tx('{n} new words a day keeps you on schedule.',{n:`<span id="tgq">${quota()}</span>`})}</p>
   <label for="fr">${tx('Fridays')}</label><select id="fr"><option value="review">${tx('Review only')}</option><option value="learn">${tx('New words too')}</option></select>
   <label for="kn">${tx('I already know it through…')}</label>
-  <div class="row"><select id="kn" style="flex:1 1 170px"><option value="">${tx('(choose a paragraph)')}</option>${popts}</select><button class="btn" id="knb">${tx('Mark as known')}</button></div>
+  <div class="row"><select id="kn" style="flex:1 1 170px"><option value="">${tx('(choose a section)')}</option>${popts}</select><button class="btn" id="knb">${tx('Mark as known')}</button></div>
   <h3 style="margin-top:22px">${tx('Start this chapter over')}</h3>
   <button class="btn" id="rs">${tx("Erase this chapter's progress")}</button>`)+
   sec('sound',tx('Voice and sounds'),`
