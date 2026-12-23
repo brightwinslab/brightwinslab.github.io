@@ -47,6 +47,7 @@ h3{margin:14px 0 6px;font-size:17px}
 .wd.ok{background:var(--good)}
 .wd.unc{background:var(--warn)}
 .wd.miss{background:var(--bad)}
+.one .wd.hid{opacity:.35}.one .wd.now.hid{opacity:1;box-shadow:0 0 0 2px var(--acc)}.one.wait .wd.now.hid{opacity:.35;box-shadow:none}
 .wd.hid{color:transparent;background:var(--slot);user-select:none}
 .wd.fl{color:var(--mute)}
 .ctx{color:var(--mute);font-size:.8em}
@@ -167,15 +168,44 @@ const FX=(()=>{
 })();
 document.addEventListener('pointerdown',()=>{try{FX.play('')}catch(e){}},{once:true});
 /* Chrome's own speech recognition, Hebrew */
+// Android: one short session per stretch of speech, each with a new recognizer. In its continuous mode the phone goes quiet or changes language after a pause.
+const HLOG=[];const hlog=(k,x)=>{HLOG.push((Date.now()/1000%10000).toFixed(1)+' '+k+(x?' '+String(x).slice(0,140):''));if(HLOG.length>140)HLOG.shift()}; // text only; stays on this device
 const WSDICT=(()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;
-  let rec=null,want=false,P=[],F=[],S=[];const st=(state,reason)=>S.forEach(f=>f({state,reason}));
-  const mk=()=>{rec=new R();rec.lang='he-IL';rec.continuous=true;rec.interimResults=true;
-    rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)F.forEach(f=>f({text:' '+t}));else interim+=t}P.forEach(f=>f({text:interim}))};
-    rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;st('idle','not_granted')}};
-    rec.onend=()=>{P.forEach(f=>f({text:''}));if(want){setTimeout(()=>{if(!want)return;try{rec.start()}catch(e){try{mk();rec.start()}catch(e2){want=false;st('idle','upstream_error')}}},120)}else st('idle','stopped')};};
-  return{start(){want=true;if(!rec)mk();try{rec.start()}catch(e){}st('listening');return Promise.resolve()},
-    async stop(){want=false;try{rec&&rec.stop()}catch(e){}},active:()=>want,
-    onPartial:f=>{P.push(f)},onFinal:f=>{F.push(f)},onState:f=>{S.push(f)}};
+  const droid=/Android/i.test(navigator.userAgent),TAGS=['he-IL','iw-IL'];
+  let rec=null,want=false,P=[],F=[],S=[],V=[],G=[],cut=0,sp=0,fails=0,t0=0,seen=0,grew=0,size=0,ending=0,tag=0,retry=null;const st=(state,reason)=>S.forEach(f=>f({state,reason}));
+  const drop=()=>{const o=rec;rec=null;if(o)try{o.abort()}catch(e){}};
+  const halt=reason=>{want=false;clearTimeout(retry);drop();hlog('off',reason);st('idle',reason)};
+  const again=ms=>{clearTimeout(retry);if(!want)return;if(fails>=5){halt('failed');return}retry=setTimeout(()=>{if(want)open()},ms)};
+  const close=()=>F.forEach(f=>f({})),gap=()=>G.forEach(f=>f(false));
+  function open(){
+    drop();const me=rec=new R();let english=false,done=false,got=false;me.lang=TAGS[tag];me.continuous=!droid;me.interimResults=true;try{me.maxAlternatives=5}catch(e){}
+    t0=seen=Date.now();grew=size=ending=sp=cut=0;
+    const ready=()=>G.forEach(f=>f(true));
+    // speech the phone heard but wrote nothing for: tell the app how long it was
+    const vague=ms=>{if(ms>700)V.forEach(f=>f(ms))};
+    const live=f=>e=>{if(rec===me){seen=Date.now();f(e)}};
+    me.onstart=live(()=>{t0=Date.now();hlog('start',me.lang);setTimeout(()=>{if(rec===me&&!ending)ready()},400)});me.onaudiostart=live(()=>{hlog('audiostart');if(!ending)ready()});me.onspeechstart=live(()=>{hlog('speechstart');sp=Date.now()});me.onspeechend=live(()=>{hlog('speechend');if(!got&&sp){vague(Date.now()-sp);sp=0}});for(const k of ['soundstart','nomatch'])me['on'+k]=live(()=>hlog(k));
+    me.onresult=live(e=>{fails=0;let parts=[],fin=false;for(let i=0;i<e.results.length;i++){const alts=[...e.results[i]].map(a=>(a.transcript||'').trim()).filter(Boolean);if(!alts.length)continue;fin=e.results[i].isFinal;const t=api.pick?api.pick(alts):alts[0];
+      const prev=parts.join(' '),last=parts[parts.length-1]||'',x=last.split(/\s+/),y=t.split(/\s+/);
+      if(prev&&t.startsWith(prev))parts=[t];else if(last&&y.length>=x.length&&x.length>1&&x[0]===y[0]&&x[1]===y[1])parts[parts.length-1]=t;else parts.push(t)}
+      const text=parts.join(' ');if(!text)return;if(sp){vague(Date.now()-sp-1300);sp=0}got=true;const len=text.replace(/\s/g,'').length;if(len>size){size=len;grew=Date.now();if(cut)cut=Date.now()}english=/[a-z]{2}/i.test(parts[parts.length-1]);hlog(fin?'final':'heard',text.slice(-130));P.forEach(f=>f({text}))});
+    me.onerror=live(e=>{hlog('error',e.error);if(e.error==='not-allowed'||e.error==='service-not-allowed')halt('not_granted');else if(e.error==='audio-capture')halt('failed');
+      else if(e.error==='language-not-supported'){tag=1-tag;fails++}else if(e.error!=='no-speech'&&e.error!=='aborted')fails++});
+    me.onend=live(()=>{if(done)return;done=true;hlog('end');rec=null;close();if(!want){st('idle','stopped');return}
+      if(english)tag=1-tag;if(!got&&Date.now()-t0<400)fails++;again(fails?300*fails:0)});
+    try{me.start()}catch(e){hlog('throw',e.name);fails++;rec=null;again(300*fails)}
+  }
+  // Once Android has written a few words and there is a pause, it often keeps listening but writes nothing more. So close that stretch at the
+  // first pause and open a new one. stop() comes first, so that the phone lets go of the microphone properly; if it does not answer, drop it.
+  setInterval(()=>{if(!want||!rec)return;const now=Date.now();
+    if(ending){if(now-ending>900){hlog('no answer, dropped');close();drop();again(150)}return}
+    if(cut&&now-cut>450){hlog('phrase done');ending=now;gap();try{rec.stop()}catch(e){ending=1}return}
+    if(droid&&grew&&now-grew>1700){hlog('pause, new stretch');ending=now;gap();try{rec.stop()}catch(e){ending=1}return}
+    if(now-Math.max(seen,t0)>(droid?6000:20000)){hlog('silent, starting over');ending=now;try{rec.stop()}catch(e){ending=1}}},150);
+  const api={start(){want=true;fails=0;clearTimeout(retry);open();st('listening');return Promise.resolve()},
+    async stop(){if(!want&&!rec)return;want=false;clearTimeout(retry);const o=rec;if(!o){st('idle','stopped');return}try{o.stop()}catch(e){}setTimeout(()=>{if(rec===o&&!want){drop();close();st('idle','stopped')}},1500)},active:()=>want,
+    onPartial:f=>{P.push(f)},onFinal:f=>{F.push(f)},onVague:f=>{V.push(f)},onReady:f=>{G.push(f)},byPhrase:droid,phraseDone(){if(droid&&rec&&!ending)cut=Date.now()},onState:f=>{S.push(f)}};
+  return api;
 })();
 (async()=>{
   const box=document.getElementById('boot');
@@ -338,82 +368,162 @@ function speak(text){
 }
 
 /* ---------- speech: listening ---------- */
-let dict=null,dictHe=true;
-Promise.resolve(WSDICT).then(d=>{dict=d;if(d){d.onPartial(({text})=>onHeard(text,false));d.onFinal(({text})=>onHeard(text,true));d.onState(({state,reason})=>{listening=state!=='idle';if(reason==='unavailable')dictHe=false;drawMic()})} if(cur)drawMic()}).catch(()=>{});
-let listening=false;
-
+let dict=null,dictHe=true,listening=false;
+// of the recognizer's guesses, take the one with the most words from the part being said now
+const pickAlt=alts=>{if(alts.length<2||!cur)return alts[0];const near=[];for(let k=Math.max(cur.a,cur.pos-15);k<Math.min(cur.b,cur.pos+25);k++)near.push(W[k].t);
+  let best=alts[0],bs=-1;alts.forEach((a,i)=>{const t=a.split(/\s+/);let v=0;t.map(asHeb).forEach(x=>{let m=0;for(const w of near)if(!lenient(w))m=Math.max(m,match(x,w));v+=m});v=v-.2*Math.max(0,t.length-v)-.01*i;if(v>bs){bs=v;best=a}});return best};
+Promise.resolve(WSDICT).then(d=>{dict=d;if(d){d.pick=pickAlt;d.onPartial(({text})=>onHeard(text,false));d.onFinal(({text})=>onHeard(text,true));d.onVague(onVague);d.onReady(on=>{if(cur&&!cur.finished&&cur.ready!==on){cur.ready=on;paintWords();if(on&&cur.buzz){cur.buzz=0;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}}});d.onState(({state,reason})=>{listening=state!=='idle';if(cur)cur.ready=!listening;if(cur&&!cur.finished)paintWords();if(reason==='unavailable')dictHe=false;drawMic();
+  if(reason==='not_granted'||reason==='failed'||reason==='upstream_error'){flash(reason==='not_granted'?'The microphone is blocked. Allow it for this site in your browser settings, or check yourself with the buttons.':'Listening is not working right now. Check yourself with the buttons, or try again later.');}})} if(cur)drawMic()}).catch(()=>{});
 const strip=s=>s.replace(/[\u0591-\u05C7]/g,'').replace(/[^\u05D0-\u05EA]/g,'').replace(/[ךםןףץ]/g,c=>({ך:'כ',ם:'מ',ן:'נ',ף:'פ',ץ:'צ'}[c]));
-const skel=s=>{const x=strip(s);return x.length<=1?x:x[0]+x.slice(1).replace(/[ויא]/g,'').replace(/ה$/,'')};
 const lenient=t=>/[״׳]/.test(t)||/כולי/.test(t.replace(/[\u0591-\u05C7]/g,''));
 const first=t=>{const m=t.match(/[\u05D0-\u05EA][\u0591-\u05C7]*/);return m?m[0]:t[0]};
-function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]}
-// sound classes: ignore vowels/silent letters, group letters that sound alike (incl. Ashkenazi tav = s)
 const SC={ב:'B',ו:'',פ:'P',ג:'G',ד:'D',ז:'Z',ח:'K',כ:'K',ק:'K',ט:'T',ת:'T',ס:'S',ש:'S',צ:'C',ל:'L',מ:'M',נ:'N',ר:'R',א:'',ה:'',ע:'',י:''};
-const snd=s=>{const x=strip(s);let o='';for(const c of x){const v=SC[c];if(v===undefined)continue;if(v&&o[o.length-1]!==v)o+=v}return o};
+const sndMemo=new Map();
+// one spelling for the Name and words built on it: אלהים and אלקים, אלהית and אלוקית
+const snd=s=>{let o=sndMemo.get(s);if(o===undefined){if(sndMemo.size>20000)sndMemo.clear();sndMemo.set(s,o=snd0(s))}return o};
+const snd0=s=>{const x=strip(s).replace(/אלו?ק(?=[יו])/g,'אלה');let o='';for(const c of x){const v=SC[c];if(v===undefined)continue;if(v&&o[o.length-1]!==v)o+=v}return o};
 const near={TS:.3,ST:.3,SZ:.4,ZS:.4,CS:.4,SC:.4,TD:.5,DT:.5,BP:.4,PB:.4,KG:.5,GK:.5,MN:.5,NM:.5,BV:.3};
-function wlev(a,b){const m=a.length,n=b.length;let p=[];for(let j=0;j<=n;j++)p[j]=j;for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++){const x=a[i-1],y=b[j-1];q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(x===y?0:(near[x+y]??1)))}p=q}return p[n]}
+// letters the recognizer drops or adds easily: a soft ב written as ו
+const drop=c=>c==='B'?.4:1;
+function wlev(a,b){const m=a.length,n=b.length;let p=[0];for(let j=1;j<=n;j++)p[j]=p[j-1]+drop(b[j-1]);for(let i=1;i<=m;i++){const q=[p[0]+drop(a[i-1])];for(let j=1;j<=n;j++){const x=a[i-1],y=b[j-1];q[j]=Math.min(p[j]+drop(x),q[j-1]+drop(y),p[j-1]+(x===y?0:(near[x+y]??1)))}p=q}return p[n]}
+// Chrome sometimes writes a spoken number as digits
+const DIG={1:['אחד','אחת'],2:['שני','שתי','שניים','שתיים'],3:['שלוש','שלושה','תלת'],4:['ארבע','ארבעה'],5:['חמש','חמישה'],6:['שש','שישה'],7:['שבע','שבעה'],8:['שמונה'],9:['תשע','תשעה'],10:['עשר','עשרה','עשרת'],100:['מאה'],248:['רמ'],365:['שסה'],613:['תריג']};
+// opposites that sound close to the matcher; one is never accepted for the other
+const OPP=[[/^[והבלמשכד]*אי?סור(ה|ות|ימ|י|יה)?$/,/^[והבלמשכד]*(מותר|היתר)(ת|ות|ימ|י|יה)?$/]];
 function sim(spoken,target){
   if(lenient(target))return 1;
   const a=snd(spoken),b=snd(target);
   if(!b)return strip(spoken)===strip(target)?1:0;
   if(!a)return 0;
   if(a===b)return 1;
+  if(OPP.some(([x,y])=>x.test(strip(spoken))&&y.test(strip(target))||y.test(strip(spoken))&&x.test(strip(target))))return 0;
   let best=1-wlev(a,b)/Math.max(a.length,b.length);
-  // the recognizer may add or drop a leading prefix letter, but the rest must then sound the same (else מותר passes for אסור)
+  // a dropped or added prefix letter (ב, ל, מ, ש…) is forgiven only when the rest of the word sounds the same
   const x=strip(spoken),y=strip(target),px=/^[והבלשמכ]/;
-  if(px.test(y)&&y.length>2&&snd(y.slice(1))===a)best=Math.max(best,.8);
-  if(px.test(x)&&x.length>2&&snd(x.slice(1))===b)best=Math.max(best,.8);
+  if(px.test(y)&&y.length>2&&snd(y.slice(1))===a||px.test(x)&&x.length>2&&snd(x.slice(1))===b)best=Math.max(best,.8);
   return best;
 }
-const same=(s,t)=>sim(s,t)>=0.7;
+const simMemo=new Map();
+function match(s,t){ // 0 = not the same word, up to 1 = clearly the same
+  const x=snd(s).length,y=snd(t).length;if(x&&y&&Math.min(x,y)<.4*Math.max(x,y)&&!lenient(t)&&!/^\d/.test(s))return 0;
+  const k=s+' '+t;let v=simMemo.get(k);if(v!==undefined)return v;
+  const d=s.match(/^(\d+)/);v=d?Math.max(0,...(DIG[d[1]]||[]).map(x=>sim(x,t))):sim(s,t);
+  if(!snd(t)&&v<1&&!snd(s)&&strip(s)&&!lenient(t))v=.7; // הוא, היא, או: nothing but vowels to go by
+  if(v<.7)v=0;
+  if(simMemo.size>40000)simMemo.clear();simMemo.set(k,v);return v}
 
 /* ---------- test engine ---------- */
 let cur=null,busy=false;
 // cur: {a,b,pos,res:{}, hint:'fl'|'blank', show:bool, onDone, startPos, committed:{pos,res}}
 function startTest(a,b,opts={}){
-  cur={a,b,pos:a,res:{},hint:opts.hint||'blank',onDone:opts.onDone,title:opts.title||'',ctx:opts.ctx,fix:!!opts.fix,heard:'',lastMove:Date.now(),helpLvl:0,partialPos:a,partialRes:{}};
+  cur={a,b,pos:a,alignStart:a,tokBase:0,done:'',sess:'',res:{},hint:opts.hint||'blank',onDone:opts.onDone,title:opts.title||'',ctx:opts.ctx,fix:!!opts.fix,regrade:opts.regrade,heard:'',lastMove:Date.now(),helpLvl:0,partialPos:a,partialRes:{},pieces:pieces(a,b),ready:true};
   drawTest();
 }
-function mark(k,r){cur.res[k]=r}
-function advanceTo(k,r){ // mark words from pos..k-1 unclear (skipped), k as r
-  for(let i=cur.pos;i<k;i++)if(!cur.res[i])cur.res[i]='unc';
-  cur.res[k]=r; cur.pos=k+1; cur.lastMove=Date.now(); cur.helpLvl=0;
+// On Android the app listens to one short piece at a time: up to about six words, cut at the text's own phrases and commas.
+function pieces(a,b){
+  const out=[];for(const c of C){const x=Math.max(a,c.a),y=Math.min(b,c.b);if(x>=y)continue;const n=y-x;
+    if(n>6){let m=x+Math.ceil(n/2);for(const d of [0,-1,1])if(/[,.:;–]["״”]?$/.test(W[m+d-1].t)){m+=d;break}out.push(m)}
+    if(n<3&&out.length&&out[out.length-1]===x&&x-(out[out.length-2]||a)<4)out.pop();
+    out.push(y)}
+  return out;
 }
-function feed(tokens,commit){
-  let pos=cur.pos,miss=0; const res={};
-  const matchAt=(t,p)=>{ // which word (p..p+LA) does spoken token t match?
-    const tk=tokens[t],two=t+1<tokens.length?tk+tokens[t+1]:null;
-    for(let k=0;k<12&&p+k<cur.b;k++){const w=W[p+k].t;
-      if(same(tk,w))return[k,false];
-      if(two&&same(two,w)&&snd(tk).length<snd(w).length)return[k,true];}
-    return null};
-  for(let t=0;t<tokens.length&&pos<cur.b;t++){
-    let m=matchAt(t,pos);
-    // a far jump needs the next spoken word to confirm it, so a stray match can't skip ahead
-    if(m&&m[0]>3){const nx=t+(m[1]?2:1);const m2=nx<tokens.length?matchAt(nx,pos+m[0]+1):null;if(!(m2&&m2[0]<=1))m=null}
-    if(m){const [hit,used2]=m;for(let i=pos;i<pos+hit;i++)if(!cur.res[i])res[i]='unc';res[pos+hit]=cur.res[pos+hit]||(cur.res[pos+hit+'h']?'unc':'ok');pos+=hit+1;miss=0;if(used2)t++}
-    else if(++miss>=2){if(!cur.res[pos])res[pos]='unc';pos++;miss=0}
+const piece=k=>{const p=cur.pieces;let i=0;while(i<p.length-1&&p[i]<=k)i++;return i};
+const byPhrase=()=>!!(dict&&dictHe&&dict.byPhrase&&cur&&cur.pieces.length>1);
+// The rest of this piece was said, but the phone could not write it: leave it dotted and go on to the next piece.
+function closePiece(){
+  if(!cur||cur.finished||!byPhrase())return;const i=piece(cur.pos),s=i?cur.pieces[i-1]:cur.a,e=cur.pieces[i];
+  if(cur.pos<=s)return;for(let k=cur.pos;k<e;k++)if(!(cur.soft&&cur.soft[k]))return;
+  hlog('rest of phrase not written',e-cur.pos);for(let k=cur.pos;k<e;k++)advanceTo(k,'unc');cur.vague=0;cur.buzz=1;showStuck();paintWords();checkEnd();
+}
+function advanceTo(k,r){
+  for(let i=cur.pos;i<k;i++)if(!cur.res[i])cur.res[i]='unc';
+  cur.res[k]=r; cur.pos=k+1; cur.lastMove=Date.now(); cur.helpLvl=0; rebase();
+}
+// Finds the best overall line-up between everything heard since the last button press and the text.
+// A word the recognizer missed doesn't block the rest, a split or joined word still counts, and one stray
+// match far ahead isn't enough to jump there.
+function lineUp(toks,from,to,kept={},lead=1e9,soft=(cur&&cur.soft)||{}){ // lead: the most that unmatched words at the start can cost
+  const n=toks.length,m=Math.min(to-from,n+30),SK=.25,w=k=>W[from+k].t;
+  const miss=[...Array(m)].map((_,k)=>kept[from+k]?.01:soft[from+k]?.08:lenient(w(k))?.05:snd(w(k)).length===0?.15:snd(w(k)).length===1?.4:.6);
+  const D=[],B=[];let best=0,bi=0,bj=0;
+  for(let i=0;i<=n;i++){D.push(new Float64Array(m+1));B.push(new Uint8Array(m+1));
+    for(let j=0;j<=m;j++){
+      if(!i&&!j)continue;let v=-1e9,b=0,x;
+      if(i&&(x=j?D[i-1][j]-SK:-Math.min(lead,SK*i))>v){v=x;b=1}
+      if(j&&(x=D[i][j-1]-miss[j-1])>v){v=x;b=2}
+      if(i&&j){const q=match(toks[i-1],w(j-1));if(q&&(x=D[i-1][j-1]+(lenient(w(j-1))?.5:q))>v){v=x;b=3}}
+      if(i>1&&j&&toks[i-1].length<9){const q=match(toks[i-2]+toks[i-1],w(j-1));if(q>.8&&!lenient(w(j-1))&&(x=D[i-2][j-1]+q-.05)>v){v=x;b=4}}
+      if(i&&j>1&&toks[i-1].length>4&&snd(w(j-1))&&snd(w(j-2))&&!lenient(w(j-1))&&!lenient(w(j-2))){const q=match(toks[i-1],strip(w(j-2))+strip(w(j-1)));if(q>.8&&(x=D[i-1][j-2]+q+.6)>v){v=x;b=5}}
+      D[i][j]=v;B[i][j]=b;if(b>2&&v>best+1e-9){best=v;bi=i;bj=j}
+    }}
+  const hit={};let i=bi,j=bj;
+  while(i||j){const b=B[i][j];if(b===1)i--;else if(b===2)j--;else if(b===3){hit[from+j-1]=i;i--;j--}else if(b===4){hit[from+j-1]=i;i-=2;j--}else{hit[from+j-1]=hit[from+j-2]=i;i--;j-=2}}
+  return{hit,pos:from+bj,used:bi,score:best};
+}
+// Chrome sometimes writes the Hebrew it hears as English words. Their sounds still show what was said ("racist" is ראשית).
+const LAT=[['tch','צ'],['sch','ש'],['sh','ש'],['ch','כ'],['kh','כ'],['ck','ק'],['ts','צ'],['tz','צ'],['th','ת'],['ph','פ'],['gh',''],['wh',''],['ce','ס'],['ci','ס'],['cy','ס'],['b','ב'],['c','ק'],['d','ד'],['f','פ'],['g','ג'],['j','ג'],['k','ק'],['l','ל'],['m','מ'],['n','נ'],['p','פ'],['q','ק'],['r','ר'],['s','ס'],['t','ט'],['v','ב'],['x','קס'],['z','ז']];
+const latin=w=>{let t=w.toLowerCase().replace(/[^a-z]/g,''),o='';while(t){const m=LAT.find(([k])=>t.startsWith(k));if(m){o+=m[1];t=t.slice(m[0].length)}else{o+='א';t=t.slice(1)}}return o};
+const heardWords=()=>((cur.done||'')+' '+(cur.sess||'')).trim().split(/\s+/).filter(t=>/[\u05D0-\u05EA\da-z]/i.test(t));
+const asHeb=t=>/[a-z]/i.test(t)&&!/[\u05D0-\u05EA]/.test(t)?latin(t):t;
+function align(){
+  const said=heardWords(),all=said.map(asHeb);
+  // Chrome can take words back, so there may be fewer now than were counted as used; without this the next words would be skipped
+  if(cur.tokBase>all.length)cur.tokBase=all.length;
+  const toks=all.slice(cur.tokBase||0),K=cur.kept=cur.kept||{};
+  let {hit,pos,used}=lineUp(toks,cur.alignStart,cur.b,K);
+  // Chrome often shows words for a moment and then drops them. Once a word was heard next to another heard word, it stays heard.
+  const keep=()=>{for(const x in hit){const k=+x;if(hit[k-1]||hit[k+1]||K[k-1]||k===cur.alignStart)K[k]=1}};
+  const reach=()=>{for(let k=cur.b-1;k>=pos;k--)if(K[k]){pos=k+1;break}};
+  keep();reach();
+  // stuck behind a run of badly heard words: pick up again where the person is once two words fit
+  if(pos<=cur.pos&&toks.length-used>2){const z=lineUp(toks.slice(used),pos,cur.b,K,.5);if(z.score>=1.2){for(const k in z.hit)hit[k]=z.hit[k]+used;pos=z.pos;keep();reach()}}
+  for(let k=cur.alignStart;k<cur.b;k++){
+    const got=hit[k]||K[k];
+    if(k>=pos)delete cur.res[k];
+    else if(got)cur.res[k]=cur.res[k+'h']?'unc':'ok';
+    // a tiny word (הוא, או) or an abbreviation that went unheard between two words that were heard
+    else cur.res[k]=!cur.res[k+'h']&&(lenient(W[k].t)||!snd(W[k].t))&&(k===cur.alignStart||cur.res[k-1]==='ok')&&(hit[k+1]||K[k+1])?'ok':'unc';
   }
-  if(commit){Object.assign(cur.res,res);if(pos>cur.pos){cur.pos=pos;cur.lastMove=Date.now();cur.helpLvl=0}cur.partialRes={};cur.partialPos=cur.pos}
-  else{cur.partialRes=res;cur.partialPos=pos}
+  if(pos!==cur.pos){if(pos>cur.pos){cur.lastMove=Date.now();cur.helpLvl=0}cur.pos=pos}
+  cur.partialPos=cur.pos;cur.partialRes={};
+  cur.heard=said.slice(cur.tokBase||0).slice(-12).join(' ');
+  if(toks.length>120&&pos===cur.alignStart)cur.tokBase=(cur.tokBase||0)+80; // a long stretch that fits nothing: let it go
+  else if(toks.length>55){let k=pos-1;while(k>cur.alignStart&&!(hit[k]&&hit[k]<=toks.length-30))k--;if(k>cur.alignStart&&hit[k]){cur.tokBase=(cur.tokBase||0)+hit[k];cur.alignStart=k+1}} // long recital: settle the early part
+}
+function rebase(){ // after a button press, line up only what is said from here on
+  cur.tokBase=heardWords().length;cur.alignStart=cur.pos;
+}
+// The phone heard speech but could not write it, which is common with words of Tanya. The next few words may well have been said,
+// so let the line-up pass over them (dotted, not wrong) when a later word fits, and offer a way on if it keeps happening.
+function onVague(ms){
+  if(!cur||cur.finished)return;const n=Math.min(8,Math.ceil(ms/550));cur.soft=cur.soft||{};
+  let k=cur.pos;while(cur.soft[k])k++;for(let i=0;i<n&&k<cur.pos+10&&k<cur.b;i++,k++)cur.soft[k]=1;
+  cur.lastMove=Date.now();cur.quiet=0;cur.vague=(cur.vague||0)+1;hlog('could not write',(ms/1000).toFixed(1)+'s');showStuck();if(!cur.sess)closePiece();
+}
+function showStuck(){const d=document.getElementById('stuck');if(d)d.hidden=!cur||cur.finished||!((cur.vague||0)>=2)}
+function onHeard(text,final){
+  if(!cur||cur.finished)return;
+  if(final){if(cur.sess){cur.done=((cur.done||'')+' '+cur.sess).trim();cur.sess=''}closePiece();return}
+  cur.sess=text;cur.heardAt=Date.now();cur.quiet=0;const was=cur.pos;
+  align();if(cur.pos!==was)cur.vague=0;showStuck();if(cur.pos!==was)hlog('at word',cur.pos-cur.a+' of '+(cur.b-cur.a)); paintWords(); checkEnd();
+  // the whole piece was heard, and the person has not already gone on: listen fresh for the next one
+  if(cur&&!cur.finished&&byPhrase()&&cur.pos>was&&cur.pos>=cur.pieces[piece(was)]&&cur.pos<=cur.pieces[piece(was)]+1){cur.buzz=1;dict.phraseDone()}
+}
+function help(){
+  if(!cur||cur.pos>=cur.b)return;
+  if(cur.helpLvl===0){cur.helpLvl=1;cur.res[cur.pos+'h']=1;paintWords();return}
+  const k=cur.pos; advanceTo(k,'miss'); speakWord(k); paintWords(); checkEnd();
+}
+function saidIt(){ // the phone missed these words, Zev didn't
+  const c=cur;if(!c||!c.finished||!c.unheard.length)return;const touched=new Set();
+  c.unheard.forEach(k=>{c.res[k]='ok';touched.add(W[k].c);c.cnt.unc--});c.unheard=[];
+  touched.forEach(ci=>{let e=0;for(let k=Math.max(c.a,C[ci].a);k<Math.min(c.b,C[ci].b);k++)e+=c.res[k]==='miss'?1:c.res[k]==='unc'?.34:0;c.errs[ci]=e;if(c.regrade)c.regrade(ci,e,c)});
+  save();const af=document.getElementById('after'),kids=af?[...af.children]:[];drawTest();const a2=document.getElementById('after');kids.forEach(x=>a2.appendChild(x));
 }
 function jumpTo(k){ // he tapped the last word he said
   if(!cur||cur.finished||k<cur.pos||k>=cur.b)return;
   for(let i=cur.pos;i<=k;i++)if(!cur.res[i])cur.res[i]=cur.res[i+'h']?'unc':'ok';
-  cur.pos=k+1;cur.lastMove=Date.now();cur.helpLvl=0;paintWords();checkEnd();
-}
-function onHeard(text,final){
-  if(!cur)return;
-  if(final&&/[a-z]{2}/i.test(text)&&!/[\u05D0-\u05EA]/.test(text)){cur.eng=(cur.eng||0)+1;if(cur.eng>=2){dictHe=false;if(dict)dict.stop().catch(()=>{});flash('This device is hearing English, not Hebrew. Use the Knew it / Missed it buttons.');drawMic();return}}
-  const toks=text.trim().split(/\s+/).filter(Boolean);
-  cur.heard=final?((cur.heardF||'')+' '+text).trim().split(/\s+/).slice(-12).join(' '):((cur.heardF||'')+' '+text).trim().split(/\s+/).slice(-12).join(' ');
-  if(final)cur.heardF=cur.heard;
-  feed(toks,final); paintWords(); checkEnd();
-}
-function help(){ // first press: first letter; second: reveal word
-  if(!cur||cur.pos>=cur.b)return;
-  if(cur.helpLvl===0){cur.helpLvl=1;cur.res[cur.pos+'h']=1;paintWords();return}
-  const k=cur.pos; advanceTo(k,'miss'); speakWord(k); paintWords(); checkEnd();
+  cur.pos=k+1;cur.lastMove=Date.now();cur.helpLvl=0;cur.vague=0;rebase();showStuck();paintWords();checkEnd();
 }
 function speakWord(k){ if(cur&&cur.say)play(k,k+1) }
 function selfOk(){if(!cur||cur.pos>=cur.b)return;advanceTo(cur.pos,cur.res[cur.pos+'h']?'unc':'ok');paintWords();checkEnd()}
@@ -422,12 +532,17 @@ function selfPhrase(ok){ // mark rest of current chunk
   if(!ok)for(let k=cur.pos;k<end;k++)cur.res[k+'p']=1; // the whole phrase was missed, not one hard word
   for(let k=cur.pos;k<end;k++)advanceTo(k,ok?(cur.res[k+'h']?'unc':'ok'):'miss');paintWords();checkEnd();
 }
-let ticker=setInterval(()=>{ // auto help while listening
+setInterval(()=>{
   if(!cur||!listening||cur.pos>=cur.b)return;
   const idle=Date.now()-cur.lastMove;
   if(cur.partialPos>cur.pos)return;
-  if(idle>4500&&cur.helpLvl===0){cur.helpLvl=1;cur.res[cur.pos+'h']=1;paintWords()}
-  else if(idle>8000&&cur.helpLvl===1){help()}
+  if(idle>7000&&cur.helpLvl===0){cur.helpLvl=1;cur.res[cur.pos+'h']=1;paintWords()}
+  else if(idle>14000&&cur.helpLvl===1){
+    if((cur.heardAt||0)>cur.lastMove){cur.quiet=0;help();return}
+    // Nothing at all was heard: the person may have forgotten the word, or the phone may not be hearing. Show it, but don't count it as a mistake.
+    cur.quiet=(cur.quiet||0)+1;
+    if(cur.quiet>2){if(cur.quiet===3)flash('The phone is not hearing anything. Tap the button to stop, then tap it again.');cur.lastMove=Date.now()-7000;return}
+    const k=cur.pos;delete cur.res[k+'h'];advanceTo(k,'unc');paintWords();checkEnd()}
 },500);
 let secT=setInterval(()=>{if(busy&&document.visibilityState==='visible'){dayLog().sec++;if(dayLog().sec%15===0)save()}},1000);
 function checkEnd(){
@@ -440,6 +555,8 @@ function checkEnd(){
   const done=cur.onDone; const c=cur; c.finished=true; c.cnt=cnt; c.errs=errs;
   if(cnt.miss===0&&cnt.unc===0){setTimeout(()=>{FX.play('chime');FX.confetti(70);FX.toast(['Perfect!','Excellent!','Yasher koach!','Amazing!'][Math.floor(Math.random()*4)])},250)}
   else if(cnt.miss===0){setTimeout(()=>{FX.play('soft');FX.toast('Very good!')},250)} else setTimeout(()=>FX.play('soft'),250);
+  c.pre={};for(const ci in errs)if(S.ch[ci])c.pre[ci]={...S.ch[ci]};
+  c.unheard=[];for(let k=c.a;k<c.b;k++)if(c.res[k]==='unc'&&!c.res[k+'h'])c.unheard.push(k);
   drawTest();
   if(done)done(c);
 }
@@ -458,6 +575,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function paintWords(){
   const box=document.getElementById('words'); if(!box||!cur)return;
   let h='';const newly=[];cur.seen=cur.seen||{};
+  const one=byPhrase()&&!cur.finished&&listening,pi=one?piece(cur.pos):0,ps=one?(pi?cur.pieces[pi-1]:cur.a):0,pe=one?cur.pieces[pi]:0;box.classList.toggle('one',one);box.classList.toggle('wait',one&&cur.ready===false);
   if(cur.ctx){h+=`<span class="ctx">${esc(W.slice(cur.ctx[0],cur.ctx[1]).map(x=>x.t).join(' '))}</span> `}
   for(let k=cur.a;k<cur.b;k++){
     let st=cur.res[k]||cur.partialRes[k];
@@ -468,11 +586,13 @@ function paintWords(){
     let html=wordHTML(k,st,cur.hint);
     if((st==='ok'||st==='unc'||st==='miss')&&!cur.seen[k]){cur.seen[k]=1;html=html.replace('class="wd','class="wd pop');newly.push(st)}
     if(k===cur.pos&&!cur.finished)html=html.replace('class="wd','class="wd cur');
+    if(one&&k>=ps&&k<pe)html=html.replace('class="wd','class="wd now');
     h+=html+' ';
   }
   box.innerHTML=h;
   if(!box.dataset.tap){box.dataset.tap=1;box.onclick=e=>{const w=e.target.closest('[data-k]');if(w)jumpTo(+w.dataset.k)}}
-  if(newly.includes('miss'))FX.play('help');else if(newly.length)FX.play('tick');
+  if(newly.length&&!listening)FX.play(newly.includes('miss')?'help':'tick'); // no sounds into the open microphone
+  if(listening&&!cur.finished&&cur.pos!==cur.shown){cur.shown=cur.pos;const e=box.querySelector('.cur');if(e){const q=e.getBoundingClientRect();if(q.bottom>innerHeight-120||q.top<40)scrollBy({top:q.top-innerHeight*.35,behavior:'smooth'})}}
   const hd=document.getElementById('heard'); if(hd)hd.textContent=cur.heard?('Heard: '+cur.heard):'';
   const pr=document.getElementById('tprog'); if(pr)pr.style.width=(100*(cur.pos-cur.a)/(cur.b-cur.a))+'%';
 }
@@ -485,18 +605,20 @@ function drawMic(){
 function toggleMic(){
   if(!dict)return;
   if(listening){dict.stop().catch(()=>{});return}
-  cur.lastMove=Date.now();
-  dict.start({language:'he-IL'}).catch(e=>{ if(e&&e.code==='unavailable'){dictHe=false;flash('Hebrew listening is not available here. Use the self-check buttons.')} else if(e&&e.code==='not_granted')flash('Microphone is blocked for this page. Use the self-check buttons.'); drawMic()});
+  stopAudio();cur.lastMove=Date.now();
+  dict.start().catch(()=>drawMic());
 }
 function drawTest(){
   const T=cur;
-  const res=T.finished?`<div class="card"><b>${T.cnt.miss===0&&T.cnt.unc===0?'Perfect!':T.cnt.miss===0?'Very good':'Done'}</b> · ${T.b-T.a} words · ${T.cnt.miss} needed help · ${T.cnt.unc} unclear</div>`:'';
+  const res=T.finished?`<div class="card"><b>${T.cnt.miss===0&&T.cnt.unc===0?'Perfect!':T.cnt.miss===0?'Very good':'Done'}</b> · ${T.b-T.a} words · ${T.cnt.miss} needed help · ${T.cnt.unc} unclear${T.unheard&&T.unheard.length?`<div style="margin-top:10px"><button class="btn" id="said">I said the yellow words right</button></div>`:''}</div>`:'';
   slot.innerHTML=`
    ${T.title?`<h2>${esc(T.title)}</h2>`:''}
    <div class="bar" style="margin:6px 0 12px"><i id="tprog" style="width:0"></i></div>
    <div id="words" class="he mid"></div>
    <div class="heard" id="heard"></div>
    <p class="note" ${T.finished?'hidden':''} style="margin:4px 0">If it gets stuck, tap the last word he said and it catches up.</p>
+   ${dict&&dictHe&&dict.byPhrase&&T.pieces.length>1&&!T.finished?'<p class="note" style="margin:4px 0">With the microphone: say one phrase at a time. When the next one lights up, go on.</p>':''}
+   <div id="stuck" hidden style="margin-top:10px"><p class="note" style="margin:0 0 8px">The phone can hear you, but it can't make out these words. If you said this phrase right, tap here and keep going.</p><button class="btn" id="stk" style="width:100%">I said this phrase right</button></div>
    ${res}
    <div class="row" ${T.finished?'hidden':''} style="margin-top:10px">
      <button class="btn pri mic" id="mic" hidden>Say it (microphone)</button>
@@ -514,7 +636,7 @@ function drawTest(){
      <label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="say" ${T.say?'checked':''} style="min-height:0"> Play the word when I need help</label>
    </div></div>
    <div class="row" style="margin-top:14px" id="after"></div>`;
-  bind('#mic',toggleMic);bind('#help',help);bind('#hearT',()=>{if(listening&&dict)dict.stop().catch(()=>{});play(T.a,T.b)});bind('#okw',selfOk);bind('#okp',()=>selfPhrase(true));bind('#badp',()=>selfPhrase(false));
+  bind('#said',saidIt);bind('#stk',()=>{cur.vague=0;selfPhrase(true);showStuck()});bind('#mic',toggleMic);bind('#help',help);bind('#hearT',()=>{if(listening&&dict)dict.stop().catch(()=>{});play(T.a,T.b)});bind('#okw',selfOk);bind('#okp',()=>selfPhrase(true));bind('#badp',()=>selfPhrase(false));
   const fl=document.getElementById('fl');if(fl)fl.onchange=()=>{T.hint=fl.checked?'fl':'blank';paintWords()};
   const sy=document.getElementById('say');if(sy)sy.onchange=()=>{T.say=sy.checked};
   paintWords();drawMic();
@@ -730,7 +852,7 @@ function learnStep(ci,done){
       bind('#nx',()=>{if(!s2){s2=true;document.getElementById('fz').innerHTML=ws2;document.getElementById('nx').textContent='Say it from memory'}else{stage=2;draw()}});
     } else {
       // recall test; the phrase counts as learned only once the test is finished
-      startTest(c.a,c.b,{title:'Now from memory',hint:'blank',ctx:prevC?[prevC.a,prevC.b]:null,onDone:x=>{
+      startTest(c.a,c.b,{title:'Now from memory',hint:'blank',regrade:(i,e)=>{if(S.ch[i])Object.assign(S.ch[i],{e,u:Date.now()})},ctx:prevC?[prevC.a,prevC.b]:null,onDone:x=>{
         const t=today();
         if(!S.ch[ci]){S.ch[ci]={d:t,n:0};dayLog().nw+=c.b-c.a}
         Object.assign(S.ch[ci],{e:x.errs[ci]||0,iv:1,due:add(t,1),u:Date.now()});save();setSub();
@@ -764,7 +886,7 @@ function vPractice(){
   <div id="slot"></div>`;
   slot=document.getElementById('slot');
   if(pendingRange){document.getElementById('rng').value=pendingRange;pendingRange=null}
-  const test=(a,b2,m,o={},another)=>startTest(a,b2,{hint:m,...o,onDone:x=>{
+  const test=(a,b2,m,o={},another)=>startTest(a,b2,{hint:m,...o,regrade:(i,e,c)=>{if(c.pre[i]&&S.ch[i]){S.ch[i]={...c.pre[i]};grade({[i]:e})}},onDone:x=>{
     const g={};Object.entries(x.errs).forEach(([ci,e])=>{if(S.ch[ci])g[ci]=e});grade(g);dayLog().rv+=b2-a;save();
     const f=missedIn(x);
     document.getElementById('after').innerHTML=(f.length?'<button class="btn pri" id="fixn">Fix it now</button>':'')+`<button class="btn${f.length?'':' pri'}" id="again">${another?'Another one':'Again'}</button>`;
