@@ -26,7 +26,7 @@ let LPREF='auto';try{LPREF=localStorage.getItem('tanya-lang')||'';
 const LANG=['en','he','yi','xx'].includes(LPREF)?LPREF:(()=>{for(const l of navigator.languages||[navigator.language]){const c=String(l||'').slice(0,2).toLowerCase();if(c==='en')break;if(c==='he'||c==='iw')return'he';if(c==='yi'||c==='ji')return'yi'}return'en'})();
 const RTL=LANG==='he'||LANG==='yi',LNAMES={en:'English',he:'עברית',yi:'אידיש'};
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=8"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=9"><\/script>');
 const tx=(s,v)=>{let o=(window.TXT&&TXT[s])||s;if(v)o=o.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m);return LANG==='xx'?'⟦'+o+'⟧':o};
 const tn=(n,one,many,v)=>tx(n===1?one:many,{n,...v});
 function setLang(c){try{localStorage.setItem('tanya-lang',c)}catch(e){}location.reload()}
@@ -326,6 +326,7 @@ const FX=(()=>{
   const PENT=[523.25,587.33,659.25,783.99,880,1046.5,1174.7,1318.5];let pi=0,last=0;
   const S={
     tick(){const n=performance.now();if(n-last<70)return;last=n;pluck(PENT[pi++%PENT.length],0,.35,.07)},
+    ding(){pluck(1568,0,.14,.2,'sine')},
     tap(){pluck(659,0,.25,.1)},
     rise(){[523.25,659.25,783.99].forEach((f,i)=>pluck(f,.3+i*.09,.8,.12))},
     help(){pluck(220,0,.4,.12,'sine');pluck(207,0.08,.4,.08,'sine')},
@@ -344,7 +345,7 @@ const FX=(()=>{
     for(const p of parts){p.vy+=.18;p.vx*=.97;p.vy*=.98;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.tw+=.3;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.globalAlpha=Math.min(1,p.life/30)*(.6+.4*Math.sin(p.tw));g.shadowColor='#ffd768';g.shadowBlur=8;star(g,p.r);g.restore()}
     raf=parts.length?requestAnimationFrame(step):0;if(!raf)g.clearRect(0,0,c.width,c.height)}
   function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1500)}
-  return{reset:()=>{pi=0},play:k=>{if(on&&S[k])try{S[k]()}catch(e){}},sparkle,toast,get on(){return on},set on(v){on=v;try{localStorage.setItem('tanya41-snd',v?'1':'0')}catch(e){}}};
+  return{reset:()=>{pi=0},wake:()=>{if(on)ctx()},play:k=>{if(on&&S[k])try{S[k]()}catch(e){}},sparkle,toast,get on(){return on},set on(v){on=v;try{localStorage.setItem('tanya41-snd',v?'1':'0')}catch(e){}}};
 })();
 document.addEventListener('pointerdown',()=>{try{FX.play('')}catch(e){}},{once:true});
 /* Chrome's own speech recognition, Hebrew */
@@ -352,7 +353,7 @@ document.addEventListener('pointerdown',()=>{try{FX.play('')}catch(e){}},{once:t
 const HLOG=[];const hlog=(k,x)=>{HLOG.push((Date.now()/1000%10000).toFixed(1)+' '+k+(x?' '+String(x).slice(0,140):''));if(HLOG.length>140)HLOG.shift()}; // text only; sent only if the person ticks the box with feedback
 const WSDICT=(()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;
   const droid=/Android/i.test(navigator.userAgent),TAGS=['he-IL','iw-IL'];
-  let rec=null,want=false,P=[],F=[],S=[],V=[],G=[],cut=0,sp=0,fails=0,t0=0,seen=0,grew=0,size=0,ending=0,tag=0,retry=null;const st=(state,reason)=>S.forEach(f=>f({state,reason}));
+  let rec=null,want=false,P=[],F=[],S=[],V=[],G=[],Q=[],cut=0,sp=0,fails=0,t0=0,seen=0,grew=0,size=0,ending=0,tag=0,retry=null;const st=(state,reason)=>S.forEach(f=>f({state,reason}));
   const drop=()=>{const o=rec;rec=null;if(o)try{o.abort()}catch(e){}};
   const halt=reason=>{want=false;clearTimeout(retry);drop();hlog('off',reason);st('idle',reason)};
   const again=ms=>{clearTimeout(retry);if(!want)return;if(fails>=5){halt('failed');return}retry=setTimeout(()=>{if(want)open()},ms)};
@@ -364,7 +365,8 @@ const WSDICT=(()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognit
     // speech the phone heard but wrote nothing for: tell the app how long it was
     const vague=ms=>{if(ms>700)V.forEach(f=>f(ms))};
     const live=f=>e=>{if(rec===me){seen=Date.now();f(e)}};
-    me.onstart=live(()=>{t0=Date.now();hlog('start',me.lang);setTimeout(()=>{if(rec===me&&!ending)ready()},400)});me.onaudiostart=live(()=>{hlog('audiostart');if(!ending)ready()});me.onspeechstart=live(()=>{hlog('speechstart');sp=Date.now()});me.onspeechend=live(()=>{hlog('speechend');if(!got&&sp){vague(Date.now()-sp);sp=0}});for(const k of ['soundstart','nomatch'])me['on'+k]=live(()=>hlog(k));
+    me.onstart=live(()=>{t0=Date.now();hlog('start',me.lang);Q.forEach(f=>f()); // a sound here ends before the recording begins, so it is not heard as speech
+      setTimeout(()=>{if(rec===me&&!ending)ready()},400)});me.onaudiostart=live(()=>{hlog('audiostart');if(!ending)ready()});me.onspeechstart=live(()=>{hlog('speechstart');sp=Date.now()});me.onspeechend=live(()=>{hlog('speechend');if(!got&&sp){vague(Date.now()-sp);sp=0}});for(const k of ['soundstart','nomatch'])me['on'+k]=live(()=>hlog(k));
     me.onresult=live(e=>{fails=0;let parts=[],fin=false;for(let i=0;i<e.results.length;i++){const alts=[...e.results[i]].map(a=>(a.transcript||'').trim()).filter(Boolean);if(!alts.length)continue;fin=e.results[i].isFinal;const t=api.pick?api.pick(alts):alts[0];
       const prev=parts.join(' '),last=parts[parts.length-1]||'',x=last.split(/\s+/),y=t.split(/\s+/);
       if(prev&&t.startsWith(prev))parts=[t];else if(last&&y.length>=x.length&&x.length>1&&x[0]===y[0]&&x[1]===y[1])parts[parts.length-1]=t;else parts.push(t)}
@@ -379,12 +381,12 @@ const WSDICT=(()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognit
   // first pause and open a new one. stop() comes first, so that the phone lets go of the microphone properly; if it does not answer, drop it.
   setInterval(()=>{if(!want||!rec)return;const now=Date.now();
     if(ending){if(now-ending>900){hlog('no answer, dropped');close();drop();again(150)}return}
-    if(cut&&now-cut>450){hlog('phrase done');ending=now;gap();try{rec.stop()}catch(e){ending=1}return}
-    if(droid&&grew&&now-grew>1700){hlog('pause, new stretch');ending=now;gap();try{rec.stop()}catch(e){ending=1}return}
-    if(now-Math.max(seen,t0)>(droid?6000:20000)){hlog('silent, starting over');ending=now;try{rec.stop()}catch(e){ending=1}}},150);
+    if(cut&&now-cut>200){hlog('phrase done');ending=now;gap();try{rec.stop()}catch(e){ending=1}return}
+    if(droid&&grew&&now-grew>(api.left&&api.left()<2?1000:1400)){hlog('pause, new stretch');ending=now;gap();try{rec.stop()}catch(e){ending=1}return}
+    if(now-Math.max(seen,t0)>(droid?6000:20000)){hlog('silent, starting over');ending=now;try{rec.stop()}catch(e){ending=1}}},60);
   const api={start(){want=true;fails=0;clearTimeout(retry);open();st('listening');return Promise.resolve()},
     async stop(){if(!want&&!rec)return;want=false;clearTimeout(retry);const o=rec;if(!o){st('idle','stopped');return}try{o.stop()}catch(e){}setTimeout(()=>{if(rec===o&&!want){drop();close();st('idle','stopped')}},1500)},active:()=>want,
-    onPartial:f=>{P.push(f)},onFinal:f=>{F.push(f)},onVague:f=>{V.push(f)},onReady:f=>{G.push(f)},byPhrase:droid,phraseDone(){if(droid&&rec&&!ending)cut=Date.now()},onState:f=>{S.push(f)}};
+    onPartial:f=>{P.push(f)},onFinal:f=>{F.push(f)},onVague:f=>{V.push(f)},onReady:f=>{G.push(f)},onStart:f=>{Q.push(f)},byPhrase:droid,phraseDone(){if(droid&&rec&&!ending)cut=Date.now()},onState:f=>{S.push(f)}};
   return api;
 })();
 (async()=>{
@@ -756,7 +758,8 @@ let dict=null,dictHe=true,listening=false;
 // of the recognizer's guesses, take the one with the most words from the part being said now
 const pickAlt=alts=>{if(alts.length<2||!cur)return alts[0];const near=[];for(let k=Math.max(cur.a,cur.pos-15);k<Math.min(cur.b,cur.pos+25);k++)near.push(W[k].t);
   let best=alts[0],bs=-1;alts.forEach((a,i)=>{const t=a.split(/\s+/);let v=0;t.map(asHeb).forEach(x=>{let m=0;for(const w of near)if(!lenient(w))m=Math.max(m,match(x,w));v+=m});v=v-.2*Math.max(0,t.length-v)-.01*i;if(v>bs){bs=v;best=a}});return best};
-Promise.resolve(WSDICT).then(d=>{dict=d;if(d){d.pick=pickAlt;d.onPartial(({text})=>onHeard(text,false));d.onFinal(({text})=>onHeard(text,true));d.onVague(onVague);d.onReady(on=>{if(cur&&!cur.finished&&cur.ready!==on){cur.ready=on;paintWords();if(on&&cur.buzz){cur.buzz=0;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}}});d.onState(({state,reason})=>{listening=state!=='idle';if(cur)cur.ready=!listening;if(cur&&!cur.finished)paintWords();if(reason==='unavailable')dictHe=false;drawMic();
+Promise.resolve(WSDICT).then(d=>{dict=d;if(d){d.pick=pickAlt;d.onPartial(({text})=>onHeard(text,false));d.onFinal(({text})=>onHeard(text,true));d.onVague(onVague);d.onStart(()=>{if(cur&&!cur.finished&&cur.ding){cur.ding=0;FX.play('ding')}});d.left=()=>cur&&!cur.finished&&byPhrase()?cur.pieces[piece(cur.pos)]-cur.pos:9; // words still to come in this phrase
+    d.onReady(on=>{if(cur&&!cur.finished&&cur.ready!==on){cur.ready=on;paintWords();if(on&&cur.buzz){cur.buzz=0;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}}});d.onState(({state,reason})=>{listening=state!=='idle';if(cur)cur.ready=!listening;if(cur&&!cur.finished)paintWords();if(reason==='unavailable')dictHe=false;drawMic();
   if(reason==='not_granted'||reason==='failed'||reason==='upstream_error'){flash(reason==='not_granted'?tx('The microphone is blocked. Allow it for this site in your browser settings, or check yourself with the buttons.'):tx('Listening is not working right now. Check yourself with the buttons, or try again later.'));const d=document.querySelector('details.self');if(d)d.open=true}})} if(cur)drawMic()}).catch(()=>{});
 const strip=s=>s.replace(/[\u0591-\u05C7]/g,'').replace(/[^\u05D0-\u05EA]/g,'').replace(/[ךםןףץ]/g,c=>({ך:'כ',ם:'מ',ן:'נ',ף:'פ',ץ:'צ'}[c]));
 const lenient=t=>/[״׳]/.test(t);
@@ -826,7 +829,7 @@ const byPhrase=()=>!!(dict&&dictHe&&dict.byPhrase&&cur&&cur.pieces.length>1);
 function closePiece(){
   if(!cur||cur.finished||!byPhrase())return;const i=piece(cur.pos),s=i?cur.pieces[i-1]:cur.a,e=cur.pieces[i];
   if(cur.pos<=s)return;for(let k=cur.pos;k<e;k++)if(!(cur.soft&&cur.soft[k]))return;
-  hlog('rest of phrase not written',e-cur.pos);for(let k=cur.pos;k<e;k++)advanceTo(k,'unc');cur.vague=0;cur.buzz=1;showStuck();paintWords();checkEnd();
+  hlog('rest of phrase not written',e-cur.pos);for(let k=cur.pos;k<e;k++)advanceTo(k,'unc');cur.vague=0;cur.buzz=cur.ding=1;showStuck();paintWords();checkEnd();
 }
 function advanceTo(k,r){
   for(let i=cur.pos;i<k;i++)if(!cur.res[i])cur.res[i]='unc';
@@ -902,7 +905,7 @@ function onHeard(text,final){
   cur.sess=text;cur.heardAt=Date.now();cur.quiet=0;const was=cur.pos;
   align();if(cur.pos!==was)cur.vague=0;showStuck();if(cur.pos!==was)hlog('at word',cur.pos-cur.a+' of '+(cur.b-cur.a)); paintWords(); checkEnd();
   // the whole piece was heard, and the person has not already gone on: listen fresh for the next one
-  if(cur&&!cur.finished&&byPhrase()&&cur.pos>was&&cur.pos>=cur.pieces[piece(was)]&&cur.pos<=cur.pieces[piece(was)]+1){cur.buzz=1;dict.phraseDone()}
+  if(cur&&!cur.finished&&byPhrase()&&cur.pos>was&&cur.pos>=cur.pieces[piece(was)]&&cur.pos<=cur.pieces[piece(was)]+1){cur.buzz=cur.ding=1;dict.phraseDone()}
 }
 function help(){
   if(!cur||cur.pos>=cur.b)return;
@@ -925,12 +928,12 @@ setInterval(()=>{
   if(!cur||!listening||cur.pos>=cur.b)return;
   const idle=Date.now()-cur.lastMove;
   if(cur.partialPos>cur.pos)return;
-  if(idle>7000&&cur.helpLvl===0){cur.helpLvl=1;cur.res[cur.pos+'h']=1;paintWords()}
-  else if(idle>14000&&cur.helpLvl===1){
+  if(idle>5000&&cur.helpLvl===0){cur.helpLvl=1;cur.res[cur.pos+'h']=1;paintWords()}
+  else if(idle>10000&&cur.helpLvl===1){
     if((cur.heardAt||0)>cur.lastMove){cur.quiet=0;help();return}
     // Nothing at all was heard: the person may have forgotten the word, or the phone may not be hearing. Show it, but don't count it as a mistake.
     cur.quiet=(cur.quiet||0)+1;
-    if(cur.quiet>2){if(cur.quiet===3)flash(tx('The phone is not hearing anything. Tap the button to stop, then tap it again.'));cur.lastMove=Date.now()-7000;return}
+    if(cur.quiet>2){if(cur.quiet===3)flash(tx('The phone is not hearing anything. Tap the button to stop, then tap it again.'));cur.lastMove=Date.now()-5000;return}
     const k=cur.pos;delete cur.res[k+'h'];advanceTo(k,'unc');paintWords();checkEnd()}
 },500);
 let lastAct=Date.now();['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{lastAct=Date.now()},{passive:true}));
@@ -985,7 +988,7 @@ function drawMic(){
 function toggleMic(){
   if(!dict)return;
   if(listening){dict.stop().catch(()=>{});return}
-  stopAudio(); cur.lastMove=Date.now();
+  stopAudio(); cur.lastMove=Date.now();cur.ding=1;FX.wake();
   dict.start().catch(()=>{drawMic()});
 }
 function drawTest(){
@@ -1002,7 +1005,7 @@ function drawTest(){
    <div ${T.finished?'hidden':''}>
      <div id="stuck" hidden style="margin-top:10px"><p class="note" style="margin:0 0 8px">${tx("I can hear you, but the phone can't make out these words. If you said this phrase right, tap here and keep going.")}</p><button class="btn" id="stk" style="width:100%">${tx('✓ I said this phrase right')}</button></div>
      <details class="alt" style="margin-top:4px" ${tips<3?'open':''}><summary>${tx('How this works')}</summary>
-     ${mic?`<p class="note" style="margin:0">${dict.byPhrase&&T.pieces.length>1?tx('Say one phrase at a time. When the next one lights up, go on. Hold the phone close, in a quiet place.'):tx('Hold the phone close, in a quiet place, and say it at a steady pace. Take your time.')} ${tx('After about 7 quiet seconds you get the first letter, and after 14 the word is shown.')} ${tx('The phone understands Israeli pronunciation best. If you say it differently and it misses words, use the check buttons.')}</p>`:''}
+     ${mic?`<p class="note" style="margin:0">${dict.byPhrase&&T.pieces.length>1?tx('Say one phrase at a time. At the ding, when it lights up in gold, go on to the next. Hold the phone close, in a quiet place.'):tx('Hold the phone close, in a quiet place, and say it at a steady pace. Take your time.')} ${tx('After about 5 quiet seconds you get the first letter, and after 10 the word is shown.')} ${tx('The phone understands Israeli pronunciation best. If you say it differently and it misses words, use the check buttons.')}</p>`:''}
      <p class="note" style="margin:6px 0 0">${tx('Hint shows the first letter. A second tap shows the word and counts it as needing help.')}</p></details>
      ${mic?'<div id="selfbox"></div>':''}
    </div>
