@@ -142,7 +142,7 @@ window.SITE=(()=>{
   /* what belongs to the learners on this device; the look of the page stays */
   const wipe=()=>Object.keys(localStorage).filter(k=>k.startsWith('mbp-')&&!/^mbp-(look|still|ear|ear-list|pk|q-.*)$/.test(k)).forEach(k=>localStorage.removeItem(k));
   /* a recording is kept on the device after the first time. New recordings get a new folder or name, so an old copy is never used: Adam (a and k) and every later mesechta are in v2, and AGAIN lists the ones recorded a second time */
-  const AGAIN=/^(a-6|k-(1|3|6|11|12|13|20|22|23|26|34|37|38|52|57))$/,KEEP='baalpeh-audio-v1',DIR=SB+'/storage/v1/object/public/baalpeh/',where=k=>DIR+(/^[ak]-|-\d{4,}$/.test(k)?'v2/':'v1/')+k+(AGAIN.test(k)?'b':'')+'.mp3';
+  const AGAIN=/^([cak]-20032|a-6|k-(1|3|6|11|12|13|20|22|23|26|34|37|38|52|57))$/,KEEP='baalpeh-audio-v1',DIR=SB+'/storage/v1/object/public/baalpeh/',where=k=>DIR+(/^[ak]-|-\d{4,}$/.test(k)?'v2/':'v1/')+k+(AGAIN.test(k)?'b':'')+'.mp3';
   const file=async(k,must)=>{const u=where(k);let c=null;try{c=await caches.open(KEEP);const h=await c.match(u);if(h)return h}catch(e){}const r=await fetch(u);if(r.ok&&c){const p=c.put(u,r.clone());if(must)await p;else p.catch(()=>{})}return r};
   /* the recordings on this device, by name (c-1), and a way to take them off */
   const kept=async()=>{try{return(await(await caches.open(KEEP)).keys()).map(q=>q.url.split('/').pop().slice(0,-4)).map(n=>AGAIN.test(n)?'':n.replace(/b$/,'')).filter(Boolean)}catch(e){return[]}};
