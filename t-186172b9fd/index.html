@@ -26,7 +26,7 @@ let LPREF='auto';try{LPREF=localStorage.getItem('tanya-lang')||'';
 const LANG=['en','he','yi','xx'].includes(LPREF)?LPREF:(()=>{for(const l of navigator.languages||[navigator.language]){const c=String(l||'').slice(0,2).toLowerCase();if(c==='en')break;if(c==='he'||c==='iw')return'he';if(c==='yi'||c==='ji')return'yi'}return'en'})();
 const RTL=LANG==='he'||LANG==='yi',LNAMES={en:'English',he:'עברית',yi:'אידיש'};
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=4"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=5"><\/script>');
 const tx=(s,v)=>{let o=(window.TXT&&TXT[s])||s;if(v)o=o.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m);return LANG==='xx'?'⟦'+o+'⟧':o};
 const tn=(n,one,many,v)=>tx(n===1?one:many,{n,...v});
 function setLang(c){try{localStorage.setItem('tanya-lang',c)}catch(e){}location.reload()}
@@ -58,6 +58,7 @@ body.sess #slot{display:flex;flex-direction:column;min-height:calc(100vh - 150px
 .midc .he{text-align:center;text-wrap:balance}.midc #words.long{text-align:right;text-wrap:wrap}.midc .reps{justify-content:center}.midc .note{text-align:center}
 .stage .midc .big{font-size:clamp(32px,9vw,52px)}
 .wd.nxt.hid{background:#4A5CB4}
+.acts.tight{padding:16px 14px calc(10px + env(safe-area-inset-bottom))}.say1{display:flex;gap:8px}.say1 .mic{flex:1;width:auto;min-width:0;min-height:52px;padding:6px 8px;font-size:17px;line-height:1.2}.say1 .mini{flex:0 0 60px;min-height:52px;padding:4px 2px;font-size:12.5px;line-height:1.3;white-space:pre-line;text-align:center}.say1:has(.mic[hidden]) .mini{flex:1}.acts .self2 .btn{min-height:44px;padding:6px 8px;border-width:1.5px;font-size:15px}
 .self2{flex-wrap:nowrap!important}.self2 .btn{flex:1 1 auto;padding-left:8px;padding-right:8px;white-space:nowrap;border-color:#E0B24A;border-width:2px;font-weight:700}
 .acts{position:sticky;bottom:0;z-index:5;display:grid;gap:10px;margin:8px -18px 0;padding:20px 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(13,21,54,0),#0d1536 18px);border-radius:0 0 24px 24px}
 .acts .pri{width:100%;min-height:58px;font-size:18px}.acts .row .btn{flex:1 1 auto;padding:10px 8px;white-space:nowrap}.acts:empty{display:none}
@@ -946,12 +947,11 @@ function drawTest(){
      <p class="note" style="margin:6px 0 0">${tx('Hint shows the first letter. A second tap shows the word and counts it as needing help.')}</p></details>
      ${mic?'<div id="selfbox"></div>':''}
    </div>
-   <div class="acts"><div ${T.finished?'hidden':''} style="display:${T.finished?'none':'grid'};gap:10px">
+   <div class="acts tight"><div ${T.finished?'hidden':''} style="display:${T.finished?'none':'grid'};gap:8px">
      ${mic?'':'<div id="selfbox"></div>'}
      ${mic?`<p class="note" id="slowly" style="margin:0;text-align:center">${tx('Say each word slowly and clearly.')}</p>`:''}
-     <button class="btn pri mic" id="mic" hidden style="min-height:64px;font-size:19px">${tx('🎤 Say it')}</button>
-     ${mic?`<div><p class="note" style="margin:0 0 6px;text-align:center">${tx('Or say it out loud and check yourself:')}</p><div class="row self2"><button class="btn" id="okp">${tx('✓ Knew this phrase')}</button><button class="btn" id="badp">${tx('✗ Missed it')}</button></div></div>`:''}
-     <div class="row"><button class="btn" id="help">${tx('💡 Hint')}</button><button class="btn" id="hearT">${tx('🔊 Hear it')}</button></div></div>
+     <div class="say1"><button class="btn mini" id="help">${tx('💡 Hint').replace(' ','\n')}</button><button class="btn pri mic" id="mic" hidden>${tx('🎤 Say it')}</button><button class="btn mini" id="hearT">${tx('🔊 Hear it').replace(' ','\n')}</button></div>
+     ${mic?`<div class="row self2"><button class="btn" id="okp">${tx('✓ Knew this phrase')}</button><button class="btn" id="badp">${tx('✗ Missed it')}</button></div>`:''}</div>
    <div class="row" id="after"></div></div>`;
   const selfHTML=`${mic?'':`<p class="note" style="margin:12px 0 6px">${tx('Say it out loud, then check yourself:')}</p>`}<div class="row"><button class="btn" id="okw">${tx('✓ Knew this word')}</button>${mic?'':`<button class="btn" id="okp">${tx('✓ Knew this phrase')}</button><button class="btn" id="badp">${tx('✗ Missed it')}</button>`}</div>
      <div class="row" style="margin-top:10px"><label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="fl" ${T.hint==='fl'?'checked':''} style="min-height:0"> ${tx('First-letter hints')}</label><label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="say" ${T.say?'checked':''} style="min-height:0"> ${tx('Say the word when I need help')}</label></div>`;
