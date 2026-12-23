@@ -45,7 +45,7 @@ header{background:radial-gradient(120% 140% at 85% -20%,#2c3f86 0%,var(--navy) 5
 header .stars{position:absolute;inset:0;pointer-events:none;opacity:.55}
 .w{max-width:760px;margin:auto;position:relative}
 .brand{display:flex;align-items:center;gap:12px}
-.brand svg{flex:none}
+.brand svg{flex:none}#sub b{color:#ffd768;font-weight:600}
 h1{font:800 22px/1.1 Rubik,sans-serif;margin:0;letter-spacing:.2px}
 .tags{list-style:none;margin:12px 0 16px;padding:0;display:grid;gap:8px}.tags li{border:1px solid rgba(224,176,74,.55);background:rgba(224,176,74,.1);border-radius:12px;padding:10px 14px;line-height:1.4}.tags b{display:block;color:#ffd768;font-size:19px}
 .langs{display:flex;gap:4px;margin:10px 0 0}.langs button{background:none;border:1px solid transparent;color:#fff;opacity:.8;padding:6px 12px;min-height:40px;font-size:15px;border-radius:20px}.langs button[aria-pressed=true]{border-color:var(--gold);color:#ffd768;opacity:1}
@@ -1215,7 +1215,7 @@ function vWelcome(){
 }
 function setSub(){
   const lw=learnedWords(),pct=Math.round(100*lw/TOTAL);
-  document.getElementById('sub').textContent=tx('{n} of {total} words · {pct}% · goal {date}',{n:lw,total:TOTAL,pct,date:fmtS(S.target)})+(db?'':' · '+tx('saved on this device'));
+  document.getElementById('sub').innerHTML='<b>'+tx('Chapter {n}',{n:chn(CHAP)})+'</b> · '+tx('{n} of {total} words · {pct}% · goal {date}',{n:lw,total:TOTAL,pct,date:fmtS(S.target)})+(db?'':' · '+tx('saved on this device'));
 }
 function render(){document.getElementById('cred').hidden=!SESS; // Kehot's licence needs this credit wherever the text shows
   showLangs(!SESS||!USER||USER.nw);document.body.classList.toggle('wide',!!SESS&&!!USER&&view==='today'&&!needSetup);if(!SESS){vSign();return}drawWho();if(!USER||USER.nw){vWelcome();return}setSub();shown=dayKey();if(view==='people'){vPeople();return}document.querySelectorAll('nav.tabs').forEach(n=>n.hidden=false);if(needSetup){vSetup();return}({today:vToday,practice:vPractice,progress:vProgress,text:vText,chapters:vChapters,settings:vSettings})[view]()}
