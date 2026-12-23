@@ -26,7 +26,7 @@ let LPREF='auto';try{LPREF=localStorage.getItem('tanya-lang')||'';
 const LANG=['en','he','yi','xx'].includes(LPREF)?LPREF:(()=>{for(const l of navigator.languages||[navigator.language]){const c=String(l||'').slice(0,2).toLowerCase();if(c==='en')break;if(c==='he'||c==='iw')return'he';if(c==='yi'||c==='ji')return'yi'}return'en'})();
 const RTL=LANG==='he'||LANG==='yi',LNAMES={en:'English',he:'עברית',yi:'אידיש'};
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=2"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=3"><\/script>');
 const tx=(s,v)=>{let o=(window.TXT&&TXT[s])||s;if(v)o=o.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m);return LANG==='xx'?'⟦'+o+'⟧':o};
 const tn=(n,one,many,v)=>tx(n===1?one:many,{n,...v});
 function setLang(c){try{localStorage.setItem('tanya-lang',c)}catch(e){}location.reload()}
@@ -1161,7 +1161,7 @@ function vToday(){
   const allDone=nextNewChunk()<0,st=onTrack();
   const pathCard=`<div class="card path${C.length>40?' tall':''}">${pathSVG({todays:nw})}<p class="note" style="margin:6px 0 0;text-align:center">${tx('{n} of {total} words',{n:learnedWords(),total:TOTAL})}${streakN()>1?' · '+tx('🔥 {n} days in a row',{n:streakN()}):''}. ${tx('Each lamp is a phrase. Light them all to reach the crown.')}</p></div>`;
   const gone=away(),back=gone>=3&&!allDone&&rev.length>0;
-  const listenBtn=Object.keys(S.ch).length?`<button class="btn" id="fh" style="width:100%;margin-top:10px">${tx('👂 Someone is listening')}</button>`:'';
+  const listenBtn=Object.keys(S.ch).length?`<button class="btn" id="fh" style="width:100%;margin-top:10px">${tx('🗣️ Say it to someone')}</button>`:'';
   const show=(l,r)=>{mainEl.innerHTML=`<div class="two"><div>${l}</div><div>${r}</div></div>`;bind('#fh',()=>farher())};
   let h=`<div class="hero"><h2 style="margin:0">${fmt(t)}</h2>${back?'':chip(st)}</div>`;
   if(!allDone&&S.target<t)h+=`<div class="card"><b>${tx('Your goal date has passed.')}</b><p style="margin:6px 0 10px">${tx("You're still moving forward. Pick a new date and the daily amount will adjust.")}</p><button class="btn" id="newgoal">${tx('Pick a new date')}</button></div>`;
@@ -1236,7 +1236,7 @@ function runSession(rev,nw,fixes=[]){
     const newP=[...new Set(nw.map(c=>C[c].p))].filter(p=>C.every((c,ci)=>c.p!==p||learned(ci)));
     const frames=newP.map(p=>`<div class="gframe"><svg aria-hidden="true"><rect x="2" y="2" style="width:calc(100% - 4px);height:calc(100% - 4px)" rx="14" pathLength="1"/><rect x="8" y="8" style="width:calc(100% - 16px);height:calc(100% - 16px)" rx="9" pathLength="1"/></svg><b style="color:#ffd768">${tx('You finished a whole paragraph')}</b><p class="he mid" style="text-align:center;margin:6px 0 0">${esc(words(P[p].a,Math.min(P[p].a+5,P[p].b)))}…</p></div>`).join('');
     const said=Object.keys(S.fh||{}).some(k=>ds(new Date(+k))===today());
-    const ask1=said?'':`<div class="card" style="text-align:start"><b>${tx('Say it to someone today')}</b><p style="margin:6px 0 10px">${nw.length?tx("Hand someone the phone and say today's words to them by heart."):tx('Hand someone the phone and say a part of the chapter to them by heart.')}</p><button class="btn" id="fh" style="width:100%">${tx('👂 Someone is listening')}</button></div>`;
+    const ask1=said?'':`<div class="card" style="text-align:start"><b>${tx('Say it to someone today')}</b><p style="margin:6px 0 10px">${nw.length?tx("Hand someone the phone and say today's words to them by heart."):tx('Hand someone the phone and say a part of the chapter to them by heart.')}</p><button class="btn" id="fh" style="width:100%">${tx('🗣️ Say it to someone')}</button></div>`;
     const btns=ask1+`<div class="row" style="justify-content:center;margin-top:16px"><button class="btn pri" id="home">${tx('Back to Today')}</button><button class="btn" id="pr">${tx('See progress')}</button></div>`;
     if(all){
       mainEl.innerHTML=`<div class="stage win"><div class="crown"><svg class="rays" viewBox="0 0 100 100" aria-hidden="true">${[...Array(12)].map((_,k)=>`<path d="M50 50 L${50+50*Math.cos(k*Math.PI/6-.12)} ${50+50*Math.sin(k*Math.PI/6-.12)} L${50+50*Math.cos(k*Math.PI/6+.12)} ${50+50*Math.sin(k*Math.PI/6+.12)}Z" fill="#ffd768" opacity=".25"/>`).join('')}</svg>
@@ -1313,13 +1313,13 @@ function learnStep(ci,done){
   draw();
 }
 
-/* ---- Someone is listening: they see the words, the learner doesn't ---- */
+/* ---- Say it to someone: they see the words, the learner doesn't ---- */
 function farher(p0){
   const ps=P.map((_,i)=>i).filter(i=>C.some((c,ci)=>c.p===i&&learned(ci)));
   if(!ps.length){flash(tx('Nothing learned yet. Start with Today.'));return}
   if(listening&&dict)dict.stop().catch(()=>{});cur=null;frame(view==='practice'?'practice':'today',0,2);
   const from=p0!==undefined&&ps.includes(p0)?p0:ps.find(i=>C.some((c,ci)=>c.p===i&&learned(ci)&&!passed(ci)))??ps[0],opt=ps.map(i=>`<option value="${i}">${pName(i)} · ${esc(words(P[i].a,P[i].a+4))}…</option>`).join('');
-  slot.innerHTML=`<h2>${tx('Someone is listening')}</h2><div class="midc" style="justify-content:flex-start"><p>${tx("Choose the part, then hand over the phone. They see the words, and you don't.")}</p>
+  slot.innerHTML=`<h2>${tx('Say it to someone')}</h2><div class="midc" style="justify-content:flex-start"><p>${tx("Choose the part, then hand over the phone. They see the words, and you don't.")}</p>
     <div ${ps.length<2?'hidden':''}><label for="fa">${tx('From')}</label><select id="fa" style="width:100%">${opt}</select><label for="fb">${tx('Through')}</label><select id="fb" style="width:100%">${opt}</select></div></div>
     <div class="acts">${anySpot()?`<button class="btn" id="fany">${tx('🎲 Start anywhere')}</button>`:''}<button class="btn pri" id="fgo">${tx('Start')}</button></div>`;
   const fa=document.getElementById('fa'),fb=document.getElementById('fb');fa.value=from;fb.value=p0!==undefined?from:ps[ps.length-1];
@@ -1330,7 +1330,7 @@ function farher(p0){
 function hearThem(list,lead){
   const bad=new Set(),t0=Date.now();let end=null,pick=false;PG.i=1;setProg(0);
   const byP=[];list.forEach(ci=>{const l=byP[byP.length-1];if(l&&C[l[0]].p===C[ci].p)l.push(ci);else byP.push([ci])});
-  slot.innerHTML=`<h2>${NAME()?tx('Listening to {name}',{name:'<bdi>'+esc(NAME())+'</bdi>'}):tx('Someone is listening')}</h2>
+  slot.innerHTML=`<h2>${NAME()?tx('Listening to {name}',{name:'<bdi>'+esc(NAME())+'</bdi>'}):tx('Say it to someone')}</h2>
     ${lead?`<div class="lead"><span class="note">${tx('Read this line aloud, and let them go on:')}</span><p class="he mid" style="margin:0">${esc(words(lead[0],lead[1]))}</p></div>`:''}
     <p class="note" id="fn" role="status" style="margin:0 0 10px"></p>
     <div class="fw he mid" style="flex:1">${byP.map(l=>`<p>${l.map(ci=>W.slice(C[ci].a,C[ci].b).map((x,i)=>`<span class="wd" role="button" tabindex="0" data-w="${C[ci].a+i}">${esc(x.t)}</span>`).join(' ')).join(' ')}</p>`).join('')}</div>
@@ -1397,7 +1397,7 @@ function vPractice(){
   <h3 style="margin-top:24px">${tx('More ways')}</h3>
   <div class="clist"><button class="crow" id="rdx"><span class="cmid"><b>${tx('📖 Read the whole chapter')}</b><span class="note">${tx('See how well you know each part, or print it')}</span></span></button>
   <button class="crow" id="any"><span class="cmid"><b>${tx('🎲 Start anywhere')}</b><span class="note">${tx('You see one phrase from the middle, and go on from there')}</span></span></button>
-  <button class="crow" id="fh"><span class="cmid"><b>${tx('👂 Someone is listening')}</b><span class="note">${tx('They follow the words and tap your mistakes')}</span></span></button></div>`;
+  <button class="crow" id="fh"><span class="cmid"><b>${tx('🗣️ Say it to someone')}</b><span class="note">${tx('They follow the words and tap your mistakes')}</span></span></button></div>`;
   bind('#rdx',()=>go('text'));bind('#fh',()=>farher());
   const test=(a,b2,m,o={},ag)=>{frame('practice');startTest(a,b2,{hint:m,...o,onDone:x=>{
       const g={};Object.entries(x.errs).forEach(([ci,e])=>{if(S.ch[ci])g[ci]=e});grade(g,x.aided||m==='fl');dayLog().rv+=b2-a;save();
