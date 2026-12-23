@@ -66,6 +66,7 @@ window.TXT = {
 "Say one phrase at a time. When the next one lights up, go on. Hold the phone close, in a quiet place.": "אמרו קטע אחד בכל פעם. כשהקטע הבא נדלק, המשיכו. החזיקו את הטלפון קרוב, במקום שקט.",
 "Hold the phone close, in a quiet place, and say it at a steady pace. Take your time.": "החזיקו את הטלפון קרוב, במקום שקט, ודברו בקצב אחיד. אין צורך למהר.",
 "After about 7 quiet seconds you get the first letter, and after 14 the word is shown.": "אחרי כ־7 שניות של שקט תופיע האות הראשונה, ואחרי 14 תופיע המילה כולה.",
+"The phone understands Israeli pronunciation best. If you say it differently and it misses words, use the check buttons.": "הטלפון מבין הכי טוב הגייה ישראלית. אם אתם אומרים אחרת והוא מפספס מילים, השתמשו בכפתורי הבדיקה.",
 "Hint shows the first letter. A second tap shows the word and counts it as needing help.": "הרמז מראה את האות הראשונה. לחיצה שנייה מראה את המילה, והיא נחשבת למילה שהצריכה עזרה.",
 "Say each word slowly and clearly.": "אמרו כל מילה לאט וברור.",
 "💡 Hint": "💡 רמז",

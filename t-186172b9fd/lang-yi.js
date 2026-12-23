@@ -66,6 +66,7 @@ window.TXT = {
 "Say one phrase at a time. When the next one lights up, go on. Hold the phone close, in a quiet place.": "זאגט איין שטיקל אויפאמאל. ווען דאס קומענדיגע שטיקל לייכט זיך אן, גייט ווייטער. האלט דעם טעלעפאן נאענט, אין א שטילן פלאץ.",
 "Hold the phone close, in a quiet place, and say it at a steady pace. Take your time.": "האלט דעם טעלעפאן נאענט, אין א שטילן פלאץ, און זאגט עס אין א גלייכן טעמפא. איר דארפט זיך נישט איילן.",
 "After about 7 quiet seconds you get the first letter, and after 14 the word is shown.": "ווען עס איז שטיל בערך 7 סעקונדעס, באווייזט זיך דער ערשטער אות, און ביי 14 סעקונדעס דאס גאנצע ווארט.",
+"The phone understands Israeli pronunciation best. If you say it differently and it misses words, use the check buttons.": "דער טעלעפאן פארשטייט צום בעסטן ישראל׳דיגע הברה. אויב איר זאגט אנדערש און ער כאפט נישט אלע ווערטער, נוצט די קנעפלעך זיך אליין צו פארהערן.",
 "Hint shows the first letter. A second tap shows the word and counts it as needing help.": "דער רמז ווייזט דעם ערשטן אות. א צווייטער דריק ווייזט דאס ווארט, און עס ווערט גערעכנט אז איר האט געדארפט הילף.",
 "Say each word slowly and clearly.": "זאגט יעדעס ווארט פאמעליך און קלאר.",
 "💡 Hint": "💡 רמז",

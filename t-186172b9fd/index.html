@@ -26,7 +26,7 @@ let LPREF='auto';try{LPREF=localStorage.getItem('tanya-lang')||'';
 const LANG=['en','he','yi','xx'].includes(LPREF)?LPREF:(()=>{for(const l of navigator.languages||[navigator.language]){const c=String(l||'').slice(0,2).toLowerCase();if(c==='en')break;if(c==='he'||c==='iw')return'he';if(c==='yi'||c==='ji')return'yi'}return'en'})();
 const RTL=LANG==='he'||LANG==='yi',LNAMES={en:'English',he:'עברית',yi:'אידיש'};
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=6"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=7"><\/script>');
 const tx=(s,v)=>{let o=(window.TXT&&TXT[s])||s;if(v)o=o.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m);return LANG==='xx'?'⟦'+o+'⟧':o};
 const tn=(n,one,many,v)=>tx(n===1?one:many,{n,...v});
 function setLang(c){try{localStorage.setItem('tanya-lang',c)}catch(e){}location.reload()}
@@ -718,7 +718,10 @@ function wlev(a,b){const m=a.length,n=b.length;let p=[0];for(let j=1;j<=n;j++)p[
 const DIG={1:['אחד','אחת'],2:['שני','שתי','שניים','שתיים'],3:['שלוש','שלושה','תלת'],4:['ארבע','ארבעה'],5:['חמש','חמישה'],6:['שש','שישה'],7:['שבע','שבעה'],8:['שמונה'],9:['תשע','תשעה'],10:['עשר','עשרה','עשרת'],100:['מאה'],248:['רמ'],365:['שסה'],613:['תריג']};
 // opposites that sound close to the matcher; one is never accepted for the other
 const OPP=[[/^[והבלמשכד]*טמא(ה|ימ|ות)?$/,/^[והבלמשכד]*טהור(ה|ימ|ות)?$/],[/^[והבלמשכד]*אהב(ה|ת|תו)$/,/^[והבלמשכד]*ירא(ה|ת|תו)$/],[/^[והבלמשכד]*אי?סור(ה|ות|ימ|י|יה)?$/,/^[והבלמשכד]*(מותר|היתר)(ת|ות|ימ|י|יה)?$/]];
-function sim(spoken,target){
+// Ashkenazic: a ת without a dagesh is said as ס, and Chrome, which expects Israeli Hebrew, writes it that way
+const ashk=t=>/[\u05B0-\u05BC]/.test(t)?t.replace(/ת([\u0591-\u05C7]*)/g,(m,n)=>n.includes('\u05BC')?m:'ס'+n):t;
+function sim(spoken,target){const a=ashk(target),v=sim1(spoken,target);return a===target||v===1?v:Math.max(v,sim1(spoken,a))}
+function sim1(spoken,target){
   if(lenient(target))return 1;
   const a=snd(spoken),b=snd(target);
   if(!b)return strip(spoken)===strip(target)?1:0;
@@ -943,7 +946,7 @@ function drawTest(){
    <div ${T.finished?'hidden':''}>
      <div id="stuck" hidden style="margin-top:10px"><p class="note" style="margin:0 0 8px">${tx("I can hear you, but the phone can't make out these words. If you said this phrase right, tap here and keep going.")}</p><button class="btn" id="stk" style="width:100%">${tx('✓ I said this phrase right')}</button></div>
      <details class="alt" style="margin-top:4px" ${tips<3?'open':''}><summary>${tx('How this works')}</summary>
-     ${mic?`<p class="note" style="margin:0">${dict.byPhrase&&T.pieces.length>1?tx('Say one phrase at a time. When the next one lights up, go on. Hold the phone close, in a quiet place.'):tx('Hold the phone close, in a quiet place, and say it at a steady pace. Take your time.')} ${tx('After about 7 quiet seconds you get the first letter, and after 14 the word is shown.')}</p>`:''}
+     ${mic?`<p class="note" style="margin:0">${dict.byPhrase&&T.pieces.length>1?tx('Say one phrase at a time. When the next one lights up, go on. Hold the phone close, in a quiet place.'):tx('Hold the phone close, in a quiet place, and say it at a steady pace. Take your time.')} ${tx('After about 7 quiet seconds you get the first letter, and after 14 the word is shown.')} ${tx('The phone understands Israeli pronunciation best. If you say it differently and it misses words, use the check buttons.')}</p>`:''}
      <p class="note" style="margin:6px 0 0">${tx('Hint shows the first letter. A second tap shows the word and counts it as needing help.')}</p></details>
      ${mic?'<div id="selfbox"></div>':''}
    </div>
