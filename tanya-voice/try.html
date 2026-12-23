@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Try the new listener · Tanya by Heart</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e1733">
+<link rel="icon" href="../t-186172b9fd/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+/* The Tanya app's night sky and gold. One line of Tanya at a time, one lamp lit for each line read. */
+:root{color-scheme:dark;--navy:#0e1733;--deep:#0b1229;--card:#16214a;--line:#31407a;--ink:#f1f2f9;--mute:#b3b9d3;--gold:#ffd768;--btn:#2a1d00;--red:#e2495c;--bad:#ffb4a8}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--deep);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{max-width:620px;margin:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+section{flex:1;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+h1{font:800 clamp(26px,7.5vw,36px)/1.15 Rubik,sans-serif;margin:10px 0 10px;text-wrap:balance}
+h2{font-size:19px;margin:26px 0 8px}
+p{margin:0 0 12px}.mute{color:var(--mute)}.small{font-size:15px}
+.brand{color:var(--gold);font-weight:700;font-size:15px}
+label{display:block;font-weight:500;margin:16px 0 6px}
+input,select{width:100%;font:inherit;padding:12px;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+button{font:inherit;font-weight:700;min-height:54px;padding:8px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:is(button,input,select,a):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pri{background:linear-gradient(180deg,#f2c95e,#d9a23a);border-color:#c99231;color:var(--btn)}
+.wide{width:100%}
+.notice{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:18px 0;font-size:15px;color:var(--mute)}
+.err{color:var(--bad);min-height:1.5em;margin:8px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;color:var(--mute)}
+.lamps{display:flex;gap:7px;margin:12px 0 0}
+.lamps i{flex:1;height:8px;border-radius:5px;background:#26315a;transition:background .3s}
+.lamps i.on{background:var(--gold)}.lamps i.now{background:#26315a;box-shadow:0 0 0 2px var(--gold)}
+.he{font-family:"Frank Ruhl Libre",serif;direction:rtl;text-align:center;font-weight:700;font-size:clamp(31px,9vw,46px);line-height:1.6;text-wrap:balance;margin:auto 0;padding:18px 0}
+.level{height:10px;border-radius:6px;background:#26315a;overflow:hidden}
+.level i{display:block;height:100%;width:0;background:#7fd6a2}
+.state{min-height:3.1em;margin:10px 0;text-align:center}.state.bad{color:var(--bad)}
+.acts{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#rec{grid-column:1/-1;min-height:68px;font-size:20px;background:var(--red);border-color:var(--red);color:#fff}
+#rec.on{background:#fff;color:#9d1f33;border-color:#fff}
+#rec.again{background:var(--card);border-color:var(--line);color:var(--ink);min-height:54px;font-size:17px}
+.foot{margin-top:22px;font-size:13px;color:var(--mute)}
+.link{background:none;border:0;min-height:44px;padding:6px 0;font-weight:500;color:var(--mute);text-decoration:underline;text-align:start}
+.person{border-top:1px solid var(--line);padding:14px 0}.person .r{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.person button{min-height:44px;font-weight:500;padding:6px 14px}
+.take{border-top:1px solid var(--line);padding:12px 0}.take .he{font-size:23px;text-align:right;padding:0;margin:0 0 6px}.take audio{width:100%}
+.take .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}.take button[aria-pressed=true]{background:var(--gold);color:var(--btn)}
+.he span{padding:0 .08em;border-radius:8px;transition:color .2s}.he span.ok{color:var(--gold)}.he span.no{color:var(--bad);text-decoration:underline dotted 2px;text-underline-offset:.28em}
+#heard{direction:rtl;font:500 21px/1.6 "Frank Ruhl Libre",serif;text-align:center;min-height:3.4em;margin:8px 0;color:var(--mute)}
+#acts{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+</style>
+</head>
+<body><main>
+<section id="v-start">
+ <div class="brand">Lamplighter · Tanya by Heart</div>
+ <h1>Try the new listener</h1>
+ <p>Say a line of Tanya in your own havarah, and see which words it understood. It listens on your phone, and your voice isn't sent anywhere.</p>
+ <p class="mute">The first time, it downloads about 85 MB, so Wi-Fi is best. After that it stays on your phone.</p>
+ <div class="level" id="dl" hidden><i id="dlv"></i></div>
+ <p class="err" id="se" role="status"></p>
+ <button class="pri wide" id="go">Get the listener</button>
+</section>
+<section id="v-say" hidden>
+ <div class="top"><span id="cnt"></span><span id="spd"></span></div>
+ <div class="he" id="line" lang="he"></div>
+ <div class="level" aria-hidden="true"><i id="lv"></i></div>
+ <p class="state" id="st" role="status"></p>
+ <div class="mute small" style="text-align:center">What it heard</div><div id="heard" lang="he"></div>
+ <div id="acts"><button id="rec" style="grid-column:1/-1">● Say it</button><button id="back">Line before</button><button id="next" class="pri">Next line</button></div>
+</section>
+<p class="foot">Ner Tamid Labs. Tanya text © Kehot Publication Society, by way of Sefaria. Listener based on <a style="color:inherit" href="https://huggingface.co/ivrit-ai/zipformer2-66m-streaming-he">zipformer2-66m-streaming-he</a> by Yakov Kolani (CC BY 4.0), trained further here on Ashkenazic speech.</p>
+</main>
+<script>
+{
+const EAR='https://mwoiwjtxasuaukducaxo.supabase.co/functions/v1/tanya-ear',CODE=decodeURIComponent(location.hash.slice(1)),$=id=>document.getElementById(id);
+const L=["בְּרַם, צָרִיךְ לִהְיוֹת לְזִכָּרוֹן תָּמִיד רֵאשִׁית הָעֲבוֹדָה וְעִיקָּרָהּ וְשָׁרְשָׁהּ", "שֶׁמְּעַט אוֹר גַּשְׁמִי דּוֹחֶה הַרְבֵּה מִן הַחשֶׁךְ", "וְשׁוּב יִתְלַהֵב לִבּוֹ בְּאַהֲבָה עַזָּה כְּרִשְׁפֵּי אֵשׁ", "כִּי כְּמוֹ שֶׁהַלֶּחֶם הַגַּשְׁמִי זָן אֶת הַגּוּף כְּשֶׁמַּכְנִיסוֹ בְּתוֹכוֹ וְקִרְבּוֹ מַמָּשׁ", "וּכְמוֹ שֶׁשְּׁנֵי מְלָכִים נִלְחָמִים עַל עִיר אַחַת", "לְהִתְנַהֵג עִם חֲבֵירוֹ בְּמִדַּת חֶסֶד, וְחִיבָּה יְתֵרָה מוּדַעַת לוֹ", "וּלְפָחוֹת צָרִיךְ לְעוֹרֵר תְּחִלָּה הַיִּרְאָה הַטִּבְעִית הַמְסוּתֶּרֶת בְּלֵב כָּל יִשְׂרָאֵל", "שֶׁלֹּא לִמְרוֹד בְּמֶלֶךְ מַלְכֵי הַמְּלָכִים הַקָּדוֹשׁ בָּרוּךְ הוּא", "לִהְיוֹת מֶלֶךְ עָלָיו, וּלְעָבְדוֹ וְלַעֲשׂוֹת רְצוֹנוֹ בְּכָל מִינֵי עֲבוֹדַת עָבֶד", "וּמַבִּיט עָלָיו, וּבוֹחֵן כְּלָיוֹת וָלֵב אִם עוֹבְדוֹ כָּרָאוּי", "וְעַל כֵּן צָרִיךְ לַעֲבוֹד לְפָנָיו בְּאֵימָה וּבְיִרְאָה", "וְלָכֵן נִמְשְׁלָה הַתּוֹרָה לְמַיִם; מַה מַּיִם יוֹרְדִים מִמָּקוֹם גָּבוֹהַּ לְמָקוֹם נָמוּךְ"];
+let at=0,W=[],ear=null,ctx=null,stream=null,on=false;
+const st=(t,bad)=>{$('st').textContent=t;$('st').classList.toggle('bad',!!bad)};
+
+/* ---------- download, then listen in a worker so the page stays smooth ---------- */
+$('go').onclick=async()=>{const b=$('go');b.disabled=true;$('se').textContent='';$('dl').hidden=false;
+  try{
+    if(!CODE)throw new Error('This link is not complete. Please ask for a new one.');
+    const r=await fetch(EAR,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:CODE})}).catch(()=>{throw new Error('Could not connect. Please check your internet and try again.')}),j=await r.json();
+    if(!r.ok)throw new Error(j.error);
+    ear=new Worker('ear.js?v=1');
+    await new Promise((ok,no)=>{ear.onerror=e=>no(new Error(e.message||'The listener could not start in this browser.'));
+      ear.onmessage=({data:d})=>{if(d.progress!=null){$('dlv').style.width=d.progress*100+'%';$('se').textContent=d.progress<1?'Downloading… '+Math.round(d.progress*100)+'%':'Almost ready…'}if(d.ready)ok();if(d.error)no(new Error(d.error))};
+      ear.postMessage({init:{base:j.base,files:j.files}})});
+    ear.onerror=null;ear.onmessage=({data:d})=>{if(d.error){finish();return st('The listener stopped: '+d.error,true)}if(d.text!=null)got(d)};
+    $('v-start').hidden=true;$('v-say').hidden=false;line();
+  }catch(e){$('se').textContent=e.message;if(ear){ear.terminate();ear=null}}
+  b.disabled=false};
+
+/* ---------- microphone at 16 kHz ---------- */
+async function mic(){
+  if(!navigator.mediaDevices)throw new Error("This browser can't use the microphone. Please open the link in Chrome.");
+  stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+  ctx=new AudioContext({sampleRate:16000});await ctx.resume();
+  const u=URL.createObjectURL(new Blob(["registerProcessor('cap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1600);this.n=0}process(i){const c=i[0][0];if(c)for(const x of c){this.b[this.n++]=x;if(this.n===1600){this.port.postMessage(this.b.slice());this.n=0}}return true}})"],{type:'text/javascript'}));
+  await ctx.audioWorklet.addModule(u);URL.revokeObjectURL(u);
+  const n=new AudioWorkletNode(ctx,'cap'),q=ctx.createGain();q.gain.value=0;ctx.createMediaStreamSource(stream).connect(n).connect(q).connect(ctx.destination);
+  n.port.onmessage=({data:a})=>{let p=0;for(const x of a)p=Math.max(p,Math.abs(x));$('lv').style.width=p>0?Math.max(0,Math.min(100,(20*Math.log10(p)+55)*2))+'%':0;if(on)ear.postMessage({audio:a})}}
+function finish(){on=false;if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close().catch(()=>{});stream=ctx=null;$('lv').style.width=0;const b=$('rec');b.disabled=$('next').disabled=false;$('back').disabled=!at;b.className='again';b.textContent='● Say it again'}
+$('rec').onclick=async()=>{const b=$('rec');b.disabled=true;
+  if(on){await new Promise(r=>setTimeout(r,250));on=false;st('One moment…');ear.postMessage({stop:1});return}
+  line();$('next').disabled=$('back').disabled=true;
+  try{await mic()}catch(e){finish();b.textContent='● Say it';return st(e.name==='NotAllowedError'?"The microphone is blocked. Please allow it for this page in your browser's settings.":e.message,true)}
+  ear.postMessage({start:1});on=true;b.disabled=false;b.className='on';b.textContent='■ Stop';st('Listening… the words appear about a second behind you.')};
+
+/* ---------- which words were understood ---------- */
+const plain=t=>t.replace(/[\u0591-\u05C7]/g,'').replace(/־/g,' ').replace(/[^א-ת ]/g,'').replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'})[c]);
+// letters that sound alike count as one, and vowel letters don't count; ת without a dagesh is also ס
+const SAME={ק:'כ',ח:'כ',ט:'ת',ש:'ס',ו:'',י:'',א:'',ע:'',ה:''},snd=t=>[...plain(t)].map(c=>SAME[c]??c).join('');
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q.push(Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)));p=q}return p[b.length]};
+const one=(h,x)=>{if(!x)return 0;const m=Math.max(h.length,x.length);return h===x?1:1-lev(h,x)/m};
+function sim(h,t){if(plain(h)===plain(t))return 1;const x=snd(h),soft=snd(t.replace(/ת(?![\u0591-\u05C7]*\u05BC)/g,'ס'));return Math.max(one(x,snd(t)),one(x,soft))}
+function mark(text){const H=text.split(/\s+/).filter(h=>plain(h)),n=H.length,m=W.length,S=[...Array(n+1)].map(()=>Array(m+1).fill(0));
+  const v=H.map(h=>W.map(w=>{const s=sim(h,w);return s>=.6?s:0}));
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)S[i][j]=Math.max(S[i-1][j],S[i][j-1],S[i-1][j-1]+v[i-1][j-1]);
+  const ok=new Set();for(let i=n,j=m;i&&j;){if(v[i-1][j-1]&&S[i][j]===S[i-1][j-1]+v[i-1][j-1]){ok.add(j-1);i--;j--}else if(S[i][j]===S[i-1][j])i--;else j--}return ok}
+function got(d){const ok=mark(d.text);$('heard').textContent=d.text;[...$('line').children].forEach((e,i)=>e.className=ok.has(i)?'ok':d.final?'no':'');
+  if(d.sec)$('spd').textContent='speed '+(d.sec*1000/Math.max(1,d.ms)).toFixed(1)+'×';
+  if(d.final){finish();st(ok.size===W.length?'It understood every word.':'It understood '+ok.size+' of '+W.length+' words.')}}
+function line(){W=L[at].split(/\s+/).filter(w=>plain(w));$('line').textContent='';W.forEach((w,i)=>{const s=document.createElement('span');s.textContent=w;$('line').append(s,' ')});
+  $('heard').textContent='';$('cnt').textContent='Line '+(at+1)+' of '+L.length;$('back').disabled=!at;$('next').disabled=false;const b=$('rec');if(!on){b.className='';b.textContent='● Say it'}st('')}
+$('next').onclick=()=>{at=(at+1)%L.length;line()};$('back').onclick=()=>{at--;line()};
+}
+</script>
+</body></html>
