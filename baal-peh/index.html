@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Baal Peh</title>
+<meta name="robots" content="noindex,nofollow"><meta name="description" content="Learn all of Mishnayos Berachos by heart, a few lines a day."><meta name="theme-color" content="#0f4350" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#08222a" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website"><meta property="og:title" content="Baal Peh"><meta property="og:description" content="Learn all of Mishnayos Berachos by heart, a few lines a day."><meta property="og:url" content="https://brightwinslab.com/baal-peh/"><meta property="og:image" content="https://brightwinslab.com/baal-peh/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Baal Peh">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--z:1;--bg:light-dark(#0f4350,#08222a);--on:#fff;--soft:light-dark(#c5dde0,#a9c4c9);--dim:rgba(255,255,255,.2);--page:light-dark(#fffefb,#17424d);--rule:light-dark(rgba(255,254,251,.42),rgba(169,196,201,.4));--ink:light-dark(#101d21,#f3f7f7);--mute:light-dark(#50646a,#b3ccd0);--line:light-dark(#c9d3d3,#3d6772);--blank:light-dark(#6f8589,#8fb0b6);--half:light-dark(#93a9ab,#7a9ca3);--go:light-dark(#f47c5d,#ff9478);--goink:#2a0d04;--bad:light-dark(#ffd3c7,#7a3524);--skip:light-dark(#ffe9a8,#66530f);--told:light-dark(#cfe6ff,#24507c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:1.0625rem/1.5 Assistant,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header,main{width:100%;max-width:760px;margin-inline:auto;padding-inline:max(18px,env(safe-area-inset-left))}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 18px;padding-top:12px;flex:none}
+header h1{font:900 1.4rem/1.1 "Frank Ruhl Libre",serif;margin:0;display:flex;align-items:center;gap:10px}header h1 svg{border-radius:7.5px;box-shadow:0 0 0 1.5px var(--soft)}
+body.sess header{display:none}
+main{flex:1 0 auto;display:flex;flex-direction:column;padding-block:14px 0}
+nav{display:flex;margin-inline:-8px}
+button,select,input{font:inherit}button{cursor:pointer;color:inherit}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);padding:8px;min-height:44px;font-weight:600}
+nav button[aria-current=page]{color:#fff;border-color:var(--go)}
+h2{font:800 1.75rem/1.15 Assistant,sans-serif;margin:6px 0 4px;text-wrap:balance}h2:focus{outline:none}
+h3{font-size:1.2rem;line-height:1.25;margin:26px 0 8px}
+p{margin:4px 0 12px;max-width:60ch}
+.soft{color:var(--soft)}.small{font-size:.94rem}
+.page{background:var(--page);color:var(--ink);border-radius:5px;padding:16px clamp(16px,4.4vw,34px) 20px;margin:14px 6px;outline:1px solid var(--rule);outline-offset:5px;position:relative}
+.top{display:flex;justify-content:space-between;gap:12px;font:700 1.06rem/1.3 "Frank Ruhl Libre",serif;color:var(--mute);border-bottom:3px double var(--line);padding-bottom:7px;margin-bottom:12px;direction:rtl}
+.he{direction:rtl;text-align:right;font:500 calc(var(--z)*clamp(1.6rem,6.5vw,2rem))/1.72 "Frank Ruhl Libre",serif}
+.he.big{font-size:calc(var(--z)*clamp(1.9rem,8.2vw,2.75rem))}
+.ln{display:block;text-wrap:balance}
+.stage{flex:1;display:flex;flex-direction:column}.stage .he{margin-block:auto}.stage.mid .he{text-align:center}
+.wd{font:inherit;color:inherit;background:none;border:0;padding:0 .1em;margin:0;border-radius:6px;position:relative;display:inline-block;line-height:1.5}
+.t{display:inline-block;transition:transform .26s ease-out,opacity .26s,visibility 0s}
+.wd::before{content:"";position:absolute;inset-inline:.1em;bottom:.1em;height:3px;border-radius:2px;background:var(--blank);transform:scaleX(0);transform-origin:right;transition:transform .18s}
+.off .t{opacity:0;visibility:hidden;user-select:none;transform:translateY(-.5em) scale(1.03);transition:transform .42s cubic-bezier(.2,.7,.2,1) var(--d,0s),opacity .42s var(--d,0s),visibility 0s calc(.42s + var(--d,0s))}
+.off::before{transform:none;transition-delay:calc(.2s + var(--d,0s))}
+.wd::after{content:attr(data-f);position:absolute;right:.1em;top:0;opacity:0;transition:opacity .2s;pointer-events:none}.fl::after{opacity:1}
+.now .t,.now .wd::before,.now .wd::after{transition:none!important}
+.lead{color:var(--mute)}.lead .wd{cursor:default}
+.wrong{background:var(--bad)}.skipped{background:var(--skip);text-decoration:line-through 2px}.told{background:var(--told)}.told::before{transform:none;background:repeating-linear-gradient(90deg,var(--ink) 0 4px,transparent 4px 8px)}
+.weak::before{transform:none;background:var(--go)}
+.tap button.wd{min-width:1.6em;padding-block:.06em}
+.miss{background:var(--bad);border-radius:6px}.gone{opacity:.36}
+.stop{border-top:2px dashed var(--go);font:600 1rem/1.3 Assistant;direction:ltr;text-align:center;padding-top:5px;margin:8px 0}
+.teitch{color:var(--mute);margin:10px 0 0;text-align:center}
+.dock{position:sticky;bottom:0;background:var(--bg);padding:10px 0 max(16px,env(safe-area-inset-bottom));display:grid;gap:10px;margin-top:auto;z-index:2}
+.two{display:flex;gap:10px}.two:empty{display:none}.two .btn{flex:1}
+.btn{min-height:48px;padding:8px 14px;border-radius:11px;border:2px solid var(--soft);background:none;color:inherit;font-weight:600;line-height:1.2}
+.page .btn:not(.go){border-color:var(--blank)}
+.go{min-height:58px;background:var(--go);border-color:var(--go);color:var(--goink);font-weight:800;font-size:1.18rem}
+.btn[aria-pressed=true]{background:#fff;border-color:#fff;color:#0f4350}
+.link{background:none;border:0;padding:8px 0;min-height:44px;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bar button{background:none;border:0;width:44px;height:44px;margin-inline-start:-12px;display:grid;place-items:center}
+.prog{flex:1;height:8px;border-radius:5px;background:var(--dim)}.prog i{display:block;height:100%;border-radius:5px;background:#fff;transition:width .3s}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.plan{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:12px;font-size:1.15rem;counter-reset:a}.plan li{counter-increment:a;display:flex;gap:12px}.plan li::before{content:counter(a);font-weight:800;color:var(--go);width:1em}
+.leaf{direction:rtl;column-count:var(--c,2);column-gap:22px}
+.mb{position:relative;padding-right:22px}.mb b{position:absolute;right:0;top:-5px;font:700 1rem/1 "Frank Ruhl Libre",serif}
+.mb i{display:block;height:5px;margin-bottom:4px;border-radius:1.5px;box-shadow:inset 0 0 0 1px var(--half);break-inside:avoid;position:relative;overflow:hidden}.mb:not(:last-child) i:last-child{margin-bottom:12px}
+.mb i.l::after,.mb i.k::after{content:"";position:absolute;inset:0;background:var(--half)}.mb i.k::after{background:var(--ink)}.mb i.k{box-shadow:none}
+.mb i.n::after{animation:ink .35s ease-out var(--d) both}
+@keyframes ink{from{transform:translateX(101%)}}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.94rem;color:var(--mute);margin-top:12px}.key span::before{content:"";display:inline-block;width:14px;height:8px;border-radius:2px;margin-inline-end:6px;background:var(--ink)}.key .l::before{background:var(--half)}.key .e::before{background:none;box-shadow:inset 0 0 0 1px var(--half)}
+.sefer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;direction:rtl;margin:14px 5px}
+.sefer button{background:var(--page);color:var(--ink);border:0;border-radius:4px;outline:1px solid var(--rule);outline-offset:3px;padding:10px 9px 12px;display:flex;flex-direction:column;text-align:right}
+.sefer button:focus-visible{outline:3px solid var(--go)}
+.sefer strong{font:900 1.1rem/1 "Frank Ruhl Libre",serif;margin-bottom:9px;width:100%;text-align:center}
+.sefer .leaf{column-gap:8px;width:100%}.sefer .mb{padding:0}.sefer .mb b{display:none}.sefer .mb i{height:2px;margin-bottom:1.5px;box-shadow:none;background:light-dark(#dfe5e4,#2d5a65);border-radius:0}.sefer .mb:not(:last-child) i:last-child{margin-bottom:3.5px}
+.cells{display:flex;gap:8px;direction:rtl;margin:8px 0 2px;flex-wrap:wrap}
+.cells button{flex:1 0 52px;max-width:84px;background:none;border:2px solid var(--soft);border-radius:9px;padding:6px 2px;line-height:1.2;min-height:60px}
+.cells b{display:block;font:900 1.5rem/1.1 "Frank Ruhl Libre",serif}.cells span{direction:ltr;display:block;font-size:.84rem}
+.cells .learning{background:var(--dim)}.cells .known{background:#fff;color:#0f4350;border-color:#fff}.cells [aria-pressed=true]{outline:3px solid var(--go);outline-offset:2px}
+.framed::after{content:"";position:absolute;inset:6px;border:3px double var(--ink);border-radius:3px;pointer-events:none;animation:frame .5s ease-out 1.1s both}
+@keyframes frame{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.back .t{animation:back .3s ease-out var(--d) both}@keyframes back{from{opacity:0;transform:translateY(-.5em)}}
+.seal{width:132px;height:132px;border-radius:50%;background:var(--go);color:var(--goink);display:grid;place-items:center;font:900 1.7rem/1.05 "Frank Ruhl Libre",serif;margin:14px auto;outline:2px solid var(--go);outline-offset:5px;animation:press .24s ease-out .5s both}
+@keyframes press{from{opacity:0;transform:scale(1.18)}}
+.fig{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:14px;margin:12px 0}.fig b{display:block;font:800 2.1rem/1 Assistant,sans-serif}
+select,input{font-size:1rem;min-height:48px;padding:8px 10px;border-radius:9px;border:2px solid var(--soft);background:var(--page);color:var(--ink);max-width:100%}
+input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;margin:0}
+label{font-weight:600;display:block;margin:10px 0 4px}label.ck{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+fieldset{border:0;padding:0;margin:14px 0}legend{font-weight:600;padding:0;margin-bottom:6px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg .btn{flex:1 1 88px}.seg small{display:block;font-weight:400;font-size:.84rem}
+.warn{background:#ffe9a8;color:#2b2100;padding:10px 18px;font-weight:600;text-align:center;flex:none}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#fff;color:#0f4350;font-weight:600;border-radius:10px;padding:8px 18px;min-height:48px;width:max-content;max-width:92vw;box-shadow:0 4px 18px rgba(0,0,0,.35);z-index:5;display:flex;align-items:center;gap:16px}
+dialog{border:0;border-radius:14px;padding:22px;background:var(--page);color:var(--ink);width:min(360px,90vw)}dialog::backdrop{background:rgba(0,0,0,.5)}dialog h2{font-size:1.4rem}dialog .btn{width:100%;margin-top:10px;border-color:var(--blank)}dialog .go{border-color:var(--go)}
+details summary{cursor:pointer;padding:10px 0;font-weight:700;min-height:44px}
+.rec{padding:6px 0;border-top:1px solid var(--line)}.rec .he{font-size:1.5rem}
+.now_{background:var(--told);border-radius:6px}.set{border-top:1px solid var(--rule)}.set:last-of-type{border-bottom:1px solid var(--rule)}.set>summary{display:flex;align-items:center;gap:12px;min-height:58px;list-style:none;font-size:1.1rem}.set>summary::-webkit-details-marker{display:none}.set>summary span{margin-inline-start:auto;font-weight:400;font-size:.98rem;color:var(--soft);text-align:end}.set>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--soft);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-3px,-3px)}.set[open]>summary::after{transform:rotate(225deg)}.set>div{padding:0 0 20px}
+input[type=range]{width:100%;padding:0;min-height:44px;border:0;background:none;accent-color:var(--go)}.gapw{background:none;border:0;padding:6px 4px;min-height:44px;font:inherit;color:inherit;white-space:nowrap}
+[hidden]{display:none!important}
+@media(min-width:900px){header,main{max-width:1000px}body.sess main{max-width:800px}.split{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:44px;align-items:start;margin-top:14px}.split>.b{order:-1}.dock{position:static;width:340px;margin:0}body.sess .dock{position:sticky;width:auto;margin-top:auto}.sefer{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-height:520px){.dock{display:flex;flex-direction:row-reverse}.dock>*{flex:1}.go{min-height:48px}.stage .he{margin-block:0}}
+.still *,.still *::before,.still *::after{animation:none!important;transition-duration:.12s!important;transition-delay:0s!important}.still .off .t{transform:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.12s!important;transition-delay:0s!important}.off .t{transform:none}}
+</style></head><body>
+<div class="warn" id="warn" role="alert" hidden></div>
+<header><h1><svg width="34" height="34" aria-hidden="true" viewBox="0 0 512 512"><defs><clipPath id="ic"><rect width="512" height="512" rx="112"/></clipPath></defs><g clip-path="url(#ic)"><rect width="512" height="512" fill="#fffefb"/><rect x="256" width="256" height="512" fill="#0f4350"/><g><path  transform="translate(278.3 354) scale(0.1766 -0.1766) translate(-133 29)" d="M166 -29Q152 -29 152 -12Q152 -1 166 52Q179 104 196 168Q214 232 226 276Q243 331 260 406Q276 482 276 529Q276 549 270 569Q265 589 260 602Q248 634 214 687Q181 740 145 785Q140 792 136 797Q133 802 133 809Q133 819 140 833Q154 862 200 932Q247 1001 301 1068Q311 1081 326 1081Q337 1081 351 1065Q393 1015 424 956Q455 897 470 858Q480 830 488 796Q496 762 501 738Q506 713 506 711Q506 708 509 708Q515 708 518 715Q533 747 554 793Q575 839 602 884Q628 929 656 957Q697 996 740 1015Q783 1034 838 1034Q907 1034 972 997Q1038 960 1089 887Q1135 825 1157 750Q1179 674 1186 600Q1194 525 1194 464Q1194 372 1187 312Q1180 248 1149 166Q1118 84 1086 31Q1074 12 1061 6Q1048 0 1027 0H516Q501 0 490 5Q480 10 480 29Q480 31 486 47Q491 63 498 77Q522 131 557 194Q592 256 614 284Q622 292 629 296Q636 301 655 301H954Q982 301 982 321Q982 367 975 410Q968 454 961 491Q954 526 936 574Q918 622 891 656Q863 690 818 710Q772 730 725 730Q646 730 598 686Q551 643 513 570Q481 507 456 438Q430 369 412 308Q407 290 403 276Q399 261 389 242Q374 212 342 166Q311 119 273 72Q235 24 200 -11Q182 -29 166 -29Z" fill="#fffefb"/><rect x="66" y="170" width="124" height="36" rx="8" fill="#f47c5d"/><rect x="66" y="240" width="124" height="36" rx="8" fill="#f47c5d"/><rect x="66" y="310" width="124" height="36" rx="8" fill="#f47c5d"/></g></g></svg>Baal Peh</h1>
+<nav aria-label="Main"><button data-v="today">Today</button><button data-v="mishnayos">Mishnayos</button><button data-v="progress">Progress</button><button data-v="options">Settings</button></nav></header>
+<main id="main"><p>Opening the page…</p></main>
+<div class="toast" id="toast" role="status" hidden></div>
+<dialog id="ask" aria-labelledby="askt"></dialog>
+<script>
+/* the app's own website: sign-in, and progress kept in the person's account (Supabase; each account reads and writes only its own rows) */
+window.SITE=(()=>{
+  const SB='https://mwoiwjtxasuaukducaxo.supabase.co',AK='sb_publishable_OE9nOZC2s79KO69KMRz3Aw_-FSZQ-xW',T=SB+'/rest/v1/baalpeh_docs';
+  const get=k=>{try{return JSON.parse(localStorage.getItem('mbp-'+k))}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem('mbp-'+k):localStorage.setItem('mbp-'+k,JSON.stringify(v))}catch(e){}};
+  let S=get('session'),renewing=null;
+  const keep=j=>{S=j?{at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email}:null;put('session',S)};
+  const auth=(path,body,tok)=>fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:AK,Authorization:'Bearer '+(tok||AK),'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  async function token(){
+    if(!S)throw Error('signed out');
+    if(S.exp-Date.now()>60000)return S.at;
+    return renewing||=(async()=>{try{
+      const l=get('session');if(l&&l.uid===S.uid&&l.exp-Date.now()>60000){S=l;return l.at} // another tab already renewed it
+      const r=await auth('token?grant_type=refresh_token',{refresh_token:S.rt});
+      if([400,401,403].includes(r.status)){keep(null);throw Error('signed out')}
+      if(!r.ok)throw Error('renew '+r.status);
+      keep(await r.json());return S.at;
+    }finally{renewing=null}})();
+  }
+  const head=async()=>({apikey:AK,Authorization:'Bearer '+await token()});
+  const db={
+    doc:path=>({async set(data){const r=await fetch(T+'?on_conflict=user_id,path',{method:'POST',headers:{...await head(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({path,data})});if(!r.ok)throw Error('save '+r.status)}}),
+    collection:c=>({async get(){const docs=[],q=c==='learners'?'path=like.learners/*&path=not.like.*/events/*':'path=like.'+encodeURIComponent(c)+'/*';
+      for(let o=0;;o+=1000){const r=await fetch(`${T}?select=data&${q}&order=path&limit=1000&offset=${o}`,{headers:await head()});if(!r.ok)throw Error('load '+r.status);
+        const j=await r.json();j.forEach(x=>docs.push({data:()=>x.data}));if(j.length<1000)return{docs}}}})};
+  /* what belongs to the learners on this device; the look of the page stays */
+  const wipe=()=>Object.keys(localStorage).filter(k=>k.startsWith('mbp-')&&!/^mbp-(look|still|q-.*)$/.test(k)).forEach(k=>localStorage.removeItem(k));
+  /* a recording is kept on the device after the first time. New recordings go in a new folder (v2), so an old copy is never used */
+  const file=async k=>{const u=SB+'/storage/v1/object/public/baalpeh/v1/'+k+'.mp3';let c=null;try{c=await caches.open('baalpeh-audio-v1');const h=await c.match(u);if(h)return h}catch(e){}const r=await fetch(u);if(r.ok&&c)c.put(u,r.clone()).catch(()=>{});return r};
+  return{file,email:()=>S?.email||'',db:()=>S?db:null,
+    async code(email){try{const r=await fetch(SB+'/functions/v1/baalpeh-code',{method:'POST',headers:{apikey:AK,'Content-Type':'application/json'},body:JSON.stringify({email})});if(r.ok)return'';return(await r.json().catch(()=>({}))).error||'server'}catch(e){return'offline'}},
+    async verify(email,code){let j;try{const r=await auth('verify',{type:'email',email,token:code});if(!r.ok)return r.status===429?'tries':'code';j=await r.json()}catch(e){return'offline'}
+      const was=get('uid');if(was&&was!==j.user.id){const q=get('queue');wipe();if(q?.length)put('q-'+was,q)} // someone else's progress never moves into this account
+      const back=get('q-'+j.user.id);if(back){put('queue',[...(get('queue')||[]),...back]);put('q-'+j.user.id,null)}
+      put('uid',j.user.id);put('fresh',true);keep(j);return''},
+    async out(){const t=S?.at;wipe();S=null;try{if(t)await auth('logout?scope=local',{},t)}catch(e){}}};
+})();
+</script>
+<script id="pack" type="application/json">
+{"id":"berachos","masechta":"ברכות","version":5,"letters":"Romm, Vilna 1913 (public domain)","perakim":[
+{"name":"פרק א׳","mishnayos":[
+[["מֵאֵימָתַי קוֹרִין אֶת שְׁמַע בְּעַרְבִית,", "From when do we say Shema in the evening?"],
+["מִשָּׁעָה שֶׁהַכֹּהֲנִים נִכְנָסִים לֶאֱכוֹל בִּתְרוּמָתָן,", "From the time the kohanim go in to eat their terumah,"],
+["עַד סוֹף הָאַשְׁמוּרָה הָרִאשׁוֹנָה, דִּבְרֵי רַבִּי אֱלִיעֶזֶר.", "until the end of the first watch of the night. That is Rabbi Eliezer's view."],
+["וַחֲכָמִים אוֹמְרִים, עַד חֲצוֹת.", "The Chachamim say: until midnight."],
+["רַבָּן גַּמְלִיאֵל אוֹמֵר, עַד שֶׁיַּעֲלֶה עַמּוּד הַשָּׁחַר.", "Rabban Gamliel says: until dawn."],
+["מַעֲשֶׂה שֶׁבָּאוּ בָנָיו מִבֵּית הַמִּשְׁתֶּה,", "It once happened that his sons came home from a wedding feast."],
+["אָמְרוּ לוֹ, לֹא קָרִינוּ אֶת שְׁמַע.", "They told him: We have not said Shema."],
+["אָמַר לָהֶם, אִם לֹא עָלָה עַמּוּד הַשַּׁחַר, חַיָּיבִין אַתֶּם לִקְרוֹת.", "He told them: If dawn has not come up, you must say it."],
+["וְלֹא זוֹ בִּלְבַד, אֶלָּא כָּל מַה שֶּׁאָמְרוּ חֲכָמִים עַד חֲצוֹת,", "And not only this: wherever the Chachamim said \"until midnight\","],
+["מִצְוָתָן עַד שֶׁיַּעֲלֶה עַמּוּד הַשָּׁחַר.", "the mitzvah lasts until dawn."],
+["הֶקְטֵר חֲלָבִים וְאֵבָרִים, מִצְוָתָן עַד שֶׁיַּעֲלֶה עַמּוּד הַשָּׁחַר.", "Burning the fats and limbs on the mizbeach: the mitzvah lasts until dawn."],
+["וְכָל הַנֶּאֱכָלִים לְיוֹם אֶחָד, מִצְוָתָן עַד שֶׁיַּעֲלֶה עַמּוּד הַשָּׁחַר.", "All korbanos eaten for one day: the mitzvah lasts until dawn."],
+["אִם כֵּן, לָמָּה אָמְרוּ חֲכָמִים עַד חֲצוֹת,", "If so, why did the Chachamim say \"until midnight\"?"],
+["כְּדֵי לְהַרְחִיק אָדָם מִן הָעֲבֵירָה.", "To keep a person far from an aveirah."]],
+[["מֵאֵימָתַי קוֹרִין אֶת שְׁמַע בְּשַׁחֲרִית,", "From when do we say Shema in the morning?"],
+["מִשֶּׁיַּכִּיר בֵּין תְּכֵלֶת לְלָבָן.", "From when one can tell techeiles from white."],
+["רַבִּי אֱלִיעֶזֶר אוֹמֵר, בֵּין תְּכֵלֶת לְכַרְתִּי.", "Rabbi Eliezer says: techeiles from leek green."],
+["וְגוֹמְרָהּ עַד הָנֵץ הַחַמָּה.", "And he finishes it by sunrise."],
+["רַבִּי יְהוֹשֻׁעַ אוֹמֵר, עַד שָׁלֹשׁ שָׁעוֹת,", "Rabbi Yehoshua says: until three hours of the day,"],
+["שֶׁכֵּן דֶּרֶךְ בְּנֵי מְלָכִים לַעֲמוֹד בְּשָׁלֹשׁ שָׁעוֹת.", "because princes get up at three hours."],
+["הַקּוֹרֵא מִכָּאן וְאֵילָךְ לֹא הִפְסִיד,", "One who says it later than this has not lost out:"],
+["כְּאָדָם הַקּוֹרֵא בַתּוֹרָה.", "he is like a person reading from the Torah."]],
+[["בֵּית שַׁמַּאי אוֹמְרִים,", "Beis Shammai say:"],
+["בָּעֶרֶב כָּל אָדָם יַטּוּ וְיִקְרְאוּ, וּבַבּוֹקֶר יַעַמְדוּ,", "In the evening everyone lies on his side and says it, and in the morning they stand,"],
+["שֶׁנֶּאֱמַר, וּבְשָׁכְבְּךָ וּבְקוּמֶךָ.", "as it says: \"when you lie down and when you get up.\""],
+["וּבֵית הִלֵּל אוֹמְרִים, כָּל אָדָם קוֹרֵא כְדַרְכּוֹ,", "Beis Hillel say: everyone says it in his usual way,"],
+["שֶׁנֶּאֱמַר, וּבְלֶכְתְּךָ בַדֶּרֶךְ.", "as it says: \"and when you walk on the road.\""],
+["אִם כֵּן, לָמָּה נֶאֱמַר וּבְשָׁכְבְּךָ וּבְקוּמֶךָ,", "If so, why does it say \"when you lie down and when you get up\"?"],
+["בְּשָׁעָה שֶׁבְּנֵי אָדָם שׁוֹכְבִים, וּבְשָׁעָה שֶׁבְּנֵי אָדָם עוֹמְדִים.", "It means the time people lie down and the time people get up."],
+["אָמַר רַבִּי טַרְפוֹן, אֲנִי הָיִיתִי בָא בַדֶּרֶךְ,", "Rabbi Tarfon said: I was coming along the road,"],
+["וְהִטֵּיתִי לִקְרוֹת כְּדִבְרֵי בֵית שַׁמַּאי,", "and I lay on my side to say it, as Beis Shammai say,"],
+["וְסִכַּנְתִּי בְעַצְמִי מִפְּנֵי הַלִּסְטִים.", "and I put myself in danger because of robbers."],
+["אָמְרוּ לוֹ, כְּדַי הָיִיתָ לָחוּב בְּעַצְמְךָ,", "They told him: You deserved to come to harm,"],
+["שֶׁעָבַרְתָּ עַל דִּבְרֵי בֵית הִלֵּל.", "because you went against the words of Beis Hillel."]],
+[["בַּשַּׁחַר מְבָרֵךְ שְׁתַּיִם לְפָנֶיהָ וְאַחַת לְאַחֲרֶיהָ,", "In the morning he says two brachos before it and one after it,"],
+["וּבָעֶרֶב שְׁתַּיִם לְפָנֶיהָ וּשְׁתַּיִם לְאַחֲרֶיהָ,", "and in the evening two before it and two after it,"],
+["אַחַת אֲרוּכָּה וְאַחַת קְצָרָה.", "one long and one short."],
+["מָקוֹם שֶׁאָמְרוּ לְהַאֲרִיךְ, אֵינוֹ רַשַּׁאי לְקַצֵּר.", "Where they said to make it long, he may not make it short."],
+["לְקַצֵּר, אֵינוֹ רַשַּׁאי לְהַאֲרִיךְ.", "Where they said short, he may not make it long."],
+["לַחְתּוֹם, אֵינוֹ רַשַּׁאי שֶׁלֹּא לַחְתּוֹם.", "Where they said to close with a bracha, he may not leave it out."],
+["וְשֶׁלֹּא לַחְתּוֹם, אֵינוֹ רַשַּׁאי לַחְתּוֹם.", "Where they said not to close with one, he may not add it."]],
+[["מַזְכִּירִין יְצִיאַת מִצְרַיִם בַּלֵּילוֹת.", "We mention going out of Mitzrayim at night."],
+["אָמַר רַבִּי אֶלְעָזָר בֶּן עֲזַרְיָה,", "Rabbi Elazar ben Azaryah said:"],
+["הֲרֵי אֲנִי כְּבֶן שִׁבְעִים שָׁנָה,", "I am like a man of seventy,"],
+["וְלֹא זָכִיתִי שֶׁתֵּאָמֵר יְצִיאַת מִצְרַיִם בַּלֵּילוֹת,", "and I never managed to show that it must be said at night,"],
+["עַד שֶׁדְּרָשָׁהּ בֶּן זוֹמָא, שֶׁנֶּאֱמַר,", "until Ben Zoma learned it from what it says:"],
+["לְמַעַן תִּזְכּוֹר אֶת יוֹם צֵאתְךָ מֵאֶרֶץ מִצְרַיִם כֹּל יְמֵי חַיֶּיךָ.", "\"So that you remember the day you left Mitzrayim all the days of your life.\""],
+["יְמֵי חַיֶּיךָ, הַיָּמִים. כֹּל יְמֵי חַיֶּיךָ, הַלֵּילוֹת.", "\"The days of your life\" means the days. \"All the days\" adds the nights."],
+["וַחֲכָמִים אוֹמְרִים, יְמֵי חַיֶּיךָ, הָעוֹלָם הַזֶּה.", "The Chachamim say: \"The days of your life\" means this world."],
+["כֹּל יְמֵי חַיֶּיךָ, לְהָבִיא לִימוֹת הַמָּשִׁיחַ.", "\"All the days\" adds the days of Moshiach."]]
+]},
+{"name":"פרק ב׳","mishnayos":[
+[["הָיָה קוֹרֵא בַתּוֹרָה וְהִגִּיעַ זְמַן הַמִּקְרָא,", "He was reading in the Torah, and the time for Shema came:"],
+["אִם כִּיוֵּן לִבּוֹ יָצָא, וְאִם לָאו לֹא יָצָא.", "if he had it in mind he was yotzei, and if not, he was not."],
+["בַּפְּרָקִים שׁוֹאֵל מִפְּנֵי הַכָּבוֹד וּמֵשִׁיב,", "Between the sections he may greet someone out of respect, and answer,"],
+["וּבָאֶמְצַע שׁוֹאֵל מִפְּנֵי הַיִּרְאָה וּמֵשִׁיב, דִּבְרֵי רַבִּי מֵאִיר.", "and in the middle he may greet someone out of fear, and answer. That is Rabbi Meir's view."],
+["רַבִּי יְהוּדָה אוֹמֵר, בָּאֶמְצַע שׁוֹאֵל מִפְּנֵי הַיִּרְאָה", "Rabbi Yehudah says: in the middle he may greet out of fear"],
+["וּמֵשִׁיב מִפְּנֵי הַכָּבוֹד,", "and answer out of respect;"],
+["בַּפְּרָקִים שׁוֹאֵל מִפְּנֵי הַכָּבוֹד", "between the sections he may greet out of respect"],
+["וּמֵשִׁיב שָׁלוֹם לְכָל אָדָם.", "and answer anyone's greeting."]],
+[["אֵלּוּ הֵן בֵּין הַפְּרָקִים,", "These are the places \"between the sections\":"],
+["בֵּין בְּרָכָה רִאשׁוֹנָה לִשְׁנִיָּה, בֵּין שְׁנִיָּה לִשְׁמַע,", "between the first bracha and the second, between the second and Shema,"],
+["וּבֵין שְׁמַע לִוְהָיָה אִם שָׁמוֹעַ,", "between Shema and Vehayah im shamoa,"],
+["בֵּין וְהָיָה אִם שָׁמוֹעַ לְוַיֹּאמֶר,", "between Vehayah im shamoa and Vayomer,"],
+["בֵּין וַיֹּאמֶר לֶאֱמֶת וְיַצִּיב.", "and between Vayomer and Emes veyatziv."],
+["רַבִּי יְהוּדָה אוֹמֵר, בֵּין וַיֹּאמֶר לֶאֱמֶת וְיַצִּיב לֹא יַפְסִיק.", "Rabbi Yehudah says: between Vayomer and Emes veyatziv he may not stop."],
+["אָמַר רַבִּי יְהוֹשֻׁעַ בֶּן קָרְחָה,", "Rabbi Yehoshua ben Korchah said:"],
+["לָמָּה קָדְמָה שְׁמַע לִוְהָיָה אִם שָׁמוֹעַ,", "Why does Shema come before Vehayah im shamoa?"],
+["אֶלָּא כְדֵי שֶׁיְּקַבֵּל עָלָיו עוֹל מַלְכוּת שָׁמַיִם תְּחִלָּה,", "So that he first accepts the yoke of Hashem's kingship,"],
+["וְאַחַר כָּךְ יְקַבֵּל עָלָיו עוֹל מִצְוֹת.", "and after that accepts the yoke of mitzvos."],
+["וְהָיָה אִם שָׁמוֹעַ לְוַיֹּאמֶר,", "And why does Vehayah im shamoa come before Vayomer?"],
+["שֶׁוְהָיָה אִם שָׁמוֹעַ נוֹהֵג בַּיּוֹם וּבַלַּיְלָה,", "Because Vehayah im shamoa applies by day and by night,"],
+["וַיֹּאמֶר אֵינוֹ נוֹהֵג אֶלָּא בַּיּוֹם.", "and Vayomer applies only by day."]],
+[["הַקּוֹרֵא אֶת שְׁמַע וְלֹא הִשְׁמִיעַ לְאָזְנוֹ, יָצָא.", "One who says Shema and does not hear himself is yotzei."],
+["רַבִּי יוֹסֵי אוֹמֵר, לֹא יָצָא.", "Rabbi Yosi says: he is not yotzei."],
+["קָרָא וְלֹא דִקְדֵּק בְּאוֹתִיּוֹתֶיהָ,", "If he said it and was not careful with its letters,"],
+["רַבִּי יוֹסֵי אוֹמֵר, יָצָא. רַבִּי יְהוּדָה אוֹמֵר, לֹא יָצָא.", "Rabbi Yosi says he is yotzei, and Rabbi Yehudah says he is not."],
+["הַקּוֹרֵא לְמַפְרֵעַ, לֹא יָצָא.", "One who says it out of order is not yotzei."],
+["קָרָא וְטָעָה, יַחֲזוֹר לְמָקוֹם שֶׁטָּעָה.", "If he made a mistake, he goes back to the place of the mistake."]],
+[["הָאוּמָּנִין קוֹרִין בְּרֹאשׁ הָאִילָן אוֹ בְרֹאשׁ הַנִּדְבָּךְ,", "Workers may say Shema at the top of a tree or the top of a wall they are building,"],
+["מַה שֶּׁאֵינָן רַשָּׁאִין לַעֲשׂוֹת כֵּן בַּתְּפִלָּה.", "which they may not do for Shemoneh Esrei."]],
+[["חָתָן פָּטוּר מִקְּרִיאַת שְׁמַע בַּלַּיְלָה הָרִאשׁוֹן", "A chassan is exempt from Shema on the first night,"],
+["עַד מוֹצָאֵי שַׁבָּת אִם לֹא עָשָׂה מַעֲשֶׂה.", "and until Motzoei Shabbos if the marriage is not yet complete."],
+["מַעֲשֶׂה בְּרַבָּן גַּמְלִיאֵל שֶׁקָּרָא בַלַּיְלָה הָרִאשׁוֹן שֶׁנָּשָׂא.", "It happened that Rabban Gamliel said Shema on the first night of his marriage."],
+["אָמְרוּ לוֹ תַּלְמִידָיו, לֹא לִמַּדְתָּנוּ רַבֵּינוּ", "His talmidim said to him: Rebbi, didn't you teach us"],
+["שֶׁחָתָן פָּטוּר מִקְּרִיאַת שְׁמַע בַּלַּיְלָה הָרִאשׁוֹן.", "that a chassan is exempt from Shema on the first night?"],
+["אָמַר לָהֶם, אֵינִי שׁוֹמֵעַ לָכֶם", "He told them: I will not listen to you"],
+["לְבַטֵּל מִמֶּנִּי מַלְכוּת שָׁמַיִם אֲפִילּוּ שָׁעָה אֶחָת.", "to put aside Hashem's kingship even for a short time."]],
+[["רָחַץ לַיְלָה הָרִאשׁוֹן שֶׁמֵּתָה אִשְׁתּוֹ.", "He washed on the first night after his wife passed away."],
+["אָמְרוּ לוֹ תַלְמִידָיו, לֹא לִמַּדְתָּנוּ רַבֵּינוּ שֶׁאָבֵל אָסוּר לִרְחוֹץ.", "His talmidim said to him: Rebbi, didn't you teach us that a mourner may not wash?"],
+["אָמַר לָהֶם, אֵינִי כִשְׁאָר כָּל אָדָם, אִסְטְנִיס אָנִי.", "He told them: I am not like other people; I am delicate."]],
+[["וּכְשֶׁמֵּת טָבִי עַבְדּוֹ, קִבֵּל עָלָיו תַּנְחוּמִין.", "When his servant Tavi died, he accepted words of comfort for him."],
+["אָמְרוּ לוֹ תַּלְמִידָיו, לֹא לִמַּדְתָּנוּ רַבֵּינוּ", "His talmidim said to him: Rebbi, didn't you teach us"],
+["שֶׁאֵין מְקַבְּלִין תַּנְחוּמִין עַל הָעֲבָדִים.", "that one does not accept words of comfort for servants?"],
+["אָמַר לָהֶם, אֵין טָבִי עַבְדִּי כִּשְׁאָר כָּל הָעֲבָדִים, כָּשֵׁר הָיָה.", "He told them: My servant Tavi was not like other servants; he was a worthy man."]],
+[["חָתָן אִם רָצָה לִקְרוֹת קְרִיאַת שְׁמַע לַיְלָה הָרִאשׁוֹן, קוֹרֵא.", "If a chassan wants to say Shema on the first night, he may."],
+["רַבָּן שִׁמְעוֹן בֶּן גַּמְלִיאֵל אוֹמֵר,", "Rabban Shimon ben Gamliel says:"],
+["לֹא כָל הָרוֹצֶה לִיטּוֹל אֶת הַשֵּׁם יִטּוֹל.", "Not everyone who wants to take this name for himself may take it."]]
+]},
+{"name":"פרק ג׳","mishnayos":[
+[["מִי שֶׁמֵּתוֹ מוּטָּל לְפָנָיו,", "One whose close relative has died and is not yet buried"],
+["פָּטוּר מִקְּרִיאַת שְׁמַע, מִן הַתְּפִלָּה וּמִן הַתְּפִילִּין.", "is exempt from Shema, from davening and from tefillin."],
+["נוֹשְׂאֵי הַמִּטָּה וְחִלּוּפֵיהֶן וְחִלּוּפֵי חִלּוּפֵיהֶן,", "Those who carry the bier, those who take their place, and those who take the place of those,"],
+["אֶת שֶׁלִּפְנֵי הַמִּטָּה וְאֶת שֶׁלְּאַחַר הַמִּטָּה,", "those in front of the bier and those behind it:"],
+["אֶת שֶׁלַּמִּטָּה צוֹרֶךְ בָּהֶן פְּטוּרִין,", "those needed for the bier are exempt,"],
+["וְאֶת שֶׁאֵין לַמִּטָּה צוֹרֶךְ בָּהֶן חַיָּיבִין.", "and those not needed for it are obligated."],
+["אֵלּוּ וָאֵלּוּ פְּטוּרִים מִן הַתְּפִלָּה.", "Both are exempt from davening."]],
+[["קָבְרוּ אֶת הַמֵּת וְחָזְרוּ,", "They buried the person and are on their way back:"],
+["אִם יְכוֹלִין לְהַתְחִיל וְלִגְמוֹר", "if they can begin Shema and finish it"],
+["עַד שֶׁלֹּא יַגִּיעוּ לַשּׁוּרָה, יַתְחִילוּ,", "before they reach the row of comforters, they should begin;"],
+["וְאִם לָאו לֹא יַתְחִילוּ.", "if not, they should not begin."],
+["הָעוֹמְדִים בַּשּׁוּרָה,", "Of those standing in the row,"],
+["הַפְּנִימִים פְּטוּרִים וְהַחִיצוֹנִים חַיָּיבִין.", "the inner ones are exempt and the outer ones are obligated."]],
+[["נָשִׁים וַעֲבָדִים וּקְטַנִּים", "Women, servants and children"],
+["פְּטוּרִין מִקְּרִיאַת שְׁמַע וּמִן הַתְּפִילִּין,", "are exempt from Shema and from tefillin,"],
+["וְחַיָּיבִין בִּתְפִלָּה וּבִמְזוּזָה וּבְבִרְכַּת הַמָּזוֹן.", "and are obligated in davening, mezuzah and Birkas Hamazon."]],
+[["בַּעַל קֶרִי מְהַרְהֵר בְּלִבּוֹ", "A baal keri, who must first go to the mikveh, thinks Shema in his heart,"],
+["וְאֵינוֹ מְבָרֵךְ לֹא לְפָנֶיהָ וְלֹא לְאַחֲרֶיהָ.", "and does not say the brachos before it or after it."],
+["וְעַל הַמָּזוֹן מְבָרֵךְ לְאַחֲרָיו וְאֵינוֹ מְבָרֵךְ לְפָנָיו.", "Over food he says the bracha after it, but not the one before it."],
+["רַבִּי יְהוּדָה אוֹמֵר, מְבָרֵךְ לִפְנֵיהֶם וּלְאַחֲרֵיהֶם.", "Rabbi Yehudah says: he says the brachos before and after both."]],
+[["הָיָה עוֹמֵד בַּתְּפִלָּה וְנִזְכַּר שֶׁהוּא בַעַל קֶרִי,", "He was standing in Shemoneh Esrei and remembered that he is a baal keri:"],
+["לֹא יַפְסִיק אֶלָּא יְקַצֵּר.", "he should not stop, but make it short."],
+["יָרַד לִטְבּוֹל,", "He went down to the mikveh:"],
+["אִם יָכוֹל לַעֲלוֹת וּלְהִתְכַּסּוֹת וְלִקְרוֹת", "if he can come up, cover himself and say Shema"],
+["עַד שֶׁלֹּא תָנֵץ הַחַמָּה,", "before the sun comes up,"],
+["יַעֲלֶה וְיִתְכַּסֶּה וְיִקְרָא.", "he should come up, cover himself and say it."],
+["וְאִם לָאו יִתְכַּסֶּה בַמַּיִם וְיִקְרָא.", "If not, he should cover himself with the water and say it."],
+["אֲבָל לֹא יִתְכַּסֶּה", "But he should not cover himself"],
+["לֹא בַמַּיִם הָרָעִים וְלֹא בְמֵי הַמִּשְׁרָה,", "with foul water or with water used for soaking flax,"],
+["עַד שֶׁיָּטִיל לְתוֹכָן מַיִם.", "until he pours fresh water into it."],
+["וְכַמָּה יַרְחִיק מֵהֶם וּמִן הַצּוֹאָה, אַרְבַּע אַמּוֹת.", "How far must he keep from these and from waste? Four amos."]],
+[["זָב שֶׁרָאָה קֶרִי,", "A zav who also became a baal keri,"],
+["וְנִדָּה שֶׁפָּלְטָה שִׁכְבַת זֶרַע,", "a niddah who also became tamei in a similar way,"],
+["וְהַמְשַׁמֶּשֶׁת שֶׁרָאֲתָה נִדָּה,", "and a woman with that kind of tumah who then became a niddah,"],
+["צְרִיכִין טְבִילָה. וְרַבִּי יְהוּדָה פּוֹטֵר.", "must go to the mikveh. Rabbi Yehudah says they are exempt."]]
+]},
+{"name":"פרק ד׳","mishnayos":[
+[["תְּפִלַּת הַשַּׁחַר עַד חֲצוֹת.", "The morning davening may be said until midday."],
+["רַבִּי יְהוּדָה אוֹמֵר, עַד אַרְבַּע שָׁעוֹת.", "Rabbi Yehudah says: until the end of four hours."],
+["תְּפִלַּת הַמִּנְחָה עַד הָעֶרֶב.", "Minchah may be said until evening."],
+["רַבִּי יְהוּדָה אוֹמֵר, עַד פְּלַג הַמִּנְחָה.", "Rabbi Yehudah says: until the middle of the late Minchah time."],
+["תְּפִלַּת הָעֶרֶב אֵין לָהּ קֶבַע,", "The evening davening has no fixed time,"],
+["וְשֶׁל מוּסָפִין כָּל הַיּוֹם.", "and Musaf may be said all day."],
+["רַבִּי יְהוּדָה אוֹמֵר, עַד שֶׁבַע שָׁעוֹת.", "Rabbi Yehudah says: until the end of seven hours."]],
+[["רַבִּי נְחוּנְיָה בֶּן הַקָּנָה הָיָה מִתְפַּלֵּל", "Rabbi Nechunyah ben Hakanah used to daven,"],
+["בִּכְנִיסָתוֹ לְבֵית הַמִּדְרָשׁ וּבִיצִיאָתוֹ תְּפִלָּה קְצָרָה.", "when he entered the beis medrash and when he left, a short prayer."],
+["אָמְרוּ לוֹ, מַה מָּקוֹם לִתְפִלָּה זוֹ.", "They said to him: What is the place of this prayer?"],
+["אָמַר לָהֶם, בִּכְנִיסָתִי אֲנִי מִתְפַּלֵּל", "He told them: When I enter, I daven"],
+["שֶׁלֹּא תֶאֱרַע תַּקָּלָה עַל יָדִי,", "that no mistake should come about through me,"],
+["וּבִיצִיאָתִי אֲנִי נוֹתֵן הוֹדָיָה עַל חֶלְקִי.", "and when I leave, I give thanks for my portion."]],
+[["רַבָּן גַּמְלִיאֵל אוֹמֵר,", "Rabban Gamliel says:"],
+["בְּכָל יוֹם מִתְפַּלֵּל אָדָם שְׁמוֹנֶה עֶשְׂרֵה.", "every day a person davens Shemoneh Esrei."],
+["רַבִּי יְהוֹשֻׁעַ אוֹמֵר, מֵעֵין שְׁמוֹנֶה עֶשְׂרֵה.", "Rabbi Yehoshua says: a short form of Shemoneh Esrei."],
+["רַבִּי עֲקִיבָא אוֹמֵר, אִם שְׁגוּרָה תְפִלָּתוֹ בְּפִיו", "Rabbi Akiva says: if his davening flows easily from his mouth,"],
+["יִתְפַּלֵּל שְׁמוֹנֶה עֶשְׂרֵה,", "he should daven Shemoneh Esrei;"],
+["וְאִם לָאו מֵעֵין שְׁמוֹנֶה עֶשְׂרֵה.", "if not, a short form of Shemoneh Esrei."]],
+[["רַבִּי אֱלִיעֶזֶר אוֹמֵר, הָעוֹשֶׂה תְפִלָּתוֹ קֶבַע", "Rabbi Eliezer says: if someone makes his davening a routine,"],
+["אֵין תְּפִלָּתוֹ תַּחֲנוּנִים.", "his davening is not a true plea."],
+["רַבִּי יְהוֹשֻׁעַ אוֹמֵר, הַמְהַלֵּךְ בִּמְקוֹם סַכָּנָה", "Rabbi Yehoshua says: one walking in a dangerous place"],
+["מִתְפַּלֵּל תְּפִלָּה קְצָרָה.", "davens a short prayer."],
+["אוֹמֵר, הוֹשַׁע הַשֵּׁם אֶת עַמְּךָ", "He says: Hashem, save Your people,"],
+["אֶת שְׁאֵרִית יִשְׂרָאֵל,", "the remnant of Yisrael;"],
+["בְּכָל פָּרָשַׁת הָעִבּוּר", "at every crossroads"],
+["יִהְיוּ צָרְכֵיהֶם לְפָנֶיךָ.", "may their needs be before You."],
+["בָּרוּךְ אַתָּה ה׳ שׁוֹמֵעַ תְּפִלָּה.", "Blessed are You, Hashem, Who hears prayer."]],
+[["הָיָה רוֹכֵב עַל הַחֲמוֹר יֵרֵד.", "If he was riding on a donkey, he should get down."],
+["וְאִם אֵינוֹ יָכוֹל לֵירֵד יַחֲזִיר אֶת פָּנָיו.", "If he cannot get down, he should turn his face."],
+["וְאִם אֵינוֹ יָכוֹל לְהַחֲזִיר אֶת פָּנָיו", "If he cannot turn his face,"],
+["יְכַוֵּין אֶת לִבּוֹ כְּנֶגֶד בֵּית קֹדֶשׁ הַקֳּדָשִׁים.", "he should direct his heart toward the Kodesh Hakodashim."]],
+[["הָיָה יוֹשֵׁב בִּסְפִינָה אוֹ בְקָרוֹן אוֹ בְאַסְדָּא", "If he was sitting in a ship, a wagon or a raft,"],
+["יְכַוֵּין אֶת לִבּוֹ כְּנֶגֶד בֵּית קֹדֶשׁ הַקֳּדָשִׁים.", "he should direct his heart toward the Kodesh Hakodashim."]],
+[["רַבִּי אֶלְעָזָר בֶּן עֲזַרְיָה אוֹמֵר,", "Rabbi Elazar ben Azaryah says:"],
+["אֵין תְּפִלַּת הַמּוּסָפִין אֶלָּא בְחֶבֶר עִיר.", "Musaf is said only with the town's congregation."],
+["וַחֲכָמִים אוֹמְרִים, בְּחֶבֶר עִיר וְשֶׁלֹּא בְחֶבֶר עִיר.", "The Chachamim say: with the town's congregation or without it."],
+["רַבִּי יְהוּדָה אוֹמֵר מִשְּׁמוֹ,", "Rabbi Yehudah says in his name:"],
+["כָּל מָקוֹם שֶׁיֵּשׁ חֶבֶר עִיר", "wherever there is a town congregation,"],
+["הַיָּחִיד פָּטוּר מִתְּפִלַּת הַמּוּסָפִין.", "a person on his own is exempt from Musaf."]]
+]},
+{"name":"פרק ה׳","mishnayos":[
+[["אֵין עוֹמְדִין לְהִתְפַּלֵּל", "One should not stand up to daven"],
+["אֶלָּא מִתּוֹךְ כּוֹבֶד רֹאשׁ.", "except in a serious frame of mind."],
+["חֲסִידִים הָרִאשׁוֹנִים הָיוּ שׁוֹהִים שָׁעָה אַחַת וּמִתְפַּלְּלִים", "The early chassidim would wait an hour and then daven,"],
+["כְּדֵי שֶׁיְּכַוְּנוּ אֶת לִבָּם לַמָּקוֹם.", "so that they would direct their hearts to Hashem."],
+["אֲפִילּוּ הַמֶּלֶךְ שׁוֹאֵל בִּשְׁלוֹמוֹ לֹא יְשִׁיבֶנּוּ.", "Even if the king greets him, he should not answer."],
+["וַאֲפִילּוּ נָחָשׁ כָּרוּךְ עַל עֲקֵבוֹ לֹא יַפְסִיק.", "Even if a snake is wound around his heel, he should not stop."]],
+[["מַזְכִּירִין גְּבוּרוֹת גְּשָׁמִים בִּתְחִיַּית הַמֵּתִים.", "We mention the power of rain in the bracha of Techiyas Hameisim,"],
+["וְשׁוֹאֲלִין הַגְּשָׁמִים בְּבִרְכַּת הַשָּׁנִים.", "ask for rain in the bracha of the years,"],
+["וְהַבְדָּלָה בְּחוֹנֵן הַדָּעַת.", "and say Havdalah in Chonen Hadaas."],
+["רַבִּי עֲקִיבָא אוֹמֵר, אוֹמְרָהּ בְּרָכָה רְבִיעִית בִּפְנֵי עַצְמָהּ.", "Rabbi Akiva says: he says it as a separate fourth bracha."],
+["רַבִּי אֱלִיעֶזֶר אוֹמֵר, בְּהוֹדָאָה.", "Rabbi Eliezer says: in the bracha of thanks, Modim."]],
+[["הָאוֹמֵר עַל קַן צִפּוֹר יַגִּיעוּ רַחֲמֶיךָ,", "If one says, \"Your mercy reaches even a bird's nest,\""],
+["וְעַל טוֹב יִזָּכֵר שְׁמֶךָ,", "or \"May Your Name be remembered for good,\""],
+["מוֹדִים מוֹדִים, מְשַׁתְּקִין אוֹתוֹ.", "or \"Modim, Modim,\" we make him stop."],
+["הָעוֹבֵר לִפְנֵי הַתֵּיבָה וְטָעָה", "If the one leading the davening made a mistake,"],
+["יַעֲבֹר אַחֵר תַּחְתָּיו,", "another should take his place,"],
+["וְלֹא יְהֵא סָרְבָן בְּאוֹתָהּ שָׁעָה.", "and that person should not refuse at such a time."],
+["מִנַּיִן הוּא מַתְחִיל,", "From where does he begin?"],
+["מִתְּחִלַּת הַבְּרָכָה שֶׁטָּעָה בָהּ.", "From the start of the bracha where the mistake was made."]],
+[["הָעוֹבֵר לִפְנֵי הַתֵּיבָה", "The one leading the davening"],
+["לֹא יַעֲנֶה אַחַר הַכֹּהֲנִים אָמֵן מִפְּנֵי הַטֵּירוּף.", "should not answer Amen after the Kohanim, so he won't get confused."],
+["וְאִם אֵין שָׁם כֹּהֵן אֶלָּא הוּא לֹא יִשָּׂא אֶת כַּפָּיו.", "If he is the only Kohen there, he should not raise his hands to bless."],
+["וְאִם הַבְטָחָתוֹ שֶׁהוּא נוֹשֵׂא אֶת כַּפָּיו", "But if he is sure that he can raise his hands"],
+["וְחוֹזֵר לִתְפִלָּתוֹ רַשַּׁאי.", "and return to his davening, he may."]],
+[["הַמִּתְפַּלֵּל וְטָעָה סִימָן רַע לוֹ.", "If one davens and makes a mistake, it is a bad sign for him."],
+["וְאִם שְׁלִיחַ צִבּוּר הוּא סִימָן רַע לְשׁוֹלְחָיו,", "If he is the shliach tzibbur, it is a bad sign for those who sent him,"],
+["מִפְּנֵי שֶׁשְּׁלוּחוֹ שֶׁל אָדָם כְּמוֹתוֹ.", "because a person's messenger is like himself."],
+["אָמְרוּ עָלָיו עַל רַבִּי חֲנִינָא בֶּן דּוֹסָא", "They said about Rabbi Chanina ben Dosa"],
+["כְּשֶׁהָיָה מִתְפַּלֵּל עַל הַחוֹלִים וְאוֹמֵר,", "that he would daven for the sick and say:"],
+["זֶה חַי וְזֶה מֵת.", "this one will live, and this one will die."],
+["אָמְרוּ לוֹ, מִנַּיִן אַתָּה יוֹדֵעַ.", "They asked him: How do you know?"],
+["אָמַר לָהֶם, אִם שְׁגוּרָה תְפִלָּתִי בְּפִי", "He told them: If my davening flows easily from my mouth,"],
+["יוֹדֵעַ אֲנִי שֶׁהוּא מְקוּבָּל,", "I know that it is accepted;"],
+["וְאִם לָאו יוֹדֵעַ אֲנִי שֶׁהוּא מְטוֹרָף.", "if not, I know that it is rejected."]]
+]},
+{"name":"פרק ו׳","mishnayos":[
+[["כֵּיצַד מְבָרְכִין עַל הַפֵּירוֹת.", "How do we make a bracha on fruits?"],
+["עַל פֵּירוֹת הָאִילָן אוֹמֵר, בּוֹרֵא פְּרִי הָעֵץ,", "On fruits of the tree one says Borei Pri Ha'etz,"],
+["חוּץ מִן הַיַּיִן,", "except for wine,"],
+["שֶׁעַל הַיַּיִן אוֹמֵר, בּוֹרֵא פְּרִי הַגָּפֶן.", "because on wine one says Borei Pri Hagafen."],
+["וְעַל פֵּירוֹת הָאָרֶץ אוֹמֵר, בּוֹרֵא פְּרִי הָאֲדָמָה,", "On what grows from the ground one says Borei Pri Ha'adamah,"],
+["חוּץ מִן הַפַּת,", "except for bread,"],
+["שֶׁעַל הַפַּת הוּא אוֹמֵר, הַמּוֹצִיא לֶחֶם מִן הָאָרֶץ.", "because on bread one says Hamotzi Lechem Min Ha'aretz."],
+["וְעַל הַיְרָקוֹת אוֹמֵר, בּוֹרֵא פְּרִי הָאֲדָמָה.", "On vegetables one says Borei Pri Ha'adamah."],
+["רַבִּי יְהוּדָה אוֹמֵר, בּוֹרֵא מִינֵי דְשָׁאִים.", "Rabbi Yehudah says: Borei Minei Desha'im."]],
+[["בֵּרַךְ עַל פֵּירוֹת הָאִילָן בּוֹרֵא פְּרִי הָאֲדָמָה יָצָא.", "If he said Borei Pri Ha'adamah on fruits of the tree, he fulfilled his duty."],
+["וְעַל פֵּירוֹת הָאָרֶץ בּוֹרֵא פְּרִי הָעֵץ לֹא יָצָא.", "If he said Borei Pri Ha'etz on what grows from the ground, he did not."],
+["עַל כּוּלָּם אִם אָמַר שֶׁהַכֹּל נִהְיָה יָצָא.", "On all of them, if he said Shehakol, he fulfilled his duty."]],
+[["עַל דָּבָר שֶׁאֵין גִּדּוּלוֹ מִן הָאָרֶץ אוֹמֵר שֶׁהַכֹּל.", "On something that does not grow from the ground, one says Shehakol."],
+["עַל הַחוֹמֶץ וְעַל הַנּוֹבְלוֹת וְעַל הַגּוֹבַאי אוֹמֵר שֶׁהַכֹּל.", "On vinegar, on fallen unripe fruit and on kosher locusts, one says Shehakol."],
+["עַל הֶחָלָב וְעַל הַגְּבִינָה וְעַל הַבֵּיצִים אוֹמֵר שֶׁהַכֹּל.", "On milk, cheese and eggs, one says Shehakol."],
+["רַבִּי יְהוּדָה אוֹמֵר, כָּל שֶׁהוּא מִין קְלָלָה", "Rabbi Yehudah says: whatever comes from a curse,"],
+["אֵין מְבָרְכִין עָלָיו.", "we make no bracha on it."]],
+[["הָיוּ לְפָנָיו מִינִים הַרְבֵּה.", "If he had many kinds of food before him:"],
+["רַבִּי יְהוּדָה אוֹמֵר, אִם יֵשׁ בֵּינֵיהֶם מִמִּין שִׁבְעָה", "Rabbi Yehudah says: if one of them is from the seven kinds,"],
+["מְבָרֵךְ עָלָיו.", "he makes the bracha on that."],
+["וַחֲכָמִים אוֹמְרִים, מְבָרֵךְ עַל אֵיזֶה מֵהֶם שֶׁיִּרְצֶה.", "The Chachamim say: he makes the bracha on whichever he wants."]],
+[["בֵּרַךְ עַל הַיַּיִן שֶׁלִּפְנֵי הַמָּזוֹן", "If he made a bracha on wine before the meal,"],
+["פָּטַר אֶת הַיַּיִן שֶׁלְּאַחַר הַמָּזוֹן.", "he has covered the wine after the meal."],
+["בֵּרַךְ עַל הַפַּרְפֶּרֶת שֶׁלִּפְנֵי הַמָּזוֹן", "If he made a bracha on the side dish before the meal,"],
+["פָּטַר אֶת הַפַּרְפֶּרֶת שֶׁלְּאַחַר הַמָּזוֹן.", "he has covered the side dish after the meal."],
+["בֵּרַךְ עַל הַפַּת פָּטַר אֶת הַפַּרְפֶּרֶת.", "If he made a bracha on the bread, he has covered the side dish."],
+["עַל הַפַּרְפֶּרֶת לֹא פָטַר אֶת הַפַּת.", "If on the side dish, he has not covered the bread."],
+["בֵּית שַׁמַּאי אוֹמְרִים, אַף לֹא מַעֲשֵׂה קְדֵרָה.", "Beis Shammai say: not even a cooked dish."]],
+[["הָיוּ יוֹשְׁבִין לֶאֱכוֹל כָּל אֶחָד וְאֶחָד מְבָרֵךְ לְעַצְמוֹ.", "If they were sitting to eat, each one makes the bracha for himself."],
+["הֵסֵיבּוּ אֶחָד מְבָרֵךְ לְכוּלָּן.", "If they reclined together, one makes the bracha for all of them."],
+["בָּא לָהֶם יַיִן בְּתוֹךְ הַמָּזוֹן", "If wine was brought to them during the meal,"],
+["כָּל אֶחָד וְאֶחָד מְבָרֵךְ לְעַצְמוֹ.", "each one makes the bracha for himself."],
+["לְאַחַר הַמָּזוֹן אֶחָד מְבָרֵךְ לְכוּלָּם.", "After the meal, one makes the bracha for all of them,"],
+["וְהוּא אוֹמֵר עַל הַמּוּגְמָר,", "and he also says the bracha on the incense,"],
+["אַף עַל פִּי שֶׁאֵין מְבִיאִין אֶת הַמּוּגְמָר", "even though the incense is not brought"],
+["אֶלָּא לְאַחַר הַסְּעוּדָה.", "until after the meal."]],
+[["הֵבִיאוּ לְפָנָיו מָלִיחַ בַּתְּחִלָּה וּפַת עִמּוֹ", "If they first brought him salted food, and bread with it,"],
+["מְבָרֵךְ עַל הַמָּלִיחַ וּפוֹטֵר אֶת הַפַּת,", "he makes the bracha on the salted food and covers the bread,"],
+["שֶׁהַפַּת טְפֵלָה לוֹ.", "because the bread is secondary to it."],
+["זֶה הַכְּלָל, כָּל שֶׁהוּא עִיקָּר וְעִמּוֹ טְפֵלָה", "This is the rule: whenever there is a main food and a secondary one with it,"],
+["מְבָרֵךְ עַל הָעִיקָּר וּפוֹטֵר אֶת הַטְּפֵלָה.", "he makes the bracha on the main food and covers the secondary one."]],
+[["אָכַל תְּאֵנִים וַעֲנָבִים וְרִמּוֹנִים", "If he ate figs, grapes or pomegranates,"],
+["מְבָרֵךְ אַחֲרֵיהֶן שָׁלֹשׁ בְּרָכוֹת, דִּבְרֵי רַבָּן גַּמְלִיאֵל.", "he says three brachos after them. This is Rabban Gamliel's view."],
+["וַחֲכָמִים אוֹמְרִים, בְּרָכָה אַחַת מֵעֵין שָׁלֹשׁ.", "The Chachamim say: one bracha that is a short form of the three."],
+["רַבִּי עֲקִיבָא אוֹמֵר, אֲפִילּוּ אָכַל שֶׁלֶק וְהוּא מְזוֹנוֹ", "Rabbi Akiva says: even if he ate boiled vegetables and that is his meal,"],
+["מְבָרֵךְ אַחֲרָיו שָׁלֹשׁ בְּרָכוֹת.", "he says three brachos after it."],
+["הַשּׁוֹתֶה מַיִם לִצְמָאוֹ אוֹמֵר, שֶׁהַכֹּל נִהְיָה בִּדְבָרוֹ.", "One who drinks water for his thirst says Shehakol Nihyah Bidvaro."],
+["רַבִּי טַרְפוֹן אוֹמֵר, בּוֹרֵא נְפָשׁוֹת רַבּוֹת.", "Rabbi Tarfon says: Borei Nefashos Rabbos."]]
+]},
+{"name":"פרק ז׳","mishnayos":[
+[["שְׁלֹשָׁה שֶׁאָכְלוּ כְאַחַת חַיָּיבִין לְזַמֵּן.", "Three who ate together must say Zimun."],
+["אָכַל דְּמַאי", "If one ate demai, where maaser was in doubt,"],
+["וּמַעֲשֵׂר רִאשׁוֹן שֶׁנִּטְּלָה תְרוּמָתוֹ", "or maaser rishon whose terumah was taken,"],
+["וּמַעֲשֵׂר שֵׁנִי וְהֶקְדֵּשׁ שֶׁנִּפְדּוּ,", "or maaser sheni or hekdesh that were redeemed,"],
+["וְהַשַּׁמָּשׁ שֶׁאָכַל כַּזַּיִת וְהַכּוּתִי", "or if one is a waiter who ate a kezayis, or a Kusi,"],
+["מְזַמְּנִין עֲלֵיהֶם.", "we count him for Zimun."],
+["אֲבָל אָכַל טֶבֶל", "But if one ate tevel, food with nothing yet separated,"],
+["וּמַעֲשֵׂר רִאשׁוֹן שֶׁלֹּא נִטְּלָה תְרוּמָתוֹ", "or maaser rishon whose terumah was not taken,"],
+["וּמַעֲשֵׂר שֵׁנִי וְהֶקְדֵּשׁ שֶׁלֹּא נִפְדּוּ,", "or maaser sheni or hekdesh that were not redeemed,"],
+["וְהַשַּׁמָּשׁ שֶׁאָכַל פָּחוֹת מִכַּזַּיִת וְהַנָּכְרִי", "or if one is a waiter who ate less than a kezayis, or a non-Jew,"],
+["אֵין מְזַמְּנִין עֲלֵיהֶם.", "we do not count him for Zimun."]],
+[["נָשִׁים וַעֲבָדִים וּקְטַנִּים אֵין מְזַמְּנִין עֲלֵיהֶם.", "Women, servants and children are not counted for Zimun."],
+["עַד כַּמָּה מְזַמְּנִין, עַד כַּזַּיִת.", "How much must one eat to be counted? A kezayis."],
+["רַבִּי יְהוּדָה אוֹמֵר, עַד כַּבֵּיצָה.", "Rabbi Yehudah says: the size of an egg."]],
+[["כֵּיצַד מְזַמְּנִין.", "How do we say Zimun?"],
+["בִּשְׁלֹשָׁה אוֹמֵר, נְבָרֵךְ.", "With three, he says: Let us bless."],
+["בִּשְׁלֹשָׁה וְהוּא אוֹמֵר, בָּרְכוּ.", "With three besides himself, he says: Bless."],
+["בַּעֲשָׂרָה אוֹמֵר, נְבָרֵךְ לֵאלֹהֵינוּ.", "With ten, he says: Let us bless our G-d."],
+["בַּעֲשָׂרָה וְהוּא אוֹמֵר, בָּרְכוּ.", "With ten besides himself, he says: Bless."],
+["אֶחָד עֲשָׂרָה וְאֶחָד עֲשָׂרָה רִבּוֹא.", "It is the same for ten and for ten times ten thousand."],
+["בְּמֵאָה אוֹמֵר, נְבָרֵךְ לַה׳ אֱלֹהֵינוּ.", "With a hundred, he says: Let us bless Hashem our G-d."],
+["בְּמֵאָה וְהוּא אוֹמֵר, בָּרְכוּ.", "With a hundred besides himself, he says: Bless."],
+["בְּאֶלֶף אוֹמֵר, נְבָרֵךְ לַה׳ אֱלֹהֵינוּ אֱלֹהֵי יִשְׂרָאֵל.", "With a thousand, he says: Let us bless Hashem our G-d, the G-d of Yisrael."],
+["בְּאֶלֶף וְהוּא אוֹמֵר, בָּרְכוּ.", "With a thousand besides himself, he says: Bless."],
+["בְּרִבּוֹא אוֹמֵר, נְבָרֵךְ לַה׳ אֱלֹהֵינוּ אֱלֹהֵי יִשְׂרָאֵל", "With ten thousand, he says: Let us bless Hashem our G-d, the G-d of Yisrael,"],
+["אֱלֹהֵי הַצְּבָאוֹת יוֹשֵׁב הַכְּרוּבִים", "the G-d of hosts, Who dwells above the Keruvim,"],
+["עַל הַמָּזוֹן שֶׁאָכָלְנוּ.", "for the food that we ate."],
+["בְּרִבּוֹא וְהוּא אוֹמֵר, בָּרְכוּ.", "With ten thousand besides himself, he says: Bless."],
+["כְּעִנְיָן שֶׁהוּא מְבָרֵךְ כָּךְ עוֹנִין אַחֲרָיו,", "The way he blesses is how they answer after him:"],
+["בָּרוּךְ ה׳ אֱלֹהֵינוּ אֱלֹהֵי יִשְׂרָאֵל", "Blessed is Hashem our G-d, the G-d of Yisrael,"],
+["אֱלֹהֵי הַצְּבָאוֹת יוֹשֵׁב הַכְּרוּבִים", "the G-d of hosts, Who dwells above the Keruvim,"],
+["עַל הַמָּזוֹן שֶׁאָכָלְנוּ.", "for the food that we ate."],
+["רַבִּי יוֹסֵי הַגְּלִילִי אוֹמֵר,", "Rabbi Yose Hagelili says:"],
+["לְפִי רוֹב הַקָּהָל הֵן מְבָרְכִין,", "the blessing depends on the size of the crowd,"],
+["שֶׁנֶּאֱמַר, בְּמַקְהֵלוֹת בָּרְכוּ אֱלֹהִים ה׳ מִמְּקוֹר יִשְׂרָאֵל.", "as it says: \"In gatherings bless G-d, Hashem, from the source of Yisrael.\""],
+["אָמַר רַבִּי עֲקִיבָא, מַה מָּצִינוּ בְּבֵית הַכְּנֶסֶת", "Rabbi Akiva said: What do we find in shul?"],
+["אֶחָד מְרוּבִּין וְאֶחָד מוּעָטִין אוֹמֵר, בָּרְכוּ אֶת ה׳.", "Whether there are many or few, he says: Bless Hashem."],
+["רַבִּי יִשְׁמָעֵאל אוֹמֵר, בָּרְכוּ אֶת ה׳ הַמְבוֹרָךְ.", "Rabbi Yishmael says: Bless Hashem, Who is blessed."]],
+[["שְׁלֹשָׁה שֶׁאָכְלוּ כְאֶחָד אֵינָן רַשָּׁאִין לֵיחָלֵק,", "Three who ate together may not split up,"],
+["וְכֵן אַרְבָּעָה וְכֵן חֲמִשָּׁה.", "and so too four, and so too five."],
+["שִׁשָּׁה נֶחְלָקִין עַד עֲשָׂרָה,", "Six may split up, and so on until ten."],
+["וַעֲשָׂרָה אֵינָן נֶחְלָקִין עַד שֶׁיִּהְיוּ עֶשְׂרִים.", "Ten may not split up until there are twenty."]],
+[["שְׁתֵּי חֲבוּרוֹת שֶׁהָיוּ אוֹכְלוֹת בְּבַיִת אֶחָד,", "If two groups were eating in one house:"],
+["בִּזְמַן שֶׁמִּקְצָתָן רוֹאִין אֵלּוּ אֶת אֵלּוּ", "when some of one group see some of the other,"],
+["הֲרֵי אֵלּוּ מִצְטָרְפִים לְזִמּוּן,", "they join together for Zimun;"],
+["וְאִם לָאו אֵלּוּ מְזַמְּנִין לְעַצְמָן", "if not, these say Zimun by themselves"],
+["וְאֵלּוּ מְזַמְּנִין לְעַצְמָן.", "and those say Zimun by themselves."],
+["אֵין מְבָרְכִין עַל הַיַּיִן עַד שֶׁיִּתֵּן לְתוֹכוֹ מַיִם,", "One does not make the bracha on wine until he puts water into it."],
+["דִּבְרֵי רַבִּי אֱלִיעֶזֶר.", "This is Rabbi Eliezer's view."],
+["וַחֲכָמִים אוֹמְרִים, מְבָרְכִין.", "The Chachamim say: one may make the bracha."]]
+]},
+{"name":"פרק ח׳","mishnayos":[
+[["אֵלּוּ דְבָרִים שֶׁבֵּין בֵּית שַׁמַּאי וּבֵית הִלֵּל בַּסְּעוּדָה.", "These are the matters about a meal in which Beis Shammai and Beis Hillel differ."],
+["בֵּית שַׁמַּאי אוֹמְרִים, מְבָרֵךְ עַל הַיּוֹם", "Beis Shammai say: he makes the bracha on the day"],
+["וְאַחַר כָּךְ מְבָרֵךְ עַל הַיַּיִן.", "and then makes the bracha on the wine."],
+["וּבֵית הִלֵּל אוֹמְרִים, מְבָרֵךְ עַל הַיַּיִן", "Beis Hillel say: he makes the bracha on the wine"],
+["וְאַחַר כָּךְ מְבָרֵךְ עַל הַיּוֹם.", "and then makes the bracha on the day."]],
+[["בֵּית שַׁמַּאי אוֹמְרִים, נוֹטְלִין לַיָּדַיִם", "Beis Shammai say: we wash hands"],
+["וְאַחַר כָּךְ מוֹזְגִין אֶת הַכּוֹס.", "and then pour the cup."],
+["וּבֵית הִלֵּל אוֹמְרִים, מוֹזְגִין אֶת הַכּוֹס", "Beis Hillel say: we pour the cup"],
+["וְאַחַר כָּךְ נוֹטְלִין לַיָּדַיִם.", "and then wash hands."]],
+[["בֵּית שַׁמַּאי אוֹמְרִים, מְקַנֵּחַ יָדָיו בַּמַּפָּה", "Beis Shammai say: he wipes his hands with the cloth"],
+["וּמַנִּיחָהּ עַל הַשֻּׁלְחָן.", "and puts it on the table."],
+["וּבֵית הִלֵּל אוֹמְרִים, עַל הַכֶּסֶת.", "Beis Hillel say: on the cushion."]],
+[["בֵּית שַׁמַּאי אוֹמְרִים, מְכַבְּדִין אֶת הַבַּיִת", "Beis Shammai say: we sweep the room"],
+["וְאַחַר כָּךְ נוֹטְלִין לַיָּדַיִם.", "and then wash hands."],
+["וּבֵית הִלֵּל אוֹמְרִים, נוֹטְלִין לַיָּדַיִם", "Beis Hillel say: we wash hands"],
+["וְאַחַר כָּךְ מְכַבְּדִין אֶת הַבַּיִת.", "and then sweep the room."]],
+[["בֵּית שַׁמַּאי אוֹמְרִים, נֵר וּמָזוֹן וּבְשָׂמִים וְהַבְדָּלָה.", "Beis Shammai say: candle, bentching, spices, Havdalah."],
+["וּבֵית הִלֵּל אוֹמְרִים, נֵר וּבְשָׂמִים וּמָזוֹן וְהַבְדָּלָה.", "Beis Hillel say: candle, spices, bentching, Havdalah."],
+["בֵּית שַׁמַּאי אוֹמְרִים, שֶׁבָּרָא מְאוֹר הָאֵשׁ.", "Beis Shammai say: \"Who created the light of fire.\""],
+["וּבֵית הִלֵּל אוֹמְרִים, בּוֹרֵא מְאוֹרֵי הָאֵשׁ.", "Beis Hillel say: \"Who creates the lights of fire.\""]],
+[["אֵין מְבָרְכִין לֹא עַל הַנֵּר וְלֹא עַל הַבְּשָׂמִים", "We do not make a bracha on the candle or the spices"],
+["שֶׁל עוֹבְדֵי כוֹכָבִים,", "of idol worshippers,"],
+["וְלֹא עַל הַנֵּר וְלֹא עַל הַבְּשָׂמִים שֶׁל מֵתִים,", "nor on the candle or the spices of the dead,"],
+["וְלֹא עַל הַנֵּר וְלֹא עַל הַבְּשָׂמִים", "nor on the candle or the spices"],
+["שֶׁלִּפְנֵי עֲבוֹדָה זָרָה.", "placed before an idol."],
+["אֵין מְבָרְכִין עַל הַנֵּר עַד שֶׁיֵּאוֹתוּ לְאוֹרוֹ.", "We do not make the bracha on the candle until its light can be used."]],
+[["מִי שֶׁאָכַל וְשָׁכַח וְלֹא בֵרַךְ,", "One who ate and forgot to bentch:"],
+["בֵּית שַׁמַּאי אוֹמְרִים, יַחֲזוֹר לִמְקוֹמוֹ וִיבָרֵךְ.", "Beis Shammai say: he should go back to his place and bentch."],
+["וּבֵית הִלֵּל אוֹמְרִים, יְבָרֵךְ בַּמָּקוֹם שֶׁנִּזְכַּר.", "Beis Hillel say: he should bentch in the place where he remembered."],
+["עַד אֵימָתַי הוּא מְבָרֵךְ,", "Until when can he bentch?"],
+["עַד כְּדֵי שֶׁיִּתְעַכֵּל הַמָּזוֹן שֶׁבְּמֵעָיו.", "Until the food inside him is digested."]],
+[["בָּא לָהֶם יַיִן לְאַחַר הַמָּזוֹן", "If wine was brought to them after the meal"],
+["וְאֵין שָׁם אֶלָּא אוֹתוֹ הַכּוֹס.", "and there is only that one cup:"],
+["בֵּית שַׁמַּאי אוֹמְרִים, מְבָרֵךְ עַל הַיַּיִן", "Beis Shammai say: he makes the bracha on the wine"],
+["וְאַחַר כָּךְ מְבָרֵךְ עַל הַמָּזוֹן.", "and then bentches."],
+["וּבֵית הִלֵּל אוֹמְרִים, מְבָרֵךְ עַל הַמָּזוֹן", "Beis Hillel say: he bentches"],
+["וְאַחַר כָּךְ מְבָרֵךְ עַל הַיַּיִן.", "and then makes the bracha on the wine."],
+["עוֹנִין אָמֵן אַחַר יִשְׂרָאֵל הַמְבָרֵךְ,", "We answer Amen after a Jew who makes a bracha,"],
+["וְאֵין עוֹנִין אָמֵן אַחַר הַכּוּתִי הַמְבָרֵךְ", "but not after a Kusi who makes a bracha,"],
+["עַד שֶׁיִּשְׁמַע כָּל הַבְּרָכָה.", "until one hears the whole bracha."]]
+]},
+{"name":"פרק ט׳","mishnayos":[
+[["הָרוֹאֶה מָקוֹם שֶׁנַּעֲשׂוּ בוֹ נִיסִּים לְיִשְׂרָאֵל", "One who sees a place where miracles were done for Yisrael"],
+["אוֹמֵר, בָּרוּךְ שֶׁעָשָׂה נִיסִּים לַאֲבוֹתֵינוּ בַּמָּקוֹם הַזֶּה.", "says: Blessed is He Who did miracles for our fathers in this place."],
+["מָקוֹם שֶׁנֶּעֶקְרָה מִמֶּנּוּ עֲבוֹדָה זָרָה", "On a place from which idol worship was uprooted,"],
+["אוֹמֵר, בָּרוּךְ שֶׁעָקַר עֲבוֹדָה זָרָה מֵאַרְצֵנוּ.", "he says: Blessed is He Who uprooted idol worship from our land."]],
+[["עַל הַזִּיקִין וְעַל הַזְּוָעוֹת וְעַל הַבְּרָקִים", "On shooting stars, on earthquakes, on lightning,"],
+["וְעַל הָרְעָמִים וְעַל הָרוּחוֹת", "on thunder and on strong winds,"],
+["אוֹמֵר, בָּרוּךְ שֶׁכֹּחוֹ וּגְבוּרָתוֹ מָלֵא עוֹלָם.", "he says: Blessed is He Whose strength and might fill the world."],
+["עַל הֶהָרִים וְעַל הַגְּבָעוֹת וְעַל הַיַּמִּים", "On mountains, on hills, on seas,"],
+["וְעַל הַנְּהָרוֹת וְעַל הַמִּדְבָּרוֹת", "on rivers and on deserts,"],
+["אוֹמֵר, בָּרוּךְ עוֹשֶׂה מַעֲשֵׂה בְרֵאשִׁית.", "he says: Blessed is He Who makes the work of Creation."],
+["רַבִּי יְהוּדָה אוֹמֵר, הָרוֹאֶה אֶת הַיָּם הַגָּדוֹל", "Rabbi Yehudah says: one who sees the Great Sea"],
+["אוֹמֵר, בָּרוּךְ שֶׁעָשָׂה אֶת הַיָּם הַגָּדוֹל,", "says: Blessed is He Who made the Great Sea,"],
+["בִּזְמַן שֶׁרוֹאֶה אוֹתוֹ לִפְרָקִים.", "when he sees it only from time to time."],
+["עַל הַגְּשָׁמִים וְעַל הַבְּשׂוֹרוֹת הַטּוֹבוֹת", "On rain and on good news"],
+["אוֹמֵר, בָּרוּךְ הַטּוֹב וְהַמֵּטִיב.", "he says: Blessed is He Who is good and does good."],
+["וְעַל שְׁמוּעוֹת רָעוֹת אוֹמֵר, בָּרוּךְ דַּיַּין הָאֱמֶת.", "On bad news he says: Blessed is the true Judge."]],
+[["בָּנָה בַיִת חָדָשׁ וְקָנָה כֵלִים חֲדָשִׁים", "If he built a new house or bought new things,"],
+["אוֹמֵר, בָּרוּךְ שֶׁהֶחֱיָינוּ.", "he says: Blessed is He Who has kept us alive."],
+["מְבָרֵךְ עַל הָרָעָה מֵעֵין הַטּוֹבָה", "He makes a bracha on the bad though good may come of it,"],
+["וְעַל הַטּוֹבָה מֵעֵין הָרָעָה.", "and on the good though bad may come of it."],
+["הַצּוֹעֵק לְשֶׁעָבַר הֲרֵי זוֹ תְּפִלַּת שָׁוְא.", "One who cries out about what has already happened, that is a prayer in vain."],
+["כֵּיצַד, הָיְתָה אִשְׁתּוֹ מְעוּבֶּרֶת", "How so? If his wife was expecting,"],
+["וְאָמַר, יְהִי רָצוֹן שֶׁתֵּלֵד אִשְׁתִּי זָכָר,", "and he said, \"May it be Your will that my wife have a boy,\""],
+["הֲרֵי זוֹ תְּפִלַּת שָׁוְא.", "that is a prayer in vain."],
+["הָיָה בָא בַדֶּרֶךְ וְשָׁמַע קוֹל צְוָחָה בָּעִיר", "If he was coming along the road and heard a cry in the town,"],
+["וְאָמַר, יְהִי רָצוֹן שֶׁלֹּא יִהְיוּ אֵלּוּ בְּנֵי בֵיתִי,", "and he said, \"May it be Your will that this is not my family,\""],
+["הֲרֵי זוֹ תְּפִלַּת שָׁוְא.", "that is a prayer in vain."]],
+[["הַנִּכְנָס לִכְרַךְ מִתְפַּלֵּל שְׁתַּיִם,", "One who enters a big city davens twice:"],
+["אַחַת בִּכְנִיסָתוֹ וְאַחַת בִּיצִיאָתוֹ.", "once when he enters and once when he leaves."],
+["בֶּן עַזַּאי אוֹמֵר, אַרְבַּע,", "Ben Azzai says: four times,"],
+["שְׁתַּיִם בִּכְנִיסָתוֹ וּשְׁתַּיִם בִּיצִיאָתוֹ.", "twice when he enters and twice when he leaves."],
+["וְנוֹתֵן הוֹדָאָה לְשֶׁעָבַר וְצוֹעֵק לֶעָתִיד לָבֹא.", "He gives thanks for the past and cries out about the future."]],
+[["חַיָּיב אָדָם לְבָרֵךְ עַל הָרָעָה", "A person must make a bracha on the bad"],
+["כְּשֵׁם שֶׁהוּא מְבָרֵךְ עַל הַטּוֹבָה,", "just as he makes a bracha on the good,"],
+["שֶׁנֶּאֱמַר, וְאָהַבְתָּ אֵת ה׳ אֱלֹהֶיךָ", "as it says: \"You shall love Hashem your G-d"],
+["בְּכָל לְבָבְךָ וּבְכָל נַפְשְׁךָ וּבְכָל מְאֹדֶךָ.", "with all your heart, with all your soul and with all your might.\""],
+["בְּכָל לְבָבְךָ, בִּשְׁנֵי יְצָרֶיךָ, בְּיֵצֶר טוֹב וּבְיֵצֶר רָע.", "\"With all your heart\": with both your yetzers, the good and the bad."],
+["וּבְכָל נַפְשְׁךָ, אֲפִילּוּ הוּא נוֹטֵל אֶת נַפְשֶׁךָ.", "\"With all your soul\": even if He takes your soul."],
+["וּבְכָל מְאֹדֶךָ, בְּכָל מָמוֹנֶךָ.", "\"With all your might\": with all your money."],
+["דָּבָר אַחֵר בְּכָל מְאֹדֶךָ,", "Another explanation of \"with all your might\":"],
+["בְּכָל מִדָּה וּמִדָּה שֶׁהוּא מוֹדֵד לְךָ", "for every measure that He measures out to you,"],
+["הֱוֵי מוֹדֶה לוֹ בִּמְאֹד מְאֹד.", "thank Him very, very much."],
+["לֹא יָקֵל אָדָם אֶת רֹאשׁוֹ כְּנֶגֶד שַׁעַר הַמִּזְרָח,", "A person should not act lightly facing the Eastern Gate,"],
+["שֶׁהוּא מְכוּוָּן כְּנֶגֶד בֵּית קָדְשֵׁי הַקֳּדָשִׁים.", "because it is lined up with the Kodesh Hakodashim."],
+["לֹא יִכָּנֵס לְהַר הַבַּיִת בְּמַקְלוֹ וּבְמִנְעָלוֹ", "He should not enter Har Habayis with his stick, with his shoes,"],
+["וּבְפוּנְדָּתוֹ וּבְאָבָק שֶׁעַל רַגְלָיו,", "with his money belt or with dust on his feet,"],
+["וְלֹא יַעֲשֶׂנּוּ קַפַּנְדַּרְיָא, וּרְקִיקָה מִקַּל וָחוֹמֶר.", "nor use it as a shortcut; and all the more so, he may not spit there."],
+["כָּל חוֹתְמֵי בְרָכוֹת שֶׁהָיוּ בַמִּקְדָּשׁ", "All who ended brachos in the Beis Hamikdash"],
+["הָיוּ אוֹמְרִים, מִן הָעוֹלָם.", "used to say: \"from the world.\""],
+["מִשֶּׁקִּלְקְלוּ הַמִּינִין וְאָמְרוּ, אֵין עוֹלָם אֶלָּא אֶחָד,", "When the heretics did harm and said, \"There is only one world,\""],
+["הִתְקִינוּ שֶׁיְּהוּ אוֹמְרִים, מִן הָעוֹלָם וְעַד הָעוֹלָם.", "they decreed that people should say: \"from world to world.\""],
+["וְהִתְקִינוּ שֶׁיְּהֵא אָדָם שׁוֹאֵל אֶת שְׁלוֹם חֲבֵרוֹ בַּשֵּׁם,", "They also decreed that a person should greet his friend with Hashem's Name,"],
+["שֶׁנֶּאֱמַר, וְהִנֵּה בֹעַז בָּא מִבֵּית לֶחֶם", "as it says: \"And Boaz came from Beis Lechem"],
+["וַיֹּאמֶר לַקּוֹצְרִים ה׳ עִמָּכֶם,", "and said to the harvesters: Hashem be with you."],
+["וַיֹּאמְרוּ לוֹ יְבָרֶכְךָ ה׳.", "And they said to him: May Hashem bless you.\""],
+["וְאוֹמֵר, ה׳ עִמְּךָ גִּבּוֹר הֶחָיִל.", "And it says: \"Hashem is with you, mighty warrior.\""],
+["וְאוֹמֵר, אַל תָּבוּז כִּי זָקְנָה אִמֶּךָ.", "And it says: \"Do not scorn your mother when she is old.\""],
+["וְאוֹמֵר, עֵת לַעֲשׂוֹת לַה׳ הֵפֵרוּ תּוֹרָתֶךָ.", "And it says: \"It is a time to act for Hashem; they have broken Your Torah.\""],
+["רַבִּי נָתָן אוֹמֵר, הֵפֵרוּ תּוֹרָתֶךָ עֵת לַעֲשׂוֹת לַה׳.", "Rabbi Nosson says: \"They have broken Your Torah\" because \"it is a time to act for Hashem.\""]]
+]}
+]}
+</script>
+<script id="times" type="application/json">{"c":{"1":[[0.35,2.93],[3.28,7.03],[7.38,11.48],[11.83,14.28],[14.63,18.52],[18.87,21.52],[21.87,24.0],[24.35,29.16],[29.51,33.97],[34.32,37.2],[37.55,42.43],[42.78,47.92],[48.27,51.4],[51.75,53.99]],"2":[[0.35,3.07],[3.42,5.8],[6.15,9.59],[9.94,11.89],[12.24,15.49],[15.84,19.36],[19.71,22.42],[22.77,24.43]],"3":[[0.35,1.75],[2.1,6.11],[6.46,9.19],[9.54,12.89],[13.24,15.86],[16.21,19.72],[20.07,24.41],[24.76,28.25],[28.6,31.49],[31.84,34.64],[34.99,37.9],[38.25,40.5]],"4":[[0.35,4.03],[4.38,7.67],[8.02,10.06],[10.41,14.14],[14.49,17.19],[17.54,20.39],[20.74,23.71]],"5":[[0.35,3.12],[3.47,5.79],[6.14,8.2],[8.55,12.27],[12.62,15.4],[15.75,20.23],[20.58,25.13],[25.48,29.17],[29.52,32.87]],"6":[[0.35,3.45],[3.8,6.83],[7.18,10.12],[10.47,15.24],[15.59,19.43],[19.78,21.62],[21.97,24.26],[24.61,26.65]],"7":[[0.35,1.97],[2.32,5.93],[6.28,8.53],[8.88,11.34],[11.69,14.19],[14.54,19.57],[19.92,22.13],[22.48,25.19],[25.54,29.21],[29.56,32.2],[32.55,34.73],[35.08,38.31],[38.66,40.95]],"8":[[0.35,3.83],[4.18,6.38],[6.73,9.0],[9.35,14.15],[14.5,16.76],[17.11,20.14]],"9":[[0.35,4.03],[4.38,7.39]],"10":[[0.35,3.74],[4.09,6.8],[7.15,11.41],[11.76,15.08],[15.43,18.91],[19.26,21.86],[22.21,25.96]],"11":[[0.35,3.03],[3.38,8.3],[8.65,12.55]],"12":[[0.35,3.91],[4.26,7.58],[7.93,10.69],[11.04,15.87]],"13":[[0.35,4.73],[5.08,7.63],[7.98,10.66]],"14":[[0.35,2.38],[2.73,6.67],[7.02,10.99],[11.34,14.41],[14.76,17.29],[17.64,20.77],[21.12,23.32]],"15":[[0.35,2.16],[2.51,4.79],[5.14,7.91],[8.26,9.95],[10.3,11.6],[11.95,14.91]],"16":[[0.35,2.4],[2.75,5.53],[5.88,9.81]],"17":[[0.35,2.5],[2.85,6.19],[6.54,10.8],[11.15,15.28]],"18":[[0.35,3.77],[4.12,5.98],[6.33,7.46],[7.81,10.81],[11.16,12.76],[13.11,15.09],[15.44,17.93],[18.28,19.54],[19.89,22.59],[22.94,24.92],[25.27,29.21]],"19":[[0.35,1.84],[2.19,4.49],[4.84,6.98],[7.33,10.5]],"20":[[0.35,2.57],[2.92,5.93],[6.28,8.43],[8.78,11.81],[12.16,14.16],[14.51,16.59],[16.94,19.96]],"21":[[0.35,3.34],[3.69,7.57],[7.92,10.41],[10.76,13.64],[13.99,16.12],[16.47,19.34]],"22":[[0.35,2.12],[2.47,5.18],[5.53,8.93],[9.28,13.0],[13.35,15.02],[15.37,17.39]],"23":[[0.35,3.89],[4.24,6.01],[6.36,10.16],[10.51,12.19],[12.54,14.75],[15.1,16.59],[16.94,18.79],[19.14,21.34],[21.69,23.97]],"24":[[0.35,2.4],[2.75,5.94],[6.29,9.04],[9.39,12.82]],"25":[[0.35,3.52],[3.87,7.3]],"26":[[0.35,2.85],[3.2,6.09],[6.44,10.41],[10.76,12.72],[13.07,15.14],[15.49,18.25]],"27":[[0.35,1.95],[2.3,4.03],[4.38,8.51],[8.86,11.31],[11.66,14.74],[15.09,18.5]],"28":[[0.35,3.65],[4.0,6.8],[7.15,9.22],[9.57,13.71],[14.06,16.59]],"29":[[0.35,3.23],[3.58,5.46],[5.81,8.01],[8.36,10.79],[11.14,12.91],[13.26,15.5],[15.85,17.36],[17.71,19.8]],"30":[[0.35,2.1],[2.45,5.83],[6.18,9.63],[9.98,12.92],[13.27,15.34]],"31":[[0.35,2.69],[3.04,6.46],[6.81,9.27],[9.62,12.45],[12.8,15.39],[15.74,17.16],[17.51,19.71],[20.06,22.97],[23.32,25.26],[25.61,28.28]],"32":[[0.35,2.49],[2.84,6.21],[6.56,8.02],[8.37,11.67],[12.02,15.59],[15.94,17.33],[17.68,21.65],[22.0,25.26],[25.61,28.84]],"33":[[0.35,3.79],[4.14,7.53],[7.88,10.89]],"34":[[0.35,4.06],[4.41,8.24],[8.59,12.55],[12.9,16.07],[16.42,17.87]],"35":[[0.35,2.25],[2.6,6.39],[6.74,7.97],[8.32,12.05]],"36":[[0.35,2.96],[3.31,6.0],[6.35,9.19],[9.54,12.42],[12.77,15.4],[15.75,18.23],[18.58,21.64]],"37":[[0.35,4.39],[4.74,7.08],[7.43,9.74],[10.09,12.54],[12.89,15.82],[16.17,17.9],[18.25,20.78],[21.13,22.75]],"38":[[0.35,3.43],[3.78,6.67],[7.02,8.47],[8.82,12.31],[12.66,15.48]],"39":[[0.35,2.82],[3.17,7.6],[7.95,11.46],[11.81,15.86],[16.21,18.65],[19.0,23.1],[23.45,26.95]],"40":[[0.35,3.56],[3.91,4.91],[5.26,7.87],[8.22,10.74],[11.09,13.86],[14.21,15.71],[16.06,17.45],[17.8,20.7],[21.05,23.8],[24.15,27.48],[27.83,29.5]],"41":[[0.35,3.89],[4.24,6.85],[7.2,9.89]],"42":[[0.35,1.78],[2.13,4.26],[4.61,6.96],[7.31,10.11],[10.46,12.92],[13.27,15.66],[16.01,19.06],[19.41,21.58],[21.93,26.08],[26.43,28.62],[28.97,33.22],[33.57,36.1],[36.45,38.06],[38.41,40.66],[41.01,43.96],[44.31,47.35],[47.7,50.23],[50.58,52.19],[52.54,54.6],[54.95,57.33],[57.68,62.41],[62.76,66.41],[66.76,70.85],[71.2,75.03]],"43":[[0.35,3.97],[4.32,6.42],[6.77,8.77],[9.12,12.71]],"44":[[0.35,3.46],[3.81,6.76],[7.11,9.37],[9.72,12.27],[12.62,14.69],[15.04,18.42],[18.77,20.62],[20.97,23.25]],"45":[[0.35,3.96],[4.31,7.19],[7.54,9.88],[10.23,13.43],[13.78,16.02]],"46":[[0.35,3.26],[3.61,5.95],[6.3,9.36],[9.71,11.93]],"47":[[0.35,3.72],[4.07,5.75],[6.1,8.73]],"48":[[0.35,3.54],[3.89,6.11],[6.46,9.47],[9.82,12.19]],"49":[[0.35,4.36],[4.71,8.68],[9.03,12.31],[12.66,15.98]],"50":[[0.35,3.47],[3.82,5.36],[5.71,8.65],[9.0,11.37],[11.72,13.43],[13.78,16.62]],"51":[[0.35,2.85],[3.2,6.91],[7.26,10.98],[11.33,13.15],[13.5,16.23]],"52":[[0.35,2.84],[3.19,5.27],[5.62,8.69],[9.04,11.42],[11.77,14.95],[15.3,17.64],[17.99,20.64],[20.99,23.93],[24.28,26.06]],"53":[[0.35,3.79],[4.14,8.15],[8.5,11.26],[11.61,15.11]],"54":[[0.35,3.32],[3.67,5.92],[6.27,9.8],[10.15,12.98],[13.33,15.68],[16.03,19.03],[19.38,23.01],[23.36,26.34],[26.69,28.89],[29.24,31.87],[32.22,34.77],[35.12,38.89]],"55":[[0.35,3.6],[3.95,5.95],[6.3,8.59],[8.94,10.82],[11.17,14.24],[14.59,17.18],[17.53,20.98],[21.33,23.01],[23.36,26.54],[26.89,31.05],[31.4,33.08]],"56":[[0.35,3.01],[3.36,6.06],[6.41,8.29],[8.64,11.37],[11.72,15.26]],"57":[[0.35,2.47],[2.82,4.93],[5.28,8.44],[8.79,12.48],[12.83,17.63],[17.98,21.4],[21.75,24.43],[24.78,26.87],[27.22,29.91],[30.26,32.42],[32.77,36.28],[36.63,40.0],[40.35,43.53],[43.88,46.56],[46.91,51.07],[51.42,54.24],[54.59,56.84],[57.19,61.09],[61.44,65.35],[65.7,69.45],[69.8,73.24],[73.59,76.0],[76.35,78.57],[78.92,82.0],[82.35,85.24],[85.59,89.14],[89.49,93.69]]},"y":{"1":[[0.35,2.35],[2.7,5.66],[6.01,9.18],[9.53,11.69],[12.04,15.15],[15.5,17.72],[18.07,19.74],[20.09,24.01],[24.36,28.27],[28.62,30.85],[31.2,35.12],[35.47,39.79],[40.14,42.86],[43.21,45.29]],"2":[[0.35,3.05],[3.4,5.8],[6.15,8.71],[9.06,11.06],[11.41,13.33],[13.68,16.48],[16.83,19.15],[19.5,21.74]],"3":[[0.35,1.47],[1.82,5.58],[5.93,8.81],[9.16,11.96],[12.31,15.27],[15.62,18.82],[19.17,22.85],[23.2,25.44],[25.79,27.87],[28.22,30.3],[30.65,33.13],[33.48,36.12]],"4":[[0.35,3.31],[3.66,6.54],[6.89,9.05],[9.4,12.36],[12.71,15.51],[15.86,18.66],[19.01,21.65]],"5":[[0.35,2.99],[3.34,5.02],[5.37,7.28],[7.63,10.59],[10.94,13.26],[13.61,17.29],[17.64,21.88],[22.23,25.19],[25.54,28.39]],"6":[[0.35,2.99],[3.34,6.14],[6.49,8.81],[9.16,12.68],[13.03,15.67],[16.02,17.94],[18.29,20.21],[20.56,23.12]],"7":[[0.35,2.19],[2.54,5.42],[5.77,8.17],[8.52,10.84],[11.19,13.59],[13.94,17.22],[17.57,19.17],[19.52,21.76],[22.11,25.15],[25.5,27.89],[28.24,30.0],[30.35,32.83],[33.18,35.5]],"8":[[0.35,3.15],[3.5,5.42],[5.77,7.85],[8.2,11.4],[11.75,13.73],[14.08,16.64]],"9":[[0.35,3.31],[3.66,5.58]],"10":[[0.35,2.99],[3.34,5.58],[5.93,9.13],[9.48,11.87],[12.22,15.1],[15.45,17.37],[17.72,22.04]],"11":[[0.35,2.5],[2.85,6.61],[6.96,10.08]],"12":[[0.35,3.31],[3.66,5.97],[6.32,8.56],[8.91,12.51]],"13":[[0.35,3.47],[3.82,5.56],[5.91,7.91]],"14":[[0.35,2.17],[2.52,5.56],[5.91,8.79],[9.14,11.7],[12.05,14.29],[14.64,17.04],[17.39,19.31]],"15":[[0.35,2.01],[2.36,4.12],[4.47,6.87],[7.22,9.22],[9.57,10.85],[11.2,14.24]],"16":[[0.35,2.35],[2.7,5.1],[5.45,8.94]],"17":[[0.35,2.35],[2.7,5.74],[6.09,9.53],[9.88,13.0]],"18":[[0.35,2.99],[3.34,5.58],[5.93,7.29],[7.64,10.36],[10.71,12.31],[12.66,14.9],[15.25,17.89],[18.24,20.0],[20.35,22.83],[23.18,25.18],[25.53,28.7]],"19":[[0.35,2.19],[2.54,4.78],[5.13,7.13],[7.48,10.04]],"20":[[0.35,2.35],[2.7,4.94],[5.29,7.29],[7.64,10.12],[10.47,12.47],[12.82,15.22],[15.57,17.57]],"21":[[0.35,2.67],[3.02,5.82],[6.17,8.25],[8.6,10.92],[11.27,13.51],[13.86,16.42]],"22":[[0.35,1.71],[2.06,4.46],[4.81,7.2],[7.55,10.5],[10.85,12.53],[12.88,14.88]],"23":[[0.35,3.23],[3.58,5.26],[5.61,8.56],[8.91,10.56],[10.91,12.91],[13.26,14.78],[15.13,17.05],[17.4,19.64],[19.99,22.23]],"24":[[0.35,2.33],[2.68,5.32],[5.67,7.34],[7.69,10.25]],"25":[[0.35,3.23],[3.58,7.1]],"26":[[0.35,2.11],[2.46,5.1],[5.45,9.04],[9.39,10.96],[11.31,13.55],[13.9,15.88]],"27":[[0.35,1.79],[2.14,3.82],[4.17,7.13],[7.48,9.4],[9.75,12.23],[12.58,15.78]],"28":[[0.35,2.83],[3.18,5.49],[5.84,7.92],[8.27,11.55],[11.9,13.82]],"29":[[0.35,2.67],[3.02,5.1],[5.45,7.37],[7.72,9.71],[10.06,11.9],[12.25,14.48],[14.83,16.03],[16.38,18.7]],"30":[[0.35,1.95],[2.3,5.26],[5.61,9.04],[9.39,11.47],[11.82,13.5]],"31":[[0.35,2.75],[3.1,5.58],[5.93,8.25],[8.6,10.65],[11.0,13.16],[13.51,15.35],[15.7,17.7],[18.05,20.37],[20.72,22.62],[22.97,25.45]],"32":[[0.35,2.35],[2.7,5.26],[5.61,6.72],[7.07,9.55],[9.9,12.7],[13.05,14.08],[14.43,17.79],[18.14,20.7],[21.05,23.61]],"33":[[0.35,3.23],[3.58,6.94],[7.29,9.85]],"34":[[0.35,3.71],[4.06,7.41],[7.76,10.96],[11.31,14.19],[14.54,16.22]],"35":[[0.35,2.19],[2.54,5.34],[5.69,6.97],[7.32,11.0]],"36":[[0.35,2.19],[2.54,4.62],[4.97,7.21],[7.56,9.96],[10.31,12.55],[12.9,15.22],[15.57,17.88]],"37":[[0.35,3.79],[4.14,6.06],[6.41,8.33],[8.68,11.56],[11.91,14.47],[14.82,16.18],[16.53,18.37],[18.72,20.72]],"38":[[0.35,3.31],[3.66,5.9],[6.25,7.77],[8.12,11.08],[11.43,13.97]],"39":[[0.35,2.43],[2.78,6.7],[7.05,10.4],[10.75,13.99],[14.34,16.66],[17.01,20.21],[20.56,23.12]],"40":[[0.35,3.31],[3.66,4.78],[5.13,7.53],[7.88,10.12],[10.47,13.03],[13.38,14.98],[15.33,17.33],[17.68,20.16],[20.51,23.15],[23.5,26.38],[26.73,28.81]],"41":[[0.35,2.99],[3.34,5.58],[5.93,8.41]],"42":[[0.35,2.03],[2.38,4.38],[4.73,7.29],[7.64,10.27],[10.62,12.69],[13.04,14.8],[15.15,17.62],[17.97,20.29],[20.64,23.92],[24.27,26.58],[26.93,29.97],[30.32,32.4],[32.75,34.75],[35.1,37.58],[37.93,40.25],[40.6,42.99],[43.34,45.42],[45.77,47.69],[48.04,49.4],[49.75,52.23],[52.58,56.5],[56.85,59.41],[59.76,63.12],[63.47,66.35]],"43":[[0.35,3.31],[3.66,6.06],[6.41,8.17],[8.52,11.64]],"44":[[0.35,2.83],[3.18,5.66],[6.01,8.15],[8.5,10.82],[11.17,13.57],[13.92,16.72],[17.07,18.83],[19.18,21.5]],"45":[[0.35,3.07],[3.42,5.74],[6.09,8.33],[8.68,10.92],[11.27,13.35]],"46":[[0.35,2.75],[3.1,5.66],[6.01,8.57],[8.92,11.24]],"47":[[0.35,2.91],[3.26,5.02],[5.37,7.53]],"48":[[0.35,2.75],[3.1,5.74],[6.09,8.79],[9.14,11.3]],"49":[[0.35,4.02],[4.37,7.89],[8.24,10.72],[11.07,14.27]],"50":[[0.35,2.51],[2.86,4.38],[4.73,7.61],[7.96,9.88],[10.23,11.43],[11.78,14.34]],"51":[[0.35,2.91],[3.26,6.22],[6.57,9.68],[10.03,11.31],[11.66,14.06]],"52":[[0.35,2.59],[2.94,5.33],[5.68,7.99],[8.34,10.74],[11.09,13.41],[13.76,16.08],[16.43,18.75],[19.1,21.89],[22.24,24.24]],"53":[[0.35,2.83],[3.18,6.54],[6.89,9.29],[9.64,12.68]],"54":[[0.35,2.99],[3.34,5.1],[5.45,8.65],[9.0,11.8],[12.15,14.23],[14.58,16.9],[17.25,19.57],[19.92,22.56],[22.91,24.82],[25.17,27.73],[28.08,30.4],[30.75,33.87]],"55":[[0.35,2.9],[3.25,5.16],[5.51,7.75],[8.1,10.5],[10.85,13.33],[13.68,16.07],[16.42,19.06],[19.41,21.01],[21.36,24.05],[24.4,27.04],[27.39,28.99]],"56":[[0.35,2.75],[3.1,5.5],[5.85,7.61],[7.96,10.28],[10.63,13.67]],"57":[[0.35,2.35],[2.7,4.53],[4.88,7.76],[8.11,11.62],[11.97,16.45],[16.8,19.76],[20.11,22.75],[23.1,24.86],[25.21,27.53],[27.88,30.04],[30.39,33.19],[33.54,35.86],[36.21,39.17],[39.52,42.08],[42.43,45.54],[45.89,47.89],[48.24,49.99],[50.34,53.94],[54.29,57.01],[57.36,60.4],[60.75,63.55],[63.9,65.66],[66.01,68.17],[68.52,71.07],[71.42,74.14],[74.49,77.37],[77.72,81.24]]},"b":{"1":[[0.35,3.13],[3.48,6.88],[7.23,11.25],[11.6,14.52],[14.87,18.68],[19.03,21.6],[21.95,24.94],[25.29,30.58],[30.93,35.58],[35.93,38.5],[38.85,43.39],[43.74,48.39],[48.74,52.33],[52.68,55.04]],"2":[[0.35,3.41],[3.76,6.06],[6.41,9.86],[10.21,12.15],[12.5,15.89],[16.24,19.85],[20.2,23.0],[23.35,25.36]],"3":[[0.35,2.0],[2.35,6.39],[6.74,9.7],[10.05,13.65],[14.0,16.64],[16.99,20.66],[21.01,25.88],[26.23,29.69],[30.04,32.71],[33.06,35.73],[36.08,39.32],[39.67,42.08]],"4":[[0.35,3.91],[4.26,7.28],[7.63,9.79],[10.14,13.85],[14.2,16.96],[17.31,20.62],[20.97,24.24]],"5":[[0.35,3.13],[3.48,5.67],[6.02,8.04],[8.39,12.0],[12.35,15.23],[15.58,20.14],[20.49,26.41],[26.76,30.75],[31.1,34.45]],"6":[[0.35,3.43],[3.78,7.35],[7.7,10.63],[10.98,15.47],[15.82,19.58],[19.93,21.76],[22.11,24.7],[25.05,27.26]],"7":[[0.35,1.9],[2.25,5.73],[6.08,8.41],[8.76,11.3],[11.65,14.02],[14.37,18.9],[19.25,21.4],[21.75,24.73],[25.08,28.51],[28.86,32.0],[32.35,34.61],[34.96,38.19],[38.54,41.36]],"8":[[0.35,4.67],[5.02,7.94],[8.29,10.95],[11.3,16.58],[16.93,19.78],[20.13,23.3]],"9":[[0.35,3.87],[4.22,7.29]],"10":[[0.35,3.74],[4.09,7.19],[7.54,11.65],[12.0,15.7],[16.05,19.65],[20.0,22.64],[22.99,26.66]],"11":[[0.35,3.53],[3.88,9.27],[9.62,13.58]],"12":[[0.35,4.01],[4.36,8.06],[8.41,11.1],[11.45,16.17]],"13":[[0.35,4.72],[5.07,7.82],[8.17,11.63]],"14":[[0.35,2.33],[2.68,6.62],[6.97,10.46],[10.81,13.71],[14.06,16.49],[16.84,19.83],[20.18,22.51]],"15":[[0.35,2.07],[2.42,4.83],[5.18,8.19],[8.54,10.42],[10.77,12.1],[12.45,15.31]],"16":[[0.35,2.33],[2.68,5.45],[5.8,10.17]],"17":[[0.35,2.61],[2.96,6.33],[6.68,10.72],[11.07,15.05]],"18":[[0.35,3.66],[4.01,6.31],[6.66,7.83],[8.18,11.56],[11.91,13.75],[14.1,15.91],[16.26,18.6],[18.95,20.56],[20.91,23.82],[24.17,26.3],[26.65,30.64]],"19":[[0.35,1.7],[2.05,4.55],[4.9,7.12],[7.47,10.41]],"20":[[0.35,2.61],[2.96,6.09],[6.44,8.54],[8.89,11.93],[12.28,14.17],[14.52,16.68],[17.03,20.18]],"21":[[0.35,3.34],[3.69,7.66],[8.01,11.28],[11.63,14.57],[14.92,17.26],[17.61,20.83]],"22":[[0.35,2.22],[2.57,5.48],[5.83,9.37],[9.72,13.42],[13.77,15.81],[16.16,18.51]],"23":[[0.35,4.06],[4.41,6.21],[6.56,10.37],[10.72,12.53],[12.88,15.64],[15.99,17.5],[17.85,19.4],[19.75,21.63],[21.98,24.6]],"24":[[0.35,2.57],[2.92,5.96],[6.31,8.85],[9.2,12.83]],"25":[[0.35,3.89],[4.24,7.87]],"26":[[0.35,2.9],[3.25,6.04],[6.39,10.43],[10.78,12.93],[13.28,15.37],[15.72,18.47]],"27":[[0.35,2.01],[2.36,4.63],[4.98,8.91],[9.26,11.87],[12.22,15.76],[16.11,19.14]],"28":[[0.35,3.58],[3.93,6.76],[7.11,9.43],[9.78,13.93],[14.28,17.27]],"29":[[0.35,3.46],[3.81,5.86],[6.21,9.19],[9.54,11.75],[12.1,13.81],[14.16,16.68],[17.03,18.43],[18.78,21.04]],"30":[[0.35,2.03],[2.38,5.89],[6.24,9.78],[10.13,12.79],[13.14,15.34]],"31":[[0.35,2.99],[3.34,6.54],[6.89,7.28],[7.63,10.41],[10.76,13.22],[13.57,15.13],[15.48,18.32],[18.67,21.59],[21.94,23.88],[24.23,26.87]],"32":[[0.35,2.69],[3.04,6.51],[6.86,8.14],[8.49,11.85],[12.2,15.87],[16.22,17.5],[17.85,21.77],[22.12,25.6],[25.95,29.19]],"33":[[0.35,3.88],[4.23,7.73],[8.08,10.73]],"34":[[0.35,3.99],[4.34,8.52],[8.87,12.83],[13.18,16.26],[16.61,18.03]],"35":[[0.35,2.43],[2.78,6.5],[6.85,8.06],[8.41,12.27]],"36":[[0.35,2.94],[3.29,5.78],[6.13,9.11],[9.46,12.24],[12.59,15.21],[15.56,18.34],[18.69,22.16]],"37":[[0.35,4.13],[4.48,6.73],[7.08,9.4],[9.75,12.1],[12.45,15.31],[15.66,17.31],[17.66,19.99],[20.34,21.78]],"38":[[0.35,3.65],[4.0,6.71],[7.06,8.96],[9.31,12.55],[12.9,15.75]],"39":[[0.35,2.88],[3.23,7.88],[8.23,12.12],[12.47,16.52],[16.87,19.55],[19.9,24.07],[24.42,28.19]],"40":[[0.35,3.54],[3.89,4.83],[5.18,8.02],[8.37,10.97],[11.32,14.06],[14.41,15.6],[15.95,17.28],[17.63,20.95],[21.3,24.34],[24.69,28.1],[28.45,29.81]],"41":[[0.35,3.48],[3.83,6.68],[7.03,9.8]],"42":[[0.35,1.76],[2.11,4.82],[5.17,7.91],[8.26,11.61],[11.96,14.57],[14.92,17.42],[17.77,21.04],[21.39,24.06],[24.41,28.76],[29.11,31.71],[32.06,36.58],[36.93,39.36],[39.71,41.34],[41.69,44.41],[44.76,47.44],[47.79,50.93],[51.28,53.71],[54.06,55.69],[56.04,58.19],[58.54,61.13],[61.48,66.23],[66.58,70.33],[70.68,74.72],[75.07,78.82]],"43":[[0.35,3.69],[4.04,6.28],[6.63,8.67],[9.02,12.04]],"44":[[0.35,3.61],[3.96,7.11],[7.46,9.58],[9.93,12.28],[12.63,14.51],[14.86,18.13],[18.48,20.24],[20.59,23.31]],"45":[[0.35,3.73],[4.08,7.12],[7.47,9.61],[9.96,13.12],[13.47,15.74]],"46":[[0.35,3.49],[3.84,6.57],[6.92,10.31],[10.66,13.02]],"47":[[0.35,3.78],[4.13,5.74],[6.09,9.06]],"48":[[0.35,3.77],[4.12,6.48],[6.83,10.09],[10.44,13.03]],"49":[[0.35,4.89],[5.24,9.76],[10.11,13.55],[13.9,17.34]],"50":[[0.35,3.52],[3.87,5.46],[5.81,8.96],[9.31,11.84],[12.19,13.98],[14.33,17.29]],"51":[[0.35,2.8],[3.15,7.02],[7.37,11.25],[11.6,13.32],[13.67,16.45]],"52":[[0.35,2.71],[3.06,5.42],[5.77,8.86],[9.21,11.8],[12.15,15.48],[15.83,17.97],[18.32,20.94],[21.29,24.1],[24.45,26.28]],"53":[[0.35,3.72],[4.07,8.02],[8.37,11.57],[11.92,15.52]],"54":[[0.35,3.18],[3.53,5.82],[6.17,10.1],[10.45,13.22],[13.57,16.18],[16.53,19.83],[20.18,23.83],[24.18,27.55],[27.9,30.38],[30.73,33.66],[34.01,36.94],[37.29,41.2]],"55":[[0.35,3.45],[3.8,6.06],[6.41,8.91],[9.26,11.57],[11.92,15.01],[15.36,18.29],[18.64,22.19],[22.54,24.34],[24.69,27.57],[27.92,31.83],[32.18,33.98]],"56":[[0.35,2.79],[3.14,5.83],[6.18,8.57],[8.92,11.86],[12.21,15.93]],"57":[[0.35,2.67],[3.02,5.01],[5.36,8.91],[9.26,12.86],[13.21,18.17],[18.52,22.12],[22.47,25.38],[25.73,27.83],[28.18,30.99],[31.34,34.15],[34.5,37.85],[38.2,41.23],[41.58,44.84],[45.19,47.78],[48.13,52.5],[52.85,55.81],[56.16,58.52],[58.87,62.58],[62.93,66.79],[67.14,71.12],[71.47,74.78],[75.13,77.94],[78.29,81.05],[81.4,84.44],[84.79,87.87],[88.22,92.17],[92.52,97.04]]}}</script>
+<script>
+{
+/* Mishnayos are numbered straight through the masechta (perek 2 starts at 6). Saved progress uses these numbers and the line and word numbers, so never renumber or re-split. */
+/* Progress is an append-only log of events. Everything on screen is worked out from it. */
+const PACK=JSON.parse(document.getElementById('pack').textContent);
+const NUM=['א','ב','ג','ד','ה','ו','ז','ח','ט','י','י״א','י״ב'],IV=[1,2,4,8,16,30,60],PACES=[['Light',15],['Regular',25],['Strong',40]];
+const main=document.getElementById('main'),$=s=>main.querySelector(s),$$=s=>[...main.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('mbp-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('mbp-'+k,JSON.stringify(v));return true}catch(e){return false}}};
+const MI=PACK.perakim.flatMap((p,pi)=>p.mishnayos.map((lines,i)=>({p:pi,n:i+1,lines})));
+const nameOf=m=>NUM[MI[m-1].p]+':'+NUM[MI[m-1].n-1];
+const LINES=[];MI.map(x=>x.lines).forEach((m,mi)=>m.forEach((l,li)=>{const id=(mi+1)+'.'+(li+1);
+  LINES.push({id,m:mi+1,n:li+1,teitch:l[1],w:l[0].split(' ').map((t,i)=>({id:id+'.'+(i+1),src:t}))})}));
+const LN=Object.fromEntries(LINES.map(l=>[l.id,l])),OF=MI.map((_,i)=>LINES.filter(l=>l.m===i+1)),ofM=m=>OF[m-1];
+const word=w=>w.src,cnt=a=>a.reduce((s,l)=>s+l.w.length,0),WM=MI.map((_,i)=>cnt(ofM(i+1)));
+const first=t=>(t.match(/[א-ת]/)||[''])[0],lineOf=w=>w.split('.').slice(0,2).join('.'),pl=(n,s)=>`${n} ${s}${n===1?'':'s'}`;
+const X='<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+let toastT;const toastEl=document.getElementById('toast');
+function toast(t,undo){toastEl.textContent=t;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.hidden=true,undo?6000:2800);
+  if(undo){const b=document.createElement('button');b.className='link';b.style.padding='0';b.textContent='Undo';b.onclick=()=>{toastEl.hidden=true;undo()};toastEl.append(b)}}
+function ask(title,text,yes,no,fn){const d=document.getElementById('ask');d.innerHTML=`<h2 id="askt">${esc(title)}</h2><p>${esc(text)}</p><button class="btn go" data-no>${esc(no)}</button><button class="btn" data-yes>${esc(yes)}</button>`;
+  d.querySelector('[data-no]').onclick=()=>d.close();d.querySelector('[data-yes]').onclick=()=>{d.close();fn()};if(!d.open)d.showModal()}
+
+/* dates */
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const plus=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)},today=()=>iso(new Date()),friday=s=>parse(s).getDay()===5,gap=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+
+/* storage: this device first, then the account. Nothing counts as saved until one of them has it. */
+let learners=ls.get('learners',[{id:'first',name:'Learner'}]),L=ls.get('who','first'),E=[],db=null,Q=[],stuck=new Set();
+const unnamed=n=>!n||n==='Learner'||n==='Talmid',nameOr=n=>unnamed(n)?'Learner':n;
+const me=()=>learners.find(x=>x.id===L)||learners[0],shown=()=>learners.filter(x=>!x.removed);
+if(!learners.some(x=>x.id===L&&!x.removed))L=(shown()[0]||learners[0]).id;
+const merge=(...a)=>{const by={};a.flat().forEach(e=>{if(e&&e.id)by[e.id]=e});return Object.values(by).sort((x,y)=>x.at-y.at)};
+const evKey=()=>'ev-'+L;
+const loadLocal=()=>{E=merge(ls.get(evKey(),[]),Q.filter(q=>q.who===L).map(q=>q.ev))};
+Q=ls.get('queue',[]);loadLocal();
+function warn(){const w=document.getElementById('warn');w.hidden=!stuck.size;w.textContent='Not saved yet. This device has no room to save. Keep this page open and free up some space.'}
+function add(ev){
+  ev={...ev,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),at:Date.now(),day:today()};
+  E=merge(ls.get(evKey(),[]),E,[ev]);
+  Q=merge2(ls.get('queue',[]),Q);Q.push({who:L,ev});
+  if(!ls.set(evKey(),E))stuck.add(ev.id);else stuck.clear();
+  ls.set('queue',Q);warn();flush();return ev.id;
+}
+function merge2(a,b){const by={};[...a,...b].forEach(q=>{if(!sent.has(q.ev.id))by[q.ev.id]=q});return Object.values(by)}
+const sent=new Set();
+let flushing=false;
+async function flush(){
+  if(!db||flushing)return;flushing=true;
+  try{
+    for(const id of ls.get('ldirty',[])){const x=learners.find(y=>y.id===id);if(x)await db.doc('learners/'+id).set(x);ls.set('ldirty',ls.get('ldirty',[]).filter(y=>y!==id))}
+    while((Q=merge2(ls.get('queue',[]),Q)).length){const {who,ev}=Q[0];await db.doc('learners/'+who+'/events/'+ev.id).set(ev);sent.add(ev.id);stuck.delete(ev.id);warn();Q=Q.filter(q=>q.ev.id!==ev.id);ls.set('queue',merge2(ls.get('queue',[]),Q))}
+  }catch(e){if(window.SITE&&!SITE.db()){db=null;if(!busy)render()}else setTimeout(flush,15000)}
+  flushing=false;
+}
+addEventListener('online',flush);
+addEventListener('storage',e=>{if(e.key==='mbp-'+evKey()){E=merge(ls.get(evKey(),[]),E);if(!busy)render()}});
+async function pull(){
+  if(!db)return;const who=L;
+  try{const s=await db.collection('learners/'+who+'/events').get();if(who!==L)return;
+    E=merge(E,s.docs.map(d=>d.data()));ls.set(evKey(),E);if(!busy)render()}catch(e){}
+}
+const clean=x=>({id:x.id,name:String(x.name),english:x.english===true,pace:+x.pace||25,setup:!!x.setup,removed:!!x.removed,size:+x.size||1,fri:x.fri===true,cue:x.cue===0?0:2,auto:x.auto===true,slow:x.slow===true,voice:['y','b'].includes(x.voice)?x.voice:'c',goal:x.goal&&x.goal.by?{p:+x.goal.p||0,by:String(x.goal.by)}:null});
+const saveL=(id=L)=>{ls.set('learners',learners);ls.set('ldirty',[...new Set([...ls.get('ldirty',[]),id])]);flush()};
+(async()=>{
+  try{db=window.SITE?SITE.db():await window.claude?.use?.('db')||null}catch(e){}
+  if(!db)return;
+  try{const a=await db.collection('learners').get();
+    const by={},dirty=ls.get('ldirty',[]);learners.forEach(x=>by[x.id]=x);const fresh=ls.get('fresh',false);if(fresh){const had=new Set(a.docs.map(d=>d.data().id));dirty.splice(0,dirty.length,...learners.filter(x=>x.setup&&!had.has(x.id)).map(x=>x.id));ls.set('ldirty',dirty);ls.set('fresh',false)} // just signed in: the account's settings win, and learners new to it are added
+    a.docs.forEach(d=>{const x=d.data();if(x.name&&x.id&&!dirty.includes(x.id))by[x.id]=clean(x)});learners=Object.values(by);ls.set('learners',learners);
+    if(me().removed&&shown().length){L=shown()[0].id;loadLocal()}if(window.SITE){applySize();if(!busy)render()}
+  }catch(e){}
+  await pull();flush();
+})();
+
+/* what is known, from the log */
+const slip=m=>Math.max(1,Math.round(WM[m-1]*.05));
+function derive(){
+  const M=MI.map((_,i)=>({m:i+1,lines:new Set(),full:'',step:0,due:'',known:false,again:false,last:'',snap:null})),spots={},miss={};
+  const dead=new Set(E.filter(e=>e.t==='undo').flatMap(e=>e.ids||[])),live=E.filter(e=>e.t!=='undo'&&!dead.has(e.id)),V=live.slice(live.findLastIndex(e=>e.t==='reset')+1);
+  const mark=(s,errs)=>errs.forEach(x=>{const l=lineOf(x.w);if(s.lines.has(l))spots[l]=1;if(!x.w.endsWith('.0'))miss[x.w]=(miss[x.w]||0)+1});
+  const done=(s,day)=>{if(!s.full&&s.lines.size===ofM(s.m).length){s.full=day;s.step=0;s.due=plus(day,1)}};
+  for(const e of V){
+    const errs=e.errs||[];
+    if(e.t==='line'){const l=LN[e.l];if(!l)continue;const s=M[l.m-1];s.lines.add(e.l);done(s,e.day);continue}
+    if(e.t==='know'){for(let m=1;m<=Math.min(e.to,M.length);m++){const s=M[m-1];if(s.full)continue;ofM(m).forEach(l=>s.lines.add(l.id));s.full=e.day;s.step=2;s.due=plus(e.day,1+Math.floor((m-1)/3))}continue}
+    if(e.t==='fix'){delete spots[e.l];continue}
+    if(e.t==='spot'){errs.forEach(x=>{const l=LN[lineOf(x.w)];if(l)mark(M[l.m-1],[x])});continue}
+    const s=M[e.m-1];if(!s||!['recall','chain','part'].includes(e.t))continue;
+    const bad=new Set(errs.map(x=>lineOf(x.w))),heard=ofM(e.m).slice(0,e.t==='part'?e.upto:99);
+    heard.forEach(l=>{if(!bad.has(l.id))delete spots[l.id]});
+    if(e.by==='farher'&&!s.full){heard.forEach(l=>{if(!bad.has(l.id))s.lines.add(l.id)});mark(s,errs);s.last=e.day;done(s,e.day);continue}
+    mark(s,errs);if(e.t==='chain'){if(!s.full)s.last=e.day;continue}
+    if(e.t==='part'||!s.full){s.last=e.day;continue}
+    if(e.day===s.full)continue; // same-day repeats are practice, not proof
+    const ok=errs.length<=slip(e.m);
+    if(e.by==='farher'){if(errs.length<=1){s.known=true;s.again=false}else if(s.known)s.again=true}
+    else if(!ok&&s.known)s.again=true;
+    if(!s.snap||s.snap.day!==e.day)s.snap={day:e.day,step:s.step,due:s.due,counted:false};
+    if(s.snap.counted&&e.by!=='farher')continue; // only the first try of the day counts; a farher overrides
+    s.snap.counted=true;s.last=e.day;s.step=s.snap.step;s.due=s.snap.due;
+    if(e.day<s.due){if(!ok)s.due=plus(e.day,1);continue} // early practice never pushes review away
+    s.step=ok?Math.min(s.step+1,IV.length-1):Math.max(0,s.step-1); // a slip or two still moves on: those lines come back by themselves
+    s.due=plus(e.day,IV[s.step]);
+  }
+  return{M,V,spots:Object.keys(spots).filter(id=>LN[id]),miss};
+}
+/* words a day: the chosen pace, or what the goal date needs */
+function goalPace(D){const g=me().goal,t=today();if(!g||g.by<t)return 0;const left=cnt(LINES.filter(l=>MI[l.m-1].p<=g.p&&!D.M[l.m-1].lines.has(l.id)));const doneT=cnt(D.V.filter(e=>e.t==='line'&&e.day===t&&LN[e.l]).map(e=>LN[e.l]));let days=0;for(let i=0,n=gap(t,g.by);i<n;i++)if(me().fri||!friday(plus(t,i)))days++;return left?Math.ceil((left+doneT)/Math.max(1,days)):0}
+function plan(D=derive(),extra=false){
+  const t=today(),pace=Math.min(60,Math.max(goalPace(D),me().goal&&goalPace(D)?8:0)||me().pace||25),fri=!me().fri&&friday(t)&&D.M.some(s=>s.lines.size),cap=Math.max(120,pace*6)*(fri?1.5:1); // Fridays are for review, with room to catch up
+  const doneL=D.V.filter(e=>e.t==='line'&&e.day===t&&LN[e.l]).map(e=>LN[e.l]);
+  let used=D.V.filter(e=>e.t==='recall'&&e.by==='self'&&e.day===t).reduce((n,e)=>n+(WM[e.m-1]||0),0);if(extra)used=0;
+  const wOf=s=>cnt(ofM(s.m).filter(l=>s.lines.has(l.id)));
+  const part=D.M.filter(s=>!s.full&&s.lines.size&&s.last!==t&&D.V.some(e=>LN[e.l]?.m===s.m&&e.day<t||e.m===s.m&&e.day<t));
+  const due=D.M.filter(s=>s.full&&s.due<=t&&s.last!==t).sort((a,b)=>(gap(b.due,t)+1)/IV[b.step]-(gap(a.due,t)+1)/IV[a.step]||a.m-b.m);
+  const rev=[...part];let w=used+part.reduce((n,s)=>n+wOf(s),0);const late=[];
+  for(const s of due){if((used||rev.length>part.length)&&w+wOf(s)>cap)late.push(s);else{rev.push(s);w+=wOf(s)}}
+  const owed=late.reduce((n,s)=>n+wOf(s),0),aim=extra||owed>cap/2?1:late.length?Math.round(pace/2):pace,nw=[];let k=extra?0:cnt(doneL);
+  if(!fri)for(const l of LINES){if(k>=aim)break;if(D.M[l.m-1].lines.has(l.id))continue;nw.push(l);k+=l.w.length}
+  const tl=new Set(doneL.map(l=>l.m)),chain=[...tl].filter(m=>{const at=Math.max(...D.V.filter(e=>e.t==='line'&&e.day===t&&LN[e.l]?.m===m).map(e=>e.at));return!D.V.some(e=>(e.t==='chain'||e.t==='recall')&&e.m===m&&e.at>=at)&&!nw.some(l=>l.m===m)});
+  const spots=D.spots.filter(id=>!D.V.some(e=>e.day===t&&(e.errs||[]).some(x=>lineOf(x.w)===id))).slice(0,extra?0:4);
+  rev.sort((a,b)=>a.m-b.m);
+  const mins=Math.max(1,Math.round(spots.length*.6+rev.reduce((n,s)=>n+wOf(s),0)/45+nw.length*1.2+(nw.length||chain.length?1:0)));
+  return{rev,nw,late,fri,chain,spots,pace,mins,any:!!(rev.length||nw.length||chain.length||spots.length)};
+}
+
+/* sound: one recording for each mishnah, with the time of each line */
+const TIMES=JSON.parse(document.getElementById('times').textContent),au=new Audio(),clips={};let tick=0,playing=null;
+const VOICES=[['Chana','c','Israeli'],['Yossi','y','Israeli'],['Berel','b','Ashkenazic']],vo=()=>TIMES[me().voice]?me().voice:'c';
+const clip=(m,k=vo()+'-'+m)=>clips[k]||=(window.SITE?SITE.file(k):fetch(`audio/${k}.mp3`)).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)).catch(e=>{delete clips[k];throw e});
+const load=m=>{if(m<=MI.length)clip(m).catch(()=>{})};
+function hush(){clearInterval(tick);tick=0;au.pause();const f=playing;playing=null;f?.()}
+/* play lines a to b of a mishnah. at(n) says which line is heard; end(true) means it played to the end */
+async function play(m,a,b,{slow=me().slow,at,end}={}){
+  hush();const T=TIMES[vo()][m],stop=()=>end?.(false),mine=playing=()=>stop();
+  try{const u=await clip(m);if(playing!==mine)return;if(au.src!==u){au.src=u;await new Promise((y,n)=>{au.onloadedmetadata=y;au.onerror=n;au.load()})}if(playing!==mine)return;
+    au.preservesPitch=true;au.playbackRate=slow?.72:1;au.currentTime=Math.max(0,T[a-1][0]-.06);await au.play();if(playing!==mine)return}
+  catch(e){if(playing===mine){playing=null;stop();toast('The recording could not be played. Check the internet connection and try again.')}return}
+  let now=0;tick=setInterval(()=>{const t=au.currentTime;let n=a;while(n<b&&t>=T[n][0]-.1)n++;if(n!==now)at?.(now=n);
+    if(t>=T[b-1][1]+.12||au.ended){clearInterval(tick);tick=0;au.pause();playing=null;end?.(true)}},40);
+}
+const hear=(l,o)=>play(l.m,l.n,l.n,o);
+
+/* the page */
+const top_=m=>`<div class="top" lang="he"><span>${PACK.masechta} ${PACK.perakim[MI[m-1].p].name}</span><span>משנה ${NUM[MI[m-1].n-1]}׳</span></div>`;
+const linesHTML=(a,tag='span',f)=>a.map(l=>`<span class="ln" data-l="${l.id}">${l.w.map((w,i)=>`<${tag} class="wd ${f?.(w,i)||''}" data-w="${w.id}" data-f="${first(w.src)}"><span class="t">${esc(word(w))}</span></${tag}>`).join(' ')}</span>`).join('');
+/* set how one word looks: '' shown, 'off' blank, 'off fl' first letter, or a mark */
+function put(el,c,tap){el.className='wd '+c;const off=/\boff\b/.test(c);el.firstChild.setAttribute('aria-hidden',off);
+  if(el.tagName==='BUTTON'){el.disabled=!tap;if(off)el.setAttribute('aria-label','Blank. Show this word');else el.removeAttribute('aria-label');if(tap&&!off)el.setAttribute('aria-pressed',!!c);else el.removeAttribute('aria-pressed')}}
+const stag=(els,ms=60,all=480)=>els.forEach((e,i)=>e.style.setProperty('--d',Math.round(i*Math.min(ms,all/els.length))+'ms'));
+/* one perek drawn as a page: a bar for each line, inked as it is learned */
+function leaf(pi,D,fresh=new Set(),mini){
+  let k=0;const ms=MI.map((x,i)=>({...x,m:i+1})).filter(x=>x.p===pi),tot=ms.reduce((n,x)=>n+x.lines.length,0),c=mini?(tot>40?3:2):tot>48?3:2;
+  const st=x=>D.M[x.m-1],nl=ms.reduce((n,x)=>n+st(x).lines.size,0),nk=ms.reduce((n,x)=>n+(st(x).known?x.lines.length:0),0);
+  return`<div class="leaf" style="--c:${c}" role="img" aria-label="Perek ${pi+1}: ${nl} of ${tot} lines learned, ${nk} said to a person">${ms.map(x=>`<div class="mb"><b>${NUM[x.n-1]}</b>${ofM(x.m).map(l=>{const has=st(x).lines.has(l.id),nw=has&&fresh.has(l.id);return`<i class="${has?st(x).known?'k':'l':''}${nw?' n':''}" style="width:${Math.min(100,30+l.w.length*9)}%${nw?`;--d:${300+k++*220}ms`:''}"></i>`}).join('')}</div>`).join('')}</div>`}
+const KEY='<div class="key"><span>said to a person</span><span class="l">learned</span><span class="e">to learn</span></div>';
+const leafPage=(pi,D,fresh)=>`<div class="page"><div class="top" lang="he"><span>${PACK.masechta}</span><span>${PACK.perakim[pi].name}</span></div>${leaf(pi,D,fresh)}${KEY}</div>`;
+
+let busy=false,quit=null;
+const focusH=()=>{scrollTo(0,0);const h=$('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};
+/* the working screen: bar on top, page in the middle, buttons at the bottom */
+function stage({m,title,sub='',bar=null,lead=[],R,big,tag='button',note=''}){
+  hush();document.body.classList.add('sess');
+  main.innerHTML=`<div class="bar"><button id="x" aria-label="Stop">${X}</button>${bar===null?'<span style="flex:1"></span>':`<div class="prog" role="progressbar" aria-valuenow="${Math.round(bar*100)}" aria-label="Progress"><i style="width:${bar*100}%"></i></div>`}</div>
+  <div aria-live="polite"><h2 id="tt">${title}</h2><p class="soft" id="ss">${sub}</p></div>
+  <div class="page stage ${big?'mid':''} tap" id="pg">${top_(m)}<div class="he ${big?'big':''}" lang="he">${lead.length?`<span class="lead">${linesHTML(lead)}</span>`:''}${linesHTML(R,tag)}</div>${note}</div>
+  <div class="dock"><div class="two" id="sec"></div><button class="btn go" id="pri"></button></div>`;
+  $('#x').onclick=()=>quit?.();
+  const W={};R.forEach(l=>l.w.forEach(w=>W[w.id]=main.querySelector(`[data-w="${w.id}"]`)));let gt,held=false; // a double tap must not answer the next question
+  main.classList.add('now');requestAnimationFrame(()=>requestAnimationFrame(()=>main.classList.remove('now')));focusH();
+  return{W,head(t,s){$('#tt').textContent=t;$('#ss').textContent=s},
+    pri(label,fn,hold){const b=$('#pri');b.textContent=label;b.onclick=()=>{if(!held)fn()};if(hold){held=true;clearTimeout(gt);gt=setTimeout(()=>held=false,450)}},
+    sec(list){const s=$('#sec');s.innerHTML=list.map((x,i)=>`<button class="btn" ${x[2]?`id="${x[2]}"`:''} data-i="${i}" ${x[3]!==undefined?`aria-pressed="${x[3]}"`:''}>${x[0]}</button>`).join('');[...s.children].forEach((b,i)=>b.onclick=list[i][1])}};
+}
+
+/* say a passage by heart, then check it a line at a time */
+function recall({ls:R,m,title,sub,lead=[],cue=me().cue??2,bar,done,letters}){
+  let fl=false;const told={},wrong={},lineBad={},order={};let n=0,k=-1,all=R.length<3;R.forEach(l=>l.w.forEach(w=>order[w.id]=n++));
+  const S=stage({m,title,sub,bar,lead,R}),errs=()=>[...Object.keys(wrong).map(w=>({w,k:'wrong'})),...Object.keys(told).filter(w=>!wrong[w]).map(w=>({w,k:'told'})),...Object.keys(lineBad).filter(l=>!Object.keys({...wrong,...told}).some(w=>lineOf(w)===l)).map(l=>({w:l+'.0',k:'line'}))];
+  const isBad=l=>lineBad[l.id]||l.w.some(w=>wrong[w.id]||told[w.id]);
+  const paint=hold=>{const check=k>=0;
+    R.forEach((l,li)=>{const open=check&&(all||li<=k);l.w.forEach(w=>put(S.W[w.id],check?open?(wrong[w.id]?'wrong':told[w.id]?'told':''):'off':order[w.id]<cue?'':told[w.id]?'told':fl?'off fl':'off',check?open:order[w.id]>=cue&&!told[w.id]));
+      $(`[data-l="${l.id}"]`).classList.toggle('miss',!!(check&&open&&lineBad[l.id]))});
+    if(!check){S.head(title,!lead.length&&!cue?'Say it aloud from the start. Stuck? Tap a blank.':sub);S.sec(letters?[[fl?'Hide the letters':'First letters',()=>{fl=!fl;if(fl)letters.used=true;paint()}]]:[]);S.pri('I said it',()=>{k=0;paint(true)});return}
+    if(all){S.head('Check yourself','Tap any word you missed.');S.sec([]);const e=errs().length;S.pri(e?`Save ${pl(e,'mistake')}`:'No mistakes',()=>done(errs()),hold);return}
+    const l=R[k];S.head('Was this line right?','If you missed a word, tap it.');
+    S.sec([[lineBad[l.id]?'It was right':'Not quite',()=>{if(lineBad[l.id])delete lineBad[l.id];else lineBad[l.id]=1;paint()}],['Show it all',()=>{all=true;paint(true)}]]);
+    S.pri(isBad(l)?'Next line':'Right',()=>{if(++k>=R.length)return done(errs());paint()},hold);
+    const r=$(`[data-l="${l.id}"]`).getBoundingClientRect(),lim=$('.dock').getBoundingClientRect().top-20;if(r.bottom>lim)scrollBy({top:r.bottom-lim+60,behavior:'smooth'});
+  };
+  R.forEach(l=>l.w.forEach(w=>S.W[w.id].onclick=()=>{if(k>=0){if(wrong[w.id])delete wrong[w.id];else wrong[w.id]=1}else told[w.id]=1;paint()}));
+  paint();
+}
+/* one line: read it, empty it, say it */
+function learn({l,prev,bar,title,from=0,done}){
+  const at=ls.get('at',{});let st=at.l===l.id&&at.day===today()&&at.who===L?Math.max(from,at.st):from,told={},wrong={};
+  const T=['Read it aloud twice','Say it, gaps too','Say it from the first letters','Now by heart','Did you get it all?'],
+    U=['Look at the page. Next, some words will lift away.','Say the whole line, with the missing words.','Only the first letters are left.','Stuck? Tap a blank and that word comes back.','Tap any word you missed.'];
+  const note=me().english?`<p class="teitch">${esc(l.teitch)}</p>`:'',S=stage({m:l.m,title:T[st],bar,lead:prev?[prev]:[],R:[l],big:true,note}),els=l.w.map(w=>S.W[w.id]);stag(els);
+  load(l.m);if(st===0&&me().auto)hear(l);
+  const paint=hold=>{if(st>2)hush();
+    ls.set('at',{l:l.id,st:Math.min(st,3),day:today(),who:L});
+    S.head(title&&st===from?title:T[st],U[st]);
+    l.w.forEach((w,i)=>put(els[i],st===1&&i%2?'off':st===2?'off fl':st===3?told[w.id]?'told':'off':st===4?wrong[w.id]?'wrong':told[w.id]?'told':'':'',st===3&&!told[w.id]||st===4));
+    S.sec([...(st<3?[['Hear it',()=>hear(l),'hear']]:[]),...(st===0?[['Slowly',()=>hear(l,{slow:true}),'slow']]:[]),...(st>0&&st<4?[['Put words back',()=>{st--;told={};paint()}]]:[])]);
+    const e=new Set([...Object.keys(told),...Object.keys(wrong)]).size;
+    if(st<4)S.pri('I said it',()=>{st++;if(st===3){told={};wrong={}}paint(true)},hold);
+    else S.pri(e?'Fix it now':'All right',()=>{if(!e)return done();told={};wrong={};st=2;toast('Almost. Once more from the first letters.');paint(true)},hold);
+  };
+  els.forEach((b,i)=>b.onclick=()=>{const id=l.w[i].id;if(st===4){if(wrong[id])delete wrong[id];else wrong[id]=1}else told[id]=1;paint()});
+  paint();
+}
+/* a whole mishnah is learned: the empty page fills again */
+function filled(m,bar,next){
+  const S=stage({m,title:`Mishnah ${nameOf(m)}, start to finish`,sub:'You said all of it by heart. Say it to someone tonight.',bar,R:ofM(m),tag:'span'});
+  const els=Object.values(S.W);stag(els,60,900);$('#pg').classList.add('framed','back');S.pri('Next',next,true);
+}
+
+const backOf=l=>l.n>1?LN[l.m+'.'+(l.n-1)]:l.m>1?ofM(l.m-1).at(-1):null;
+const leave=fn=>()=>ask('Stop here?','Everything you finished is saved. You can pick up at this line later today.','Stop for now','Keep going',fn);
+function endBusy(){hush();busy=false;quit=null;document.body.classList.remove('sess')}
+function session(P){
+  busy=true;try{location.hash='learning'}catch(e){}
+  const steps=[],fresh=new Set(),back=new Set();
+  P.spots.forEach(id=>steps.push({k:'fix',l:LN[id]}));P.rev.forEach(s=>steps.push({k:'rev',m:s.m}));P.chain.forEach(m=>steps.push({k:'chain',m}));
+  P.nw.forEach((l,i)=>{steps.push({k:'new',l});if(!P.nw[i+1]||P.nw[i+1].m!==l.m)steps.push({k:'chain',m:l.m})});
+  let i=0;const go_=()=>{i++;next()};quit=leave(()=>go('today'));
+  /* a line missed in a passage is repaired now, and comes back tomorrow */
+  const after=(errs,ev)=>{const lines=[...new Set(errs.map(x=>lineOf(x.w)))].filter(id=>LN[id]);lines.forEach(x=>back.add(x));
+    const at=i;steps.splice(i+1,0,...lines.slice(0,4).map(id=>({k:'rep',l:LN[id]})));const added=Math.min(4,lines.length),id=add(ev);
+    go_();toast(errs.length?`Saved. ${pl(lines.length,'line')} to fix now.`:'Saved.',()=>{if(!busy)return;add({t:'undo',ids:[id]});steps.splice(at+1,added);lines.forEach(x=>back.delete(x));i=at;next()})};
+  const next=()=>{
+    if(i>=steps.length)return end();
+    const s=steps[i],bar=i/steps.length;
+    if(s.k==='fix')learn({l:s.l,prev:backOf(s.l),bar,title:'Fix this line',from:2,done:()=>{add({t:'fix',l:s.l.id});go_()}});
+    else if(s.k==='rep')learn({l:s.l,prev:backOf(s.l),bar,title:'Let’s fix this line',from:2,done:go_});
+    else if(s.k==='new')learn({l:s.l,prev:backOf(s.l),bar,done:()=>{add({t:'line',l:s.l.id});fresh.add(s.l.id);go_()}});
+    else if(s.k==='full')filled(s.m,bar,go_);
+    else{const D=derive(),R=ofM(s.m).filter(l=>D.M[s.m-1].lines.has(l.id)),whole=R.length===ofM(s.m).length;
+      if(s.k==='rev')recall({ls:R,m:s.m,title:`Mishnah ${nameOf(s.m)} by heart`,sub:whole?'Say it aloud, starting from these words.':'Say it aloud, as far as you learned.',bar,done:errs=>after(errs,{t:'recall',m:s.m,by:'self',errs})});
+      else{if(whole&&steps[i+1]?.k!=='full')steps.splice(i+1,0,{k:'full',m:s.m});
+        const pv=s.m>1?[ofM(s.m-1).at(-1)]:[];recall({ls:R,m:s.m,lead:pv,cue:0,title:'Say it all together',sub:pv.length?'Read the end of the last mishnah, then go on by heart. Stuck? Tap a blank.':'From the start, by heart. Stuck? Tap a blank.',bar,done:errs=>after(errs,{t:'chain',m:s.m,errs})})}}
+  };
+  const end=()=>{endBusy();ls.set('at',{});const D=derive(),lastL=[...fresh].at(-1),m=lastL?LN[lastL].m:(P.rev.at(-1)||{m:1}).m,ready=D.M.filter(s=>s.full&&!s.known).at(-1),nx=LINES.find(l=>!D.M[l.m-1].lines.has(l.id));
+    toastEl.hidden=true;const words=cnt([...fresh].map(id=>LN[id]));
+    main.innerHTML=`<h2>Done for today</h2><p>${words?`${pl(fresh.size,'new line')}, ${words} words.`:'Your review is done.'}${back.size?` ${pl(back.size,'line')} will come back tomorrow for one more try.`:words?' All of it by heart.':''}${nx?'':' You have learned all of Berachos.'}</p>
+    ${leafPage(MI[m-1].p,D,fresh)}${ready?`<p><b>Say mishnah ${nameOf(ready.m)} to someone tonight.</b></p>`:''}
+    <div class="dock"><div class="two"><button class="btn" id="ho">Back to Today</button></div><button class="btn go" id="f">Say it to someone</button></div>`;
+    $('#f').onclick=()=>farher();$('#ho').onclick=()=>go('today');focusH();try{history.replaceState(null,'','#today')}catch(e){}};
+  next();
+}
+
+/* farher */
+function farher(m0){
+  const D=derive(),opts=MI.map((_,i)=>`<option value="${i+1}">${nameOf(i+1)}</option>`).join(''),learned=LINES.filter(l=>D.M[l.m-1].lines.has(l.id)),who=unnamed(me().name)?'':` to ${esc(me().name)}`;
+  const wait=D.M.filter(s=>s.full&&(!s.known||s.again)),old=ls.get('far',null),cont=old&&old.who===L&&old.day===today()?old:null,pk=PACK.perakim.map((_,p)=>D.M.filter(s=>MI[s.m-1].p===p)).findIndex(a=>a.every(s=>s.full)&&a.some(s=>!s.known));
+  document.body.classList.remove('sess');busy=true;quit=()=>go('today');
+  const ch=[];if(cont)ch.push(['Go on with the last farher',()=>run(cont.ids.map(x=>LN[x]),cont.part,cont)]);
+  if(m0)ch.push([`Mishnah ${nameOf(m0)}`,()=>run(ofM(m0))]);
+  wait.filter(s=>s.m!==m0).slice(-2).reverse().forEach(s=>ch.push([`Mishnah ${nameOf(s.m)}${s.again?' again':''}`,()=>run(ofM(s.m))]));
+  if(pk>=0)ch.push([`All of perek ${pk+1}`,()=>run(LINES.filter(l=>MI[l.m-1].p===pk))]);
+  if(learned.length>5)ch.push(['Start anywhere',()=>{const k=Math.floor(Math.random()*(learned.length-4));run(learned.slice(k,k+6),true)}]);
+  main.innerHTML=`<h2>Say it to someone</h2><p class="soft">Hand over the phone. The listener sees the words while you say them by heart.</p>
+  <div style="display:grid;gap:10px;margin:8px 0 14px">${ch.map((c,i)=>`<button class="btn ${i?'':'go'}" data-c="${i}">${c[0]}</button>`).join('')}</div>
+  <h3>Or choose</h3><div class="row"><div><label for="fa">From</label><select id="fa">${opts}</select></div><div><label for="fb">Through</label><select id="fb">${opts}</select></div><button class="btn" id="st" style="align-self:flex-end">Start</button></div>
+  <div class="dock"><button class="btn" id="cx">Cancel</button></div>`;
+  const f=m0||(wait.at(-1)||D.M.find(s=>s.lines.size)||{m:1}).m;$('#fa').value=$('#fb').value=f;$('#fa').onchange=()=>{if(+$('#fb').value<+$('#fa').value)$('#fb').value=$('#fa').value};
+  $$('[data-c]').forEach(b=>b.onclick=ch[+b.dataset.c][1]);$('#cx').onclick=()=>go('today');
+  $('#st').onclick=()=>{const a=+$('#fa').value,b=Math.max(a,+$('#fb').value);run(LINES.filter(l=>l.m>=a&&l.m<=b))};focusH();
+
+  function run(R,part=false,was){
+    const ms=[...new Set(R.map(l=>l.m))],mk=was?.mk||{},hist=was?.hist||[];let tool='wrong',mi=was?.mi||0,stop=was?.stop||'',stopping=false;busy=true;
+    const keep=()=>ls.set('far',{who:L,day:today(),ids:R.map(l=>l.id),part,mk,hist,mi,stop});
+    quit=()=>ask('Stop the farher?','The marks stay here until tonight, so you can go on.','Stop for now','Go on',()=>go('today'));
+    const show=()=>{const m=ms[mi],RR=R.filter(l=>l.m===m),n0=Object.keys(mk).length;
+      const S=stage({m,title:part?'Start anywhere':`Listening${who}`,sub:'',bar:ms.length>1?mi/ms.length:null,R:RR});
+      $('#ss').insertAdjacentHTML('afterend',`<div class="seg" role="group" aria-label="What a tap marks" style="position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2">${[['wrong','Wrong'],['skipped','Skipped'],['told','Told']].map(([k,t])=>`<button class="btn" data-k="${k}" aria-pressed="${k===tool}">${t}</button>`).join('')}</div>`);
+      $$('[data-k]').forEach(b=>b.onclick=()=>{tool=b.dataset.k;$$('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+      const paint=()=>{const n=Object.keys(mk).length,sl=stop&&LN[stop].m===m?LN[stop]:null;
+        $('#ss').textContent=stopping?'Tap the last line that was said.':part?'Read the first line aloud, and let them go on from there.':'Tap each missed word.';
+        RR.forEach(l=>{l.w.forEach(w=>put(S.W[w.id],mk[w.id]||'',true));$(`[data-l="${l.id}"]`).classList.toggle('gone',!!sl&&l.n>sl.n)});
+        $('.stop')?.remove();if(sl)$(`[data-l="${sl.id}"]`).insertAdjacentHTML('afterend','<span class="ln stop" lang="en">They stopped here. Only this much is saved.</span>');
+        S.sec([[sl?'They went on':stopping?'Never mind':'They stopped here',()=>{if(sl)stop='';else stopping=!stopping;keep();paint()}],['Undo',()=>{const h=hist.pop();if(!h)return;if(h[1])mk[h[0]]=h[1];else delete mk[h[0]];keep();paint()}]]);$('#sec').lastChild.disabled=!hist.length;
+        const last=mi===ms.length-1||sl;S.pri(last?n?`Finish: ${pl(n,'mistake')}`:'Finish: no mistakes':'Next mishnah',()=>{if(!last){mi++;keep();show();return}fin()})};
+      RR.forEach(l=>l.w.forEach(w=>S.W[w.id].onclick=()=>{if(stopping){stop=l.id;stopping=false;keep();paint();return}hist.push([w.id,mk[w.id]||'']);if(mk[w.id]===tool)delete mk[w.id];else mk[w.id]=tool;keep();paint()}));
+      paint()};
+    const fin=()=>{const A=derive(),sl=stop?LN[stop]:null,H=R.filter(l=>!sl||l.m<sl.m||l.m===sl.m&&l.n<=sl.n),ok=new Set(H.map(l=>l.id)),errs=Object.entries(mk).filter(([w])=>ok.has(lineOf(w))).map(([w,k])=>({w,k})),ids=[];
+      if(part)ids.push(add({t:'spot',from:R[0].id,errs}));
+      else[...new Set(H.map(l=>l.m))].forEach(m=>{const h=H.filter(l=>l.m===m),e=errs.filter(x=>x.w.startsWith(m+'.'));ids.push(add(h.length===ofM(m).length?{t:'recall',m,by:'farher',errs:e}:{t:'part',m,by:'farher',upto:h.length,errs:e}))});
+      ls.set('far',null);endBusy();const D=derive(),hm=[...new Set(H.map(l=>l.m))],nw=hm.filter(m=>D.M[m-1].known&&!A.M[m-1].known),
+        pkn=PACK.perakim.findIndex((_,p)=>D.M.filter(s=>MI[s.m-1].p===p).every(s=>s.known)&&!A.M.filter(s=>MI[s.m-1].p===p).every(s=>s.known)),allK=D.M.every(s=>s.known);
+      const same=!part&&!nw.length&&hm.some(m=>!D.M[m-1].known&&D.M[m-1].full===today()),names=a=>a.map(nameOf).join(', ');
+      main.innerHTML=`<h2>${pkn>=0?allK?'All of Berachos, by heart':`Perek ${pkn+1}, by heart`:errs.length?'Good work':'Not one mistake'}</h2>
+      <p>${errs.length?`${pl(errs.length,'word')} to work on. The lines come back at the next session. `:part?'Clean from the middle, too. ':''}${nw.length?`Now in ink: ${names(nw)}.`:same?'Say it again on another day, and it goes into ink.':''}</p>
+      ${pkn>=0?`<div class="seal" lang="he" dir="rtl">${allK?'ברכות':PACK.perakim[pkn].name}</div>`:''}
+      ${leafPage(MI[H[0].m-1].p,D,new Set(nw.flatMap(m=>ofM(m).map(l=>l.id))))}
+      <p class="soft small">A mishnah goes into ink when it is said to a person on a later day than it was learned, with no more than one slip.</p>
+      <div class="dock"><div class="two"><button class="btn" id="un">Undo</button></div><button class="btn go" id="h">Back to Today</button></div>`;
+      $('#h').onclick=()=>go('today');$('#un').onclick=()=>{add({t:'undo',ids});run(R,part,{mk,hist,mi,stop})};focusH()};
+    keep();show();
+  }
+}
+
+/* views */
+function setup(){
+  const u=me();let pace=u.pace||25;
+  main.innerHTML=`<h2>Mishnayos, by heart</h2><p>Learn a few lines a day until you can say all of Berachos baal peh.</p>
+  <label for="sn">Who is learning?</label><input id="sn" autocomplete="off" style="width:100%" value="${unnamed(u.name)?'':esc(u.name)}">
+  <fieldset><legend>How much each day?</legend><div class="seg">${PACES.map(([t,n])=>`<button class="btn" data-n="${n}" aria-pressed="${n===pace}">${t}<small>${n} words</small></button>`).join('')}</div></fieldset>
+  <label for="sk">Already known by heart</label><select id="sk" style="width:100%"><option value="0">Nothing yet</option>${MI.map((_,i)=>`<option value="${i+1}">Berachos through ${nameOf(i+1)}</option>`).join('')}</select>
+  <ul style="padding-inline-start:20px;margin:18px 0"><li><b>You</b> say each line aloud as its words lift away.</li><li><b>Someone</b> listens for two minutes when you’re ready: family, a friend or a teacher.</li><li><b>The app</b> brings each mishnah back before you forget it.</li></ul>
+  <div class="dock">${window.SITE&&!SITE.email()?'<button class="btn" id="si">I already have an account</button>':''}<button class="btn go" id="sg">Start with the first line</button></div>`;if($('#si'))$('#si').onclick=signIn;
+  $$('[data-n]').forEach(b=>b.onclick=()=>{pace=+b.dataset.n;$$('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $('#sk').onchange=()=>$('#sg').textContent=+$('#sk').value?'Continue':'Start with the first line';
+  $('#sg').onclick=()=>{Object.assign(u,{name:$('#sn').value.trim()||u.name,pace,setup:true});saveL(u.id);const k=+$('#sk').value;if(k)add({t:'know',to:k});if(k)render();else session(plan())};
+}
+/* sign in with a code sent by email (own website only) */
+const fresh=()=>{history.replaceState(null,'',location.pathname);location.reload()};
+function signIn(){
+  hush();busy=true;quit=()=>{endBusy();render()};let email='';
+  const WHY={wait:'A code was just sent. Give it a minute, then try again.',limit:'Too many codes were asked for. Please try again later.',email:'Please check the email address.',tries:'Too many tries. Please wait a few minutes.',code:'That code did not work. Check it, or send a new one.',offline:'No connection. Check the internet and try again.'};
+  const say=t=>{if($('#sm'))$('#sm').textContent=t},why=e=>say(WHY[e]||'That did not work. Please try again.');
+  const enter=(i,b)=>$(i).onkeydown=e=>{if(e.key==='Enter')$(b).click()};
+  const one=()=>{main.innerHTML=`<h2>Sign in or sign up</h2><p>Enter your email and we’ll send you a code. There is no password.</p>
+    <label for="em">Your email</label><input id="em" type="email" inputmode="email" autocomplete="email" maxlength="200" style="width:100%" value="${esc(email)}"><p id="sm" role="status"></p>
+    <p class="soft small">Your email and progress are kept only to run your account.</p>
+    <div class="dock"><button class="btn" id="nt">Not now</button><button class="btn go" id="sc">Email me a code</button></div>`;
+    focusH();enter('#em','#sc');$('#nt').onclick=()=>quit();
+    $('#sc').onclick=async()=>{email=$('#em').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email)){why('email');$('#em').focus();return}
+      const b=$('#sc');b.disabled=true;say('Sending…');const e=await SITE.code(email);if(!b.isConnected)return;b.disabled=false;if(e&&e!=='wait')return why(e);two()}};
+  const two=()=>{main.innerHTML=`<h2>Check your email</h2><p>We sent a code to <b>${esc(email)}</b>. If it isn’t there in a minute, look in spam.</p>
+    <label for="cd">Code</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="12" style="width:100%;font-size:1.6rem;letter-spacing:5px;text-align:center"><p id="sm" role="status"></p>
+    <div class="dock"><div class="two"><button class="btn" id="ag">Send a new code</button><button class="btn" id="ot">Change email</button></div><button class="btn go" id="sv">Sign in</button></div>`;
+    $('#cd').focus();enter('#cd','#sv');$('#ot').onclick=one;
+    $('#ag').onclick=async()=>{say('Sending…');const e=await SITE.code(email);e?why(e):say('A new code is on its way.')};
+    $('#sv').onclick=async()=>{const c=$('#cd').value.replace(/\D/g,'');if(c.length<6)return say('Type the whole code from the email.');
+      const b=$('#sv');b.disabled=true;say('Checking…');const e=await SITE.verify(email,c);if(e){if(b.isConnected){b.disabled=false;why(e)}return}fresh()}};
+  one();
+}
+function vToday(){
+  if(!me().setup&&!E.length)return setup();
+  const D=derive(),P=plan(D),u=me(),nx=LINES.find(l=>!D.M[l.m-1].lines.has(l.id)),cur=P.nw[0]?.m||P.rev[0]?.m||nx?.m||1,lastDay=D.V.filter(e=>e.day<today()).at(-1)?.day,away=lastDay?gap(lastDay,today()):0;
+  const ready=D.M.filter(s=>s.full&&(!s.known||s.again)).at(-1),started=ls.get('at',{}).day===today()&&ls.get('at',{}).who===L;
+  const items=[P.spots.length&&`Fix ${pl(P.spots.length,'line')}`,P.rev.length&&(P.rev.length===1?`Say mishnah ${nameOf(P.rev[0].m)} by heart`:`Say ${P.rev.length} mishnayos by heart`),P.nw.length&&`Learn ${pl(P.nw.length,'new line')}`,(P.nw.length||P.chain.length)&&'Say it all together'].filter(Boolean);
+  const g=u.goal,gl=g&&g.by>=today()&&LINES.some(l=>MI[l.m-1].p<=g.p&&!D.M[l.m-1].lines.has(l.id));
+  main.innerHTML=`${!unnamed(u.name)?`<p class="soft" style="margin:4px 0 -6px">Shalom, ${esc(u.name)}</p>`:''}<h2>${P.any?`Today: about ${pl(P.mins,'minute')}`:'Done for today'}</h2>
+  ${P.any&&away>3?'<p>Good to have you back. Start with a few minutes, and the rest can wait for tomorrow.</p>':''}${gl?`<p class="soft">Goal: perek ${g.p+1} by ${parse(g.by).toLocaleDateString('en-US',{month:'long',day:'numeric'})}</p>`:''}
+  <div class="split"><div>${leafPage(MI[cur-1].p,D)}</div>
+  <div class="b">${P.any?`<ol class="plan">${items.map(x=>`<li>${x}</li>`).join('')}</ol>`:`<p>${ready?`<b>Say mishnah ${nameOf(ready.m)} to someone tonight.</b>`:nx?'Come back tomorrow for the next lines.':'Berachos is yours. Come back tomorrow.'}</p>`}${P.fri&&nx?'<p class="soft">Fridays are for review only.</p>':''}${window.SITE&&!SITE.email()?'<p class="soft">Your progress is only on this device. <button class="link" id="si">Sign in to save it</button></p>':''}</div></div>
+  <div class="dock"><div class="two">${P.any||nx&&!P.fri?`<button class="btn" id="${P.any?'fr':'more'}">${P.any?'Say it to someone':'One more line'}</button>`:''}${P.any&&away>3&&P.mins>4?'<button class="btn" id="few">Start small</button>':''}</div>${P.any?`<button class="btn go" id="go">${started?'Go on':'Start'}</button>`:'<button class="btn go" id="fr">Say it to someone</button>'}</div>`;
+  if($('#si'))$('#si').onclick=signIn;if($('#go'))$('#go').onclick=()=>session(plan());if($('#few'))$('#few').onclick=()=>{const p=plan();session({...p,spots:p.spots.slice(0,2),rev:p.rev.slice(0,2),nw:p.nw.slice(0,1),chain:[]})};$('#fr').onclick=()=>farher();if($('#more'))$('#more').onclick=()=>session(plan(derive(),true));
+}
+let open_=0,perek=-1;
+function vMish(){
+  const D=derive(),nl=D.M.reduce((n,s)=>n+s.lines.size,0),nk=D.M.reduce((n,s)=>n+(s.known?ofM(s.m).length:0),0);
+  if(perek<0){main.innerHTML=`<h2>Your Berachos</h2><p class="soft">${nl} of ${LINES.length} lines learned, ${nk} in ink. Tap a perek to open it.</p>
+    <div class="sefer">${PACK.perakim.map((p,i)=>`<button data-p="${i}" aria-label="Open perek ${i+1}"><strong lang="he">${p.name}</strong>${leaf(i,D,undefined,true)}</button>`).join('')}</div>
+    <p class="soft small">Solid ink means it was said to a person.</p>`;
+    $$('[data-p]').forEach(b=>b.onclick=()=>{perek=+b.dataset.p;const a=D.M.filter(s=>MI[s.m-1].p===perek);open_=(a.find(s=>!s.full)||a[0]).m;vMish();focusH()});return}
+  const lab=s=>s.known?'In ink':s.full?'Learned':s.lines.size?`${s.lines.size} of ${ofM(s.m).length}`:'New',s=D.M[open_-1];
+  main.innerHTML=`<div><button class="link" id="bk">All of Berachos</button></div><h2 style="margin-top:0">Perek ${perek+1}</h2>
+  <div class="cells">${D.M.filter(x=>MI[x.m-1].p===perek).map(x=>`<button class="${x.known?'known':x.lines.size?'learning':''}" data-m="${x.m}" aria-pressed="${x.m===open_}"><b lang="he">${NUM[MI[x.m-1].n-1]}</b><span>${lab(x)}</span></button>`).join('')}</div>
+  <div class="page">${top_(open_)}<div class="he" lang="he">${linesHTML(ofM(open_),'span',w=>D.miss[w.id]>1?'weak':'')}</div>${ofM(open_).some(l=>l.w.some(w=>D.miss[w.id]>1))?'<p class="teitch small">Underlined words were missed more than once.</p>':''}</div><p class="soft small" style="margin-top:0">Tap a line to hear it from there.</p>
+  <div class="dock"><div class="two"><button class="btn" id="he_">Hear it</button><button class="btn" id="fr">Say it to someone</button></div><button class="btn go" id="sy">Say it by heart</button></div>`;
+  load(open_);const from=n=>{const m=open_,b=$('#he_');b.textContent='Stop';b.onclick=hush;
+    play(m,n,ofM(m).length,{at:k=>{$$('.ln').forEach(x=>x.classList.toggle('now_',x.dataset.l===m+'.'+k));const q=$('.now_').getBoundingClientRect();if(q.bottom>innerHeight-170||q.top<0)$('.now_').scrollIntoView({block:'center',behavior:'smooth'})},end:all=>{if(view!=='mishnayos'||busy||open_!==m)return;$$('.now_').forEach(x=>x.classList.remove('now_'));
+      if(all&&MI[m]?.p===perek){open_=m+1;vMish();$('#he_').from(1)}else{$('#he_').textContent='Hear it';$('#he_').onclick=()=>from(1)}}})};
+  $('#he_').onclick=()=>from(1);$('#he_').from=from;$$('.ln').forEach(x=>x.onclick=()=>from(LN[x.dataset.l].n));
+  $('#bk').onclick=()=>{hush();perek=-1;vMish();focusH()};$$('.cells button').forEach(b=>b.onclick=()=>{hush();open_=+b.dataset.m;vMish()});
+  $('#sy').onclick=()=>{hush();busy=true;quit=()=>{endBusy();vMish()};const letters={};recall({letters,ls:ofM(open_),m:open_,title:`Mishnah ${nameOf(open_)} by heart`,sub:'Say it aloud, starting from these words.',done:errs=>{if(letters.used){endBusy();vMish();return toast('Good practice. Say it without the letters to have it count.')}const id=add({t:s.full?'recall':'chain',m:open_,by:'self',errs});endBusy();vMish();toast(errs.length?'Saved. Those lines come back tomorrow.':'All right. Saved.',()=>{add({t:'undo',ids:[id]});if(!busy)render()})}})};
+  $('#fr').onclick=()=>farher(open_);
+}
+const pickWho=()=>shown().length>1?`<select id="who" aria-label="Learner">${shown().map(x=>`<option value="${esc(x.id)}">${esc(nameOr(x.name))}</option>`).join('')}</select>`:'';
+const switchTo=id=>{L=id;ls.set('who',L);perek=-1;loadLocal();pull();applySize()};
+const bindWho=()=>{if($('#who')){$('#who').value=L;$('#who').onchange=e=>{switchTo(e.target.value);render()}}};
+const WORDS=Object.fromEntries(LINES.flatMap(l=>l.w).map(w=>[w.id,w])),shortDay=d=>parse(d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+function vProgress(){
+  const D=derive(),u=me(),wk=plus(today(),-6),days=new Set(D.V.filter(e=>e.day>=wk).map(e=>e.day)).size,lf=D.V.filter(e=>e.by==='farher').at(-1);
+  const weak=Object.entries(D.miss).filter(([id])=>WORDS[id]).sort((a,b)=>b[1]-a[1]).slice(0,8),wait=D.M.filter(s=>s.full&&(!s.known||s.again)).at(-1);
+  const nLines=D.M.reduce((n,s)=>n+s.lines.size,0),ink=D.M.reduce((n,s)=>n+(s.known?ofM(s.m).length:0),0),tm=plus(today(),1),nd=D.M.filter(s=>s.full&&s.due===tm).length;
+  main.innerHTML=`<div class="row" style="justify-content:space-between"><h2>${unnamed(u.name)?'Progress':esc(u.name)}</h2>${pickWho()}</div>
+  <div class="fig"><div><b>${nLines}</b>lines learned of ${LINES.length}</div><div><b>${ink}</b>lines said to a person</div><div><b>${days}</b>${days===1?'day':'days'} learned this week</div></div>
+  <div class="page"><h3 style="margin-top:0">${wait?`Mishnah ${nameOf(wait.m)} is ready to be heard`:'Nothing to hear yet'}</h3><p>${wait?`${wait.again?'It has slipped since it was last heard.':'It has been learned, but not yet said to anyone.'} It takes about two minutes.`:D.M.some(s=>s.full)?'Every finished mishnah has been heard.':nLines?'The first mishnah is still being learned.':'Learning hasn’t started yet.'}${lf?` Last heard: ${shortDay(lf.day)}.`:''}</p>${wait?'<button class="btn go" id="li">Listen now</button>':''}</div>
+  ${weak.length?`<h3>Words missed most</h3><p class="soft">Tap a word to practice its line.</p><div class="page"><div class="he" lang="he">${weak.map(([id,n])=>`<button class="gapw" data-g="${id}">${esc(word(WORDS[id]).replace(/[.,]/g,''))} <span dir="ltr" style="font:1rem Assistant;color:var(--mute)">×${n}</span></button>`).join(' ')}</div></div>`:''}
+  ${nd?`<p>Coming back tomorrow for review: ${nd===1?'one mishnah':nd+' mishnayos'}.</p>`:''}`;
+  bindWho();if($('#li'))$('#li').onclick=()=>farher(wait.m);
+  $$('[data-g]').forEach(b=>b.onclick=()=>{const l=LN[lineOf(b.dataset.g)];busy=true;quit=()=>go('progress');learn({l,prev:backOf(l),bar:null,title:'Fix this line',from:0,done:()=>{const id=add({t:'fix',l:l.id});ls.set('at',{});go('progress');toast('All right. Saved.',()=>{add({t:'undo',ids:[id]});if(!busy)render()})}})});
+}
+const opened=new Set();
+function vOptions(){
+  const D=derive(),u=me(),nm=esc(nameOr(u.name)),gp=goalPace(D),pace=+u.pace||25,cue=u.cue??2,look=ls.get('look',''),still=ls.get('still',false),left=cnt(LINES.filter(l=>!D.M[l.m-1].lines.has(l.id)));
+  const seg=(k,list,v,label)=>`<fieldset><legend>${label}</legend><div class="seg" data-k="${k}">${list.map(([t,x])=>`<button class="btn" data-x='${JSON.stringify(x)}' aria-pressed="${x===v}">${t}</button>`).join('')}</div></fieldset>`;
+  const box=(k,v,t)=>`<label class="ck"><input type="checkbox" data-c="${k}"${v?' checked':''}><span>${t}</span></label>`;
+  const sec=(k,t,v,h)=>`<details class="set" data-o="${k}"${opened.has(k)?' open':''}><summary>${t}<span>${v}</span></summary><div>${h}</div></details>`;
+  const eta=n=>{const d=Math.ceil(left/n*(u.fri?1:7/6));return left?`At ${n} words a day, the rest of Berachos takes about ${d<14?pl(d,'day'):d<70?pl(Math.round(d/7),'week'):pl(Math.round(d/30.4),'month')}. Heavy review days can add to that.`:'All of Berachos is learned.'};
+  main.innerHTML=`<h2>Settings</h2><p class="soft" style="margin-bottom:14px">Everything saves as you change it.</p>
+  ${sec('who','Learner',nm,`${shown().length>1?`<label for="who">Now learning</label>${pickWho()}`:''}<label for="nm">Name</label><input id="nm" autocomplete="off" style="width:100%" value="${unnamed(u.name)?'':nm}">
+    <div class="row" style="margin-top:14px"><button class="btn" id="al">Add a learner</button>${shown().length>1?`<button class="link" id="rl">Remove ${nm}</button>`:''}</div>`)}
+  ${sec('plan','Daily plan',gp?`By ${shortDay(u.goal.by)}`:`${pace} words`,`<label for="pc">New words each day: <b id="pn">${gp?Math.min(60,Math.max(8,gp)):pace}</b></label><input type="range" id="pc" min="5" max="60" step="5" value="${gp?Math.min(60,gp):pace}"><p class="soft" id="et">${gp?'The goal date sets this. Moving the slider removes the goal.':eta(pace)}</p>
+    <h3>Or finish by a date</h3><div class="row"><select id="gp" aria-label="Learn through">${PACK.perakim.map((_,i)=>`<option value="${i}">Through perek ${i+1}</option>`).join('')}</select><input type="date" id="gd" aria-label="By this date" min="${plus(today(),1)}" value="${u.goal?.by||''}"><button class="btn" id="gs">Set goal</button>${u.goal?'<button class="link" id="gx">Remove goal</button>':''}</div>
+    ${u.goal?`<p>${gp>60?`That needs ${gp} new words a day, which is too much. The app will give 60. A later date would be easier.`:gp?`That is about ${Math.max(8,gp)} new words a day. The app sets the daily amount to match.`:u.goal.by<today()?'That date has passed. Pick a new one.':'You have reached it.'}</p>`:''}
+    ${seg('fri',[['Review only',false],['New words too',true]],u.fri===true,'Fridays')}`)}
+  ${sec('start','Starting point',D.M.some(s=>s.lines.size)?pl(D.M.reduce((n,s)=>n+s.lines.size,0),'line'):'The beginning',`<label for="kn">Already known by heart</label><div class="row"><select id="kn" style="flex:1">${MI.map((_,i)=>`<option value="${i+1}">Berachos through ${nameOf(i+1)}</option>`).join('')}</select><button class="btn" id="kb">Mark as known</button></div><p class="soft" style="margin-top:8px">These come back for review a few at a time.</p>
+    <button class="link" id="rs">Start Berachos over</button>`)}
+  ${sec('sound','Sound',VOICES.find(x=>x[1]===vo())[0]+(u.slow?', slower':''),`${seg('voice',VOICES.map(([t,x,h])=>[`${t}<small>${h}</small>`,x]),vo(),'Reading voice')}${seg('slow',[['Regular',false],['Slower',true]],u.slow===true,'Reading speed')}${box('auto',u.auto,'Play each new line when it opens')}<button class="btn" id="tr" style="margin-top:12px">Hear a line</button>`)}
+  ${sec('page','Page',[u.size>1?u.size>1.2?'Largest':'Large':'Regular',u.english?'English on':''].filter(Boolean).join(', '),`${seg('size',[['Regular',1],['Large',1.15],['Largest',1.3]],u.size||1,'Hebrew size')}<div class="page"><div class="he big" lang="he" style="text-align:center">${linesHTML([LINES[0]])}</div>${u.english?`<p class="teitch">${esc(LINES[0].teitch)}</p>`:''}</div>
+    ${box('english',u.english,'Show an English translation with each new line')}
+    ${seg('cue',[['First two words',2],['Nothing',0]],cue,'When you say a mishnah by heart, show')}
+    ${seg('look',[['Automatic',''],['Light','light'],['Dark','dark']],look,'Colors on this device')}
+    ${box('still',still,'Less movement on this device')}`)}
+  ${window.SITE?sec('acct','Account',SITE.email()?'Signed in':'Not signed in',SITE.email()?`<p>Signed in as <b>${esc(SITE.email())}</b>.</p><button class="btn" id="so">Sign out</button>`:'<p>Sign in to keep your progress safe and use it on other devices.</p><button class="btn go" id="si">Sign in or sign up</button>'):''}
+  ${sec('about','About','',`<p>The lines are the app’s own and follow the sense. A printed sefer breaks its lines differently.</p><p>${window.SITE?SITE.email()?'Progress is saved to your account and on this device.':'Progress is saved on this device only. Sign in to keep it safe and use it on other devices.':db?'Progress is saved to your Claude account and on this device.':'Progress is saved on this device only.'}</p><p>The reading voices are made by a computer.</p>`)}
+  <div style="height:28px"></div>`;
+  const again=()=>{const y=scrollY,f=document.activeElement,k=f?.id?'#'+f.id:f?.dataset.x!==undefined?`[data-k="${f.parentElement.dataset.k}"] [data-x='${f.dataset.x}']`:f?.dataset.c?`[data-c="${f.dataset.c}"]`:'';vOptions();scrollTo(0,y);if(k)$(k)?.focus({preventScroll:true})};
+  const set=o=>{Object.assign(me(),o);saveL();applySize();again()};
+  $$('.set').forEach(d=>d.ontoggle=()=>{d.open?opened.add(d.dataset.o):opened.delete(d.dataset.o);});
+  $$('.seg[data-k] button').forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.k,v=JSON.parse(b.dataset.x);if(k==='look'){ls.set('look',v);applySize();again()}else{set({[k]:v});if(k==='voice'||k==='slow')hear(LINES[0])}});
+  $$('[data-c]').forEach(b=>b.onchange=()=>{const k=b.dataset.c;if(k==='still'){ls.set('still',b.checked);applySize()}else set({[k]:b.checked})});
+  bindWho();$('#nm').onchange=()=>{const n=$('#nm').value.trim();set({name:n||'Learner'});toast('Name saved.')};
+  $('#al').onclick=()=>{const id='l'+Date.now().toString(36);learners.push({id,name:'Learner',pace:25});saveL(id);switchTo(id);go('today')};
+  if($('#rl'))$('#rl').onclick=()=>ask(`Remove ${nameOr(u.name)}?`,'The name leaves this list. Nothing is deleted from the saved progress.','Remove','Keep',()=>{u.removed=true;saveL(u.id);switchTo(shown()[0].id);vOptions()});
+  $('#pc').oninput=e=>{$('#pn').textContent=e.target.value;$('#et').textContent=eta(+e.target.value)};$('#pc').onchange=e=>set({pace:+e.target.value,goal:null});
+  $('#gp').value=u.goal?.p??(MI[(LINES.find(l=>!D.M[l.m-1].lines.has(l.id))||LINES[0]).m-1].p);
+  $('#gs').onclick=()=>{const by=$('#gd').value;if(!by||by<=today())return toast('Choose a date after today.');set({goal:{p:+$('#gp').value,by}})};if($('#gx'))$('#gx').onclick=()=>set({goal:null});
+  const undoable=(ev,t)=>{const id=add(ev);ls.set('at',{});ls.set('far',null);again();toast(t,()=>{add({t:'undo',ids:[id]});if(!busy)render()})};
+  $('#kb').onclick=()=>undoable({t:'know',to:+$('#kn').value},'Marked as known.');
+  $('#rs').onclick=()=>ask('Start Berachos over?',`${nameOr(u.name)} goes back to the first line. The settings stay.`,'Start over','Keep my progress',()=>undoable({t:'reset'},'Started over.'));
+  $('#tr').onclick=()=>hear(LINES[0]);load(1);if($('#si'))$('#si').onclick=signIn;
+  if($('#so'))$('#so').onclick=async()=>{await flush();const n=Q.length+ls.get('ldirty',[]).length;ask('Sign out?',n?'Some progress on this device has not reached your account yet, and signing out would lose it. Check the internet connection first.':'Your progress stays in your account. It is taken off this device until you sign in again.','Sign out','Stay signed in',async()=>{await SITE.out();fresh()})};
+}
+const base=document.documentElement.dataset.theme,applySize=()=>{const h=document.documentElement,t=ls.get('look','');h.style.setProperty('--z',me().size||1);if(t)h.dataset.theme=t;else if(base)h.dataset.theme=base;else delete h.dataset.theme;document.body.classList.toggle('still',ls.get('still',false))};applySize();
+
+const VIEWS=['today','mishnayos','progress','options'];let view='today',seen=today();
+function render(){seen=today();document.body.classList.remove('sess');document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));({today:vToday,mishnayos:vMish,progress:vProgress,options:vOptions})[view]()}
+function go(v){if(v==='parent')v='progress';endBusy();if(v==='mishnayos'&&view===v)perek=-1;view=v;render();if(location.hash.slice(1)!==v)try{location.hash=v}catch(e){}focusH()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+const fromHash=()=>{const h=location.hash.slice(1);return h==='parent'?'progress':VIEWS.includes(h)?h:null};
+addEventListener('hashchange',()=>{const h=fromHash();if(busy&&quit&&h){try{location.hash='learning'}catch(e){}quit();return}if(!busy&&(h||'today')!==view)go(h||'today')});
+/* a page left open moves on to the new day */
+const wake=()=>{if(!busy&&!document.hidden&&seen!==today()){render()}};addEventListener('visibilitychange',wake);addEventListener('focus',wake);setInterval(wake,60000);
+view=fromHash()||'today';
+window.claude?.hot?.snapshot?.(()=>({view}));
+const start=d=>{if(d?.view&&VIEWS.includes(d.view))view=d.view;render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>
