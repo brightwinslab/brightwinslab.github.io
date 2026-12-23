@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lend your voice · Tanya by Heart</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e1733">
+<meta name="description" content="Read 8 short lines of Tanya in your own havarah. It takes about 3 minutes.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Ner Tamid Labs">
+<meta property="og:title" content="Lend your voice to Tanya by Heart"><meta property="og:description" content="Read 8 short lines of Tanya in your own havarah. It takes about 3 minutes.">
+<meta property="og:image" content="https://brightwinslab.com/tanya-voice/share.jpg"><meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Read 8 short lines of Tanya in your own havarah.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../t-186172b9fd/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+/* The Tanya app's night sky and gold. One line of Tanya at a time, one lamp lit for each line read. */
+:root{color-scheme:dark;--navy:#0e1733;--deep:#0b1229;--card:#16214a;--line:#31407a;--ink:#f1f2f9;--mute:#b3b9d3;--gold:#ffd768;--btn:#2a1d00;--red:#e2495c;--bad:#ffb4a8}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--deep);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{max-width:620px;margin:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+section{flex:1;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+h1{font:800 clamp(26px,7.5vw,36px)/1.15 Rubik,sans-serif;margin:10px 0 10px;text-wrap:balance}
+h2{font-size:19px;margin:26px 0 8px}
+p{margin:0 0 12px}.mute{color:var(--mute)}.small{font-size:15px}
+.brand{color:var(--gold);font-weight:700;font-size:15px}
+label{display:block;font-weight:500;margin:16px 0 6px}
+input,select{width:100%;font:inherit;padding:12px;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+button{font:inherit;font-weight:700;min-height:54px;padding:8px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:is(button,input,select,a):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pri{background:linear-gradient(180deg,#f2c95e,#d9a23a);border-color:#c99231;color:var(--btn)}
+.wide{width:100%}
+.notice{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:18px 0;font-size:15px;color:var(--mute)}
+.err{color:var(--bad);min-height:1.5em;margin:8px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;color:var(--mute)}
+.lamps{display:flex;gap:7px;margin:12px 0 0}
+.lamps i{flex:1;height:8px;border-radius:5px;background:#26315a;transition:background .3s}
+.lamps i.on{background:var(--gold)}.lamps i.now{background:#26315a;box-shadow:0 0 0 2px var(--gold)}
+.he{font-family:"Frank Ruhl Libre",serif;direction:rtl;text-align:center;font-weight:700;font-size:clamp(31px,9vw,46px);line-height:1.6;text-wrap:balance;margin:auto 0;padding:18px 0}
+.level{height:10px;border-radius:6px;background:#26315a;overflow:hidden}
+.level i{display:block;height:100%;width:0;background:#7fd6a2}
+.state{min-height:3.1em;margin:10px 0;text-align:center}.state.bad{color:var(--bad)}
+.acts{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#rec{grid-column:1/-1;min-height:68px;font-size:20px;background:var(--red);border-color:var(--red);color:#fff}
+#rec.on{background:#fff;color:#9d1f33;border-color:#fff}
+#rec.again{background:var(--card);border-color:var(--line);color:var(--ink);min-height:54px;font-size:17px}
+.foot{margin-top:22px;font-size:13px;color:var(--mute)}
+.link{background:none;border:0;min-height:44px;padding:6px 0;font-weight:500;color:var(--mute);text-decoration:underline;text-align:start}
+.person{border-top:1px solid var(--line);padding:14px 0}.person .r{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.person button{min-height:44px;font-weight:500;padding:6px 14px}
+.take{border-top:1px solid var(--line);padding:12px 0}.take .he{font-size:23px;text-align:right;padding:0;margin:0 0 6px}.take audio{width:100%}
+.take .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}.take button[aria-pressed=true]{background:var(--gold);color:var(--btn)}
+</style>
+</head>
+<body><main>
+<section id="v-load"><p class="mute">Loading…</p></section>
+
+<section id="v-bad" hidden>
+ <h1>This link isn't working</h1>
+ <p id="badT"></p><button id="retry" class="pri">Try again</button>
+</section>
+
+<section id="v-join" hidden>
+ <div class="brand">Lamplighter · Tanya by Heart</div>
+ <h1>Read 8 short lines of Tanya</h1>
+ <p>Our free app listens while people say Tanya by heart, but it was taught Israeli Hebrew. Your voice will help teach it Ashkenazic. It takes about 3 minutes.</p>
+ <form id="f" novalidate>
+  <label for="nm">Your name</label><input id="nm" autocomplete="name" maxlength="60">
+  <label for="so">How do you say Hebrew when you learn?</label>
+  <select id="so"><option value="">Choose…</option><option>Chabad / Lubavitch</option><option>Litvish / Yeshivish</option><option>Chassidish (Polish, Hungarian, Galician)</option><option>Other Ashkenazic</option><option>Israeli or Sephardic</option><option>A mix, or not sure</option></select>
+  <div class="notice"><b>Your recordings</b> are kept privately and used to teach the app to understand Hebrew. They won't be played in the app or used to make an imitation of your voice. To have them deleted, ask the person who sent you this link. If you're under 18, please ask a parent first.</div>
+  <p class="err" id="fe" role="alert"></p>
+  <button class="pri wide" id="go">I agree, start</button>
+ </form>
+</section>
+
+<section id="v-read" hidden>
+ <div class="top"><span id="cnt"></span><span id="sv" role="status"></span></div>
+ <div class="lamps" id="lamps" aria-hidden="true"></div>
+ <div class="he" id="line" lang="he"></div>
+ <div class="level" aria-hidden="true"><i id="lv"></i></div>
+ <p class="state" id="st" role="status"></p>
+ <div class="acts"><button id="rec">● Record</button><button id="play" hidden>▶ Listen</button><button id="next" class="pri" hidden>Save and next</button></div>
+ <button class="link" id="skip">Skip this line</button>
+</section>
+
+<section id="v-done" hidden>
+ <div class="brand">Lamplighter · Tanya by Heart</div>
+ <h1>Yasher koach!</h1>
+ <p id="dt"></p><p class="mute" id="ds" role="status"></p>
+ <button class="pri wide" id="share">Send this to a friend</button>
+ <button class="wide" id="more" style="margin-top:10px">Read 8 more</button>
+ <button class="link" id="other">Someone else wants to read on this phone</button>
+</section>
+
+<section id="v-admin" hidden>
+ <h1>Recordings</h1><p class="mute" id="at"></p><div id="ap"></div>
+</section>
+<p class="foot" id="foot" hidden>Ner Tamid Labs. Tanya text © Kehot Publication Society, by way of Sefaria.</p>
+</main>
+<script>
+{
+const FN='https://mwoiwjtxasuaukducaxo.supabase.co/functions/v1/tanya-voices',RATE=16000,MAXS=45,KEY='tanya-voice-me';
+const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const raw=decodeURIComponent(location.hash.slice(1)),ADMIN=raw.startsWith('admin-'),CODE=ADMIN?raw.slice(6):raw;
+const mem={get(){try{return localStorage.getItem(KEY)}catch(e){return null}},set(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}};
+const show=v=>{for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-'+v;$('foot').hidden=v==='load'||v==='admin';scrollTo(0,0)};
+async function call(body){
+  let r;try{r=await fetch(FN,{method:'POST',...(body instanceof FormData?{body}:{headers:{'Content-Type':'application/json'},body:JSON.stringify({code:CODE,...body})})})}
+  catch(e){throw Object.assign(new Error('Could not connect. Please check your internet and try again.'),{again:true})}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Something went wrong. Please try again.'),{again:r.status>=500});return j}
+
+/* ---------- who is reading, and which lines ---------- */
+let me=null,lines=[],at=0,total=8,saved=0; // saved: this person's lines from earlier visits
+function take(j){me=j.speaker;lines=j.lines;saved=j.done;at=0;total=lines.length}
+async function start(){
+  show('load');
+  if(!CODE){$('badT').textContent='Please ask the person who sent it for a new one.';$('retry').hidden=true;return show('bad')}
+  try{
+    if(ADMIN)return await admin();
+    const j=await call({action:'start',speaker:mem.get()});
+    if(!j.speaker){mem.set(null);return show('join')}
+    take(j);if(!lines.length||saved&&saved%8===0)return done();
+    line();show('read');
+  }catch(e){$('badT').textContent=e.message;$('retry').hidden=!e.again;show('bad')}
+}
+$('retry').onclick=start;
+$('f').onsubmit=async e=>{e.preventDefault();const name=$('nm').value.trim(),sound=$('so').value;
+  $('fe').textContent=!name?'Please enter your name.':!sound?'Please choose how you say Hebrew.':'';if(!name||!sound)return;
+  $('go').disabled=true;
+  try{await openMic()}catch(err){$('fe').textContent=micText(err);$('go').disabled=false;return}
+  try{const j=await call({action:'register',name,sound});mem.set(j.speaker.id);take(j);line();show('read')}catch(err){$('fe').textContent=err.message}
+  $('go').disabled=false};
+
+/* ---------- microphone ---------- */
+const micText=e=>!navigator.mediaDevices?'This browser can\'t record. Please open the link in Chrome or Safari.':e&&e.name==='NotFoundError'?'No microphone was found.':'The microphone is blocked. Please allow it for this page in your browser\'s settings, then try again.';
+let ctx=null,stream=null,node=null,on=false,chunks=[],lead=[],n=0,clip=null,player=null,timer=0;
+async function openMic(){
+  if(ctx&&stream&&stream.getAudioTracks()[0].readyState==='live'){await ctx.resume();return}
+  if(!navigator.mediaDevices)throw new Error('none');
+  stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+  if(ctx)ctx.close().catch(()=>{});
+  ctx=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();
+  const url=URL.createObjectURL(new Blob(["registerProcessor('cap',class extends AudioWorkletProcessor{process(i){const c=i[0][0];if(c)this.port.postMessage(c.slice());return true}})"],{type:'text/javascript'}));
+  await ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);
+  node=new AudioWorkletNode(ctx,'cap');const quiet=ctx.createGain();quiet.gain.value=0;
+  ctx.createMediaStreamSource(stream).connect(node).connect(quiet).connect(ctx.destination);
+  lead=[];let top=0,seen=0;
+  node.port.onmessage=e=>{const c=e.data;let p=0;for(const x of c)p=Math.max(p,Math.abs(x));top=Math.max(p,top*.96);
+    if((seen+=c.length)>ctx.sampleRate/25){seen=0;$('lv').style.width=Math.max(0,Math.min(100,(db(top)+55)*2))+'%'}
+    if(on){chunks.push(c);n+=c.length}else{lead.push(c);if(lead.length*c.length>ctx.sampleRate*.3)lead.shift()}}; // the 0.3 s before the tap is kept, so the first sound isn't cut
+}
+const db=x=>x>0?Math.max(-120,20*Math.log10(x)):-120;
+function measure(x,rate){let p=0;for(const v of x)p=Math.max(p,Math.abs(v));const f=Math.round(rate*.02),q=[];
+  for(let i=0;i+f<=x.length;i+=f){let s=0;for(let j=i;j<i+f;j++)s+=x[j]*x[j];q.push(Math.sqrt(s/f))}q.sort((a,b)=>a-b);
+  return{ms:Math.round(x.length/rate*1000),peak:db(p),noise:db(q[Math.floor(q.length*.1)]||0)}}
+async function wav(x,from){
+  const o=new OfflineAudioContext(1,Math.ceil(x.length*RATE/from),RATE),b=o.createBuffer(1,x.length,from);b.copyToChannel(x,0);
+  const s=o.createBufferSource();s.buffer=b;s.connect(o.destination);s.start();const y=(await o.startRendering()).getChannelData(0);
+  const d=new DataView(new ArrayBuffer(44+y.length*2)),w=(p,t)=>{for(let i=0;i<t.length;i++)d.setUint8(p+i,t.charCodeAt(i))};
+  w(0,'RIFF');d.setUint32(4,36+y.length*2,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,RATE,true);d.setUint32(28,RATE*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,y.length*2,true);
+  for(let i=0;i<y.length;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,y[i]))*32767,true);
+  return new Blob([d.buffer],{type:'audio/wav'})}
+
+/* ---------- reading ---------- */
+const say=(t,bad)=>{$('st').textContent=t;$('st').classList.toggle('bad',!!bad)};
+function hush(){if(player){player.pause();URL.revokeObjectURL(player.src);player=null}$('play').textContent='▶ Listen'}
+function line(){
+  hush();clip=null;$('line').textContent=lines[at].words;$('cnt').textContent='Line '+(at+1)+' of '+total;
+  $('lamps').innerHTML=lines.map((l,i)=>'<i class="'+(l.ok?'on':i===at?'now':'')+'"></i>').join('');
+  $('rec').className='';$('rec').textContent='● Record';$('rec').disabled=false;$('play').hidden=$('next').hidden=true;$('skip').disabled=false;
+  say(at?'':'Tap Record, read the line the way you learn it, then tap Stop.')}
+$('rec').onclick=async()=>{
+  const b=$('rec');if(on)return stop();
+  hush();b.disabled=true;
+  try{await openMic()}catch(e){b.disabled=false;return say(micText(e),true)}
+  b.disabled=false;clip=null;chunks=lead.slice();n=chunks.reduce((s,c)=>s+c.length,0);on=true;
+  b.className='on';b.textContent='■ Stop';$('play').hidden=$('next').hidden=true;$('skip').disabled=true;say('Listening… tap Stop when you finish the line.');
+  timer=setTimeout(()=>on&&stop(),MAXS*1000)};
+async function stop(){
+  clearTimeout(timer);$('rec').disabled=true;await wait(250);on=false;
+  const x=new Float32Array(n);let o=0;for(const c of chunks){x.set(c,o);o+=c.length}chunks=[];
+  const m=measure(x,ctx.sampleRate),b=$('rec');b.disabled=false;b.className='again';b.textContent='● Record again';$('skip').disabled=false;
+  if(m.ms<1200)return say('That was very short. Please record the whole line again.',true);
+  if(m.peak<-38)return say('Nothing was heard. Please move closer to the phone and record again.',true);
+  clip={blob:await wav(x,ctx.sampleRate),...m};$('play').hidden=$('next').hidden=false;$('next').textContent=lines.some((l,i)=>i!==at&&!l.ok&&!l.skip)?'Save and next':'Save and finish';
+  say(m.peak>-.3?'A little loud. If it sounds rough, hold the phone farther away and record again.':m.noise>-38?'There is some noise behind you. If you can, find a quieter place and record again.':'Good. Listen to it, or save it and go on.')}
+$('play').onclick=()=>{if(player)return hush();player=new Audio(URL.createObjectURL(clip.blob));player.onended=hush;$('play').textContent='■ Stop';player.play().catch(hush)};
+$('next').onclick=()=>{if(!clip)return;lines[at].ok=true;queue.push({line:lines[at].id,clip,speaker:me.id});clip=null;pump();forward()};
+$('skip').onclick=()=>{if(on)return;lines[at].skip=true;forward()};
+function forward(){let i=lines.findIndex((l,k)=>k>at&&!l.ok&&!l.skip);if(i<0)i=lines.findIndex(l=>!l.ok&&!l.skip);if(i<0)return done();at=i;line()}
+
+/* ---------- saving: one at a time, kept trying until it works ---------- */
+const queue=[];let busy=false,tries=0,lost=0;
+function savedText(){const t=queue.length?(tries?'Waiting for internet…':'Saving…'):lost?lost+' could not be saved':'';$('sv').textContent=t||(lines.some(l=>l.ok)?'Saved':'');
+  $('ds').textContent=queue.length?'Still saving. Please keep this page open. '+t:lost?'Some lines could not be saved. Tap "Read 8 more" to try again.':''}
+async function pump(){
+  savedText();if(busy||!queue.length)return;busy=true;const q=queue[0],f=new FormData();
+  for(const[k,v]of Object.entries({code:CODE,speaker:q.speaker,line:q.line,ms:q.clip.ms,peak:q.clip.peak.toFixed(1),noise:q.clip.noise.toFixed(1)}))f.append(k,v);
+  f.append('file',q.clip.blob,'line.wav');
+  try{await call(f);queue.shift();tries=0}catch(e){if(e.again)tries++;else{queue.shift();lost++}}
+  busy=false;savedText();if(queue.length)setTimeout(pump,tries?Math.min(20000,2000*tries):0)}
+addEventListener('online',()=>{tries=0;pump()});
+addEventListener('beforeunload',e=>{if(queue.length||on)e.preventDefault()});
+
+/* ---------- finished ---------- */
+function done(){hush();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  const k=saved+lines.filter(l=>l.ok).length;
+  $('dt').textContent=k?'You have read '+k+(k===1?' line':' lines')+'. Every voice helps the app understand more people.':'No lines were recorded this time.';
+  $('more').hidden=!lines.length;savedText();show('done')}
+$('more').onclick=async()=>{const b=$('more');b.disabled=true;
+  while(queue.length&&!tries)await wait(200);
+  try{if(queue.length)throw new Error('Please wait until your lines are saved.');lost=0;const j=await call({action:'start',speaker:me.id});take(j);if(lines.length){line();show('read')}else{done();$('ds').textContent='You have read every line we have. Thank you!'}}catch(e){$('ds').textContent=e.message}
+  b.disabled=false};
+$('other').onclick=()=>{if(queue.length)return;mem.set(null);me=null;lines=[];saved=0;$('nm').value='';$('so').value='';show('join')};
+$('share').onclick=async()=>{const url=location.origin+location.pathname+'#'+CODE,text='Read 8 short lines of Tanya in your own havarah, and help a free Tanya by Heart app understand Ashkenazic Hebrew. It takes about 3 minutes.';
+  if(navigator.share){try{await navigator.share({text,url})}catch(e){}return}
+  try{await navigator.clipboard.writeText(text+' '+url);$('share').textContent='Link copied'}catch(e){prompt('Copy this link:',url)}};
+
+/* ---------- Gershon's page: who read, listen, mark ---------- */
+async function admin(who){
+  const j=await call({action:'admin',speaker:who}),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const min=ms=>(ms/60000).toFixed(1),t=j.people.reduce((s,p)=>s+p.count,0);
+  $('at').textContent=j.people.length+(j.people.length===1?' reader, ':' readers, ')+t+' recordings, '+min(j.people.reduce((s,p)=>s+p.ms,0))+' minutes. '+j.read+' of '+j.lines+' lines read at least once.';
+  const box=$('ap');box.textContent='';
+  for(const p of j.people){const d=el('div','person'),r=el('div','r'),a=el('div'),open=p.id===who,b=el('button','',open?'Close':'Listen');
+    a.append(el('b','',p.name),el('div','mute small',p.sound+' · '+p.count+(p.count===1?' line':' lines')+(p.bad?', '+p.bad+' bad':'')+' · '+min(p.ms)+' min'));
+    b.onclick=()=>admin(open?undefined:p.id).catch(e=>alertText(e));r.append(a,b);d.append(r);
+    if(open){for(const q of j.recordings){const k=el('div','take'),h=el('div','he',q.words),au=el('audio'),m=el('div','r');h.lang='he';au.controls=true;au.preload='none';au.src=q.url||'';
+        for(const[s,l]of[['good','Good'],['bad','Bad']]){const c=el('button','',l);c.setAttribute('aria-pressed',q.status===s);c.onclick=async()=>{try{await call({action:'mark',id:q.id,status:q.status===s?'new':s});q.status=q.status===s?'new':s;m.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',z.textContent.toLowerCase()===q.status))}catch(e){alertText(e)}};m.append(c)}
+        k.append(h,au,m);d.append(k)}
+      const x=el('button','link','Delete '+p.name+' and all their recordings');let sure=false;
+      x.onclick=async()=>{if(!sure){sure=true;x.textContent='Tap again to delete for good';return}try{await call({action:'remove',speaker:p.id});await admin()}catch(e){alertText(e)}};d.append(x)}
+    box.append(d)}
+  if(!j.people.length)box.append(el('p','','No one has recorded yet.'));
+  show('admin')}
+const alertText=e=>{$('at').textContent=e.message};
+start();
+}
+</script>
+</body></html>
