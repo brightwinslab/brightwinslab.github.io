@@ -395,7 +395,8 @@ const OWNEAR=(()=>{
       return open(me).catch(e=>{hlog('microphone',e.name);if(me===id)halt(e.name==='NotAllowedError'||e.name==='SecurityError'?'not_granted':'failed')})},
     async stop(){if(!want)return;want=false;ending=true;release();w.postMessage({stop:id});const me=id;setTimeout(()=>{if(ending&&me===id){ending=false;id++;close();st('idle','stopped')}},2500)},
     load(f){prog=f||null;return load()},get loaded(){return ready},
-    async kept(){try{const l=JSON.parse(localStorage.getItem(LIST)||'null');if(!l)return false;const c=await caches.open('tanya-ear');return(await Promise.all(l.files.map(f=>c.match('https://ear.local/'+l.base+'/'+f.name)))).every(Boolean)}catch(e){return false}},
+    // is the newest listener already here? If not, the download is offered, never started by itself
+    async kept(){try{const l=await list(),c=await caches.open('tanya-ear');return(await Promise.all(l.files.map(f=>c.match('https://ear.local/'+l.base+'/'+f.name)))).every(Boolean)}catch(e){return false}},
     warm(){if(!ready&&!up)api.kept().then(k=>{if(k)load().catch(()=>{})})}, // already on this device: get it ready ahead of time
     active:()=>want,onPartial:f=>{P.push(f)},onFinal:f=>{F.push(f)},onVague:f=>{V.push(f)},onReady:f=>{G.push(f)},onStart:f=>{Q.push(f)},byPhrase:false,phraseDone(){},onState:f=>{S.push(f)}};
   return api;
