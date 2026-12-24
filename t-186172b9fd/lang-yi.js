@@ -427,7 +427,7 @@ window.TXT = {
 "Loading your progress…": "מען לאדט אייער פראגרעס…",
 "Beta": "בעטא",
 "Practice": "פראקטיס",
-"The listener is based on {name} by Yakov Kolani (CC BY 4.0), trained further here on Ashkenazic speech.": "דער הערער איז געבויט אויף {name} פון Yakov Kolani (CC BY 4.0), און דא ווייטער אויסגעלערנט אויף אשכנז׳ישע הברה.",
+"The listener is based on {name} by Yakov Kolani (CC BY 4.0), trained further.": "דער הערער איז געבויט אויף {name} פון Yakov Kolani (CC BY 4.0), ווייטער אויסגעלערנט.",
 "To hear you say it, the app needs its own listener. It downloads once, about 85 MB, so Wi-Fi is best. Your voice stays on this device.": "כדי אייך צו הערן דארף דער עפּ זיין אייגענעם הערער. ער לאדנט זיך אראפ איין מאל, ארום 85 מעגאבייט, איז בעסער מיט Wi-Fi. אייער קול בלייבט אויף דעם מכשיר.",
 "Download": "אראפלאדענען",
 "Downloading… {p}%": "לאדנט אראפ… {p}%",
