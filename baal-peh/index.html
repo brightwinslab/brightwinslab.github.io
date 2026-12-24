@@ -218,7 +218,7 @@ const OWNEAR=(()=>{
     const init=await list(),t0=Date.now();init.files.forEach(f=>f.url=new URL(f.url,location.href).href);
     w=new Worker('/ear/ear.js?v=1');
     await new Promise((ok,no)=>{w.onerror=e=>no(new Error(e.message||'worker'));w.onmessage=({data:d})=>{if(d.progress!=null&&prog)prog(d.progress);if(d.error)no(new Error(d.error));if(d.ready)ok()};w.postMessage({init})});
-    w.onerror=e=>{hlog('listener error',e.message);dead()};w.onmessage=({data:d})=>got(d);ready=true;hlog('listener ready',init.base+' '+(Date.now()-t0)+'ms');
+    w.onerror=e=>{hlog('listener error',e.message);dead()};w.onmessage=({data:d})=>got(d);ready=true;if(navigator.serviceWorker)navigator.serviceWorker.register('/ear/sw.js').catch(()=>{});hlog('listener ready',init.base+' '+(Date.now()-t0)+'ms');
   })().catch(e=>{hlog('listener not loaded',e.message);if(w)w.terminate();w=up=null;ready=false;throw e})}
   const dead=()=>{if(w)w.terminate();w=up=null;ready=false;if(want||ending)halt('failed')};
   function got(d){
