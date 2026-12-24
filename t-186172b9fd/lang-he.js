@@ -442,4 +442,13 @@ window.TXT = {
 "Adam’s voice is made with {name}, from the LibriTTS-R recordings by Koizumi and others (CC BY 4.0).": "הקול של אדם נוצר בעזרת {name}, מתוך הקלטות LibriTTS-R מאת Koizumi ואחרים (CC BY 4.0).",
 "Credits": "קרדיטים",
 "Text, voice and listener": "הטקסט, הקול והמאזין",
+"Visitors this week": "מבקרים השבוע",
+"Day": "יום",
+"Opened the app": "פתחו את האפליקציה",
+"Not signed in": "בלי להיכנס לחשבון",
+"Signed up": "נרשמו",
+"Each device counts once a day. Your own visits are left out while you are signed in.": "כל מכשיר נספר פעם אחת ביום. הביקורים שלכם לא נספרים כשאתם מחוברים.",
+"{n} person asked for a code and did not finish.": "אדם אחד ביקש קוד ולא סיים.",
+"{n} people asked for a code and did not finish.": "{n} אנשים ביקשו קוד ולא סיימו.",
+"Only you can see this.": "רק אתם רואים את זה.",
 };
