@@ -30,7 +30,7 @@ const LOOK=(k,v)=>{try{if(v!==undefined)v?localStorage.setItem('tanya-'+k,v):loc
 function applyLook(){const d=document.documentElement,c=LOOK('look'),z=LOOK('size');c?d.dataset.theme=c:delete d.dataset.theme;z?(d.dataset.z=1,d.style.setProperty('--z',z)):(delete d.dataset.z,d.style.removeProperty('--z'))}
 applyLook();
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=22"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=23"><\/script>');
 // on a computer the instructions speak of the computer, not of a phone in the hand
 const PC=!!window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches,PCW={
   en:[[/Hold the phone close/,'Sit close to the microphone'],[/hand over the phone/,'turn the screen to them'],[/Hand someone the phone/,'Let someone see the screen'],[/\bphone\b/g,'computer']],
@@ -490,8 +490,8 @@ const OWNEAR=(()=>{
 })();
 function main(DATA){
 const RAW=DATA.text,VOICES=DATA.voices||(DATA.times?{modern:{label:'Modern Hebrew',file:'tanya41.mp3',times:DATA.times}}:{});
-const VNAME={m:tx('Eitan · Israeli Hebrew'),ash:tx('Feivel · Ashkenazic'),modern:tx('Chana · Israeli Hebrew')}; // our own names for the voices, the same in every chapter
-if(!VOICES.modern)VOICES.modern={file:CONTENT_ID+'-chana.mp3',tfile:CONTENT_ID+'-chana.json'}; // Chana's timings are a file next to her recording
+const VNAME={m:tx('Eitan · Israeli Hebrew'),ash:tx('Feivel · Ashkenazic'),modern:tx('Tamar · Israeli Hebrew'),tamash:tx('Tamar · Ashkenazic')}; // our own names for the voices, the same in every chapter
+if(!VOICES.modern)VOICES.modern={file:CONTENT_ID+'-chana.mp3',tfile:CONTENT_ID+'-chana.json'}; // only for a chapter kept on the device from before Tamar's voice: the old recording
 const vLabel=(k,v)=>VNAME[k]||v.label;
 /* ---------- text model ---------- */
 const W=[],P=[],C=[];
@@ -1913,7 +1913,7 @@ function vSettings(){
   <p class="note" style="margin:10px 0">${tx("We'll see your name, email and any screenshots, so we can write back.")}</p><button class="btn pri" id="fbs">${tx('Send')}</button>`)+
   sec('cred',tx('Credits'),`
   <p class="note" style="margin:0 0 10px"><bdi>${tx('Text: Kehot (via Sefaria)')}</bdi> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color:inherit"><bdi>CC BY-NC 4.0</bdi></a> · ${tx('Not for sale')}</p>
-  <p class="note" style="margin:0 0 10px">${tx('The voices of Eitan and Feivel are made with {name}, from the LibriTTS-R recordings by Koizumi and others (CC BY 4.0).',{name:'<a href="https://github.com/maxmelichov/BlueTTS" style="color:inherit">BlueTTS</a>'})}</p>
+  <p class="note" style="margin:0 0 10px">${tx('The voices of Eitan, Feivel and Tamar are made with {name}, from the LibriTTS-R recordings by Koizumi and others (CC BY 4.0).',{name:'<a href="https://github.com/maxmelichov/BlueTTS" style="color:inherit">BlueTTS</a>'})}</p>
   <p class="note" style="margin:0">${tx('The listener is based on {name} by Yakov Kolani (CC BY 4.0), trained further.',{name:'<a href="https://huggingface.co/ivrit-ai/zipformer2-66m-streaming-he" style="color:inherit">zipformer2-66m-streaming-he</a>'})}</p>`);
   const hints=()=>{const H={look:[LOOK('size')==='1.3'?tx('Largest'):LOOK('size')?tx('Large'):tx('Regular'),LOOK('look')==='dark'?tx('Dark'):LOOK('look')?tx('Light'):tx('Like the phone')].join(' · '),lang:LANG==='en'?Object.values(LNAMES).map(x=>'\u2068'+x+'\u2069').join(' · '):LNAMES[LANG],plan:tx('By {date} · {n} new words a day',{date:dateText(new Date(S.target+'T12:00'),{month:'short',day:'numeric',year:'numeric'}),n:quota()}),sound:VOICES[S.voice]?vLabel(S.voice,VOICES[S.voice]):'',me:NAME(),ear:EAR.at?tx('Last taught {date}',{date:fmtS(EAR.at)}):tx('One minute, once'),people:PEOPLE.length>1?PEOPLE.map(p=>p.name).join(', '):tx('Add your family'),share:tx('Send the link'),fb:tx('Tell us what to fix or add'),cred:tx('Text, voice and listener')};
     for(const k in H){const e=document.getElementById('h-'+k);if(e)e.textContent=H[k]}document.getElementById('tgq').textContent=quota()};
