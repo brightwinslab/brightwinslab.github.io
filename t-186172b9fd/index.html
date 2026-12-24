@@ -30,7 +30,7 @@ const LOOK=(k,v)=>{try{if(v!==undefined)v?localStorage.setItem('tanya-'+k,v):loc
 function applyLook(){const d=document.documentElement,c=LOOK('look'),z=LOOK('size');c?d.dataset.theme=c:delete d.dataset.theme;z?(d.dataset.z=1,d.style.setProperty('--z',z)):(delete d.dataset.z,d.style.removeProperty('--z'))}
 applyLook();
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=18"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=19"><\/script>');
 // on a computer the instructions speak of the computer, not of a phone in the hand
 const PC=!!window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches,PCW={
   en:[[/Hold the phone close/,'Sit close to the microphone'],[/hand over the phone/,'turn the screen to them'],[/Hand someone the phone/,'Let someone see the screen'],[/\bphone\b/g,'computer']],
@@ -180,6 +180,7 @@ details.alt{margin-top:14px}details.alt summary{cursor:pointer;color:var(--mute)
 .halo.ignite{animation:igh 1.6s ease-out both}@keyframes igh{0%{opacity:0;transform:scale(.3)}50%{opacity:.8;transform:scale(1.6)}100%{opacity:.35;transform:scale(1)}}
 .lamp.next{animation:beckon 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes beckon{50%{transform:scale(1.35)}}
+.fixl{cursor:pointer;outline:none}.fixl .hit{fill:transparent}.fixl:hover .lamp,.fixl:active .lamp{stroke:var(--ink);stroke-width:2.5}.fixl:focus-visible .hit{stroke:var(--gold);stroke-width:2.5}
 .trail{fill:none;stroke:var(--line);stroke-width:5;stroke-linecap:round;stroke-dasharray:1 12}
 .trail.lit{stroke:var(--gold);stroke-dasharray:none;opacity:.6}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:6px}
@@ -1280,6 +1281,11 @@ let flashT;function flash(m){const s=document.getElementById('msg');s.textConten
 function flashUndo(m,fn){hold=true;flash(m);const b=document.createElement('button');b.className='link';b.textContent=tx('Undo');b.onclick=()=>{clearTimeout(flashT);document.getElementById('msg').textContent='';fn();letGo()};document.getElementById('msg').append(b);clearTimeout(flashT);flashT=setTimeout(()=>{document.getElementById('msg').textContent='';letGo()},9000)}
 
 /* ---------- the path of lamps ---------- */
+// a red lamp opens its phrase to fix, with the words missed there marked
+const anyRed=()=>C.some((_,i)=>missed(i)),redTip=()=>anyRed()?tx('Tap a red lamp to fix its phrase.'):'';
+function fixLamp(e){const g=e.target.closest&&e.target.closest('[data-fix]');if(!g||e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const ci=+g.dataset.fix;if(!missed(ci))return;
+  const ws=[];for(let k=C[ci].a;k<C[ci].b;k++)if(mwOf(k))ws.push(k);FX.play('whoosh');runSession([],[],[{c:ci,ws}],view)}
+document.addEventListener('click',fixLamp);document.addEventListener('keydown',fixLamp);
 function pathSVG(opts={}){
   const n=C.length,per=opts.per||(n>40?10:7),rows=Math.ceil(n/per),gx=per>7?32:46,gy=per>7?44:58,padX=30,top=96;
   const width=padX*2+gx*(per-1),height=top+rows*gy;
@@ -1289,9 +1295,9 @@ function pathSVG(opts={}){
   for(let i=0;i<n;i++){const[x,y]=pos(i);if(!i){d+=`M${x} ${y}`;continue}const[px,py]=pos(i-1);const seg=py===y?` L${x} ${y}`:` C${px+(px>width/2?40:-40)} ${py},${x+(x>width/2?40:-40)} ${y},${x} ${y}`;d+=seg;if(learned(i)&&learned(i-1))dl+=`M${px} ${py}`+seg}
   const[ex,ey]=pos(n-1),cx=width/2,cy=40,allDone=nx<0;
   d+=` C${ex} ${ey-50},${cx} ${cy+60},${cx} ${cy+26}`;
-  let h=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${tx('{n} of {total} words learned',{n:learnedWords(),total:TOTAL})}"><path class="trail" d="${d}"/><path class="trail lit" d="${dl}"/>`;
+  let h=`<svg viewBox="0 0 ${width} ${height}" role="${anyRed()?'group':'img'}" aria-label="${tx('{n} of {total} words learned',{n:learnedWords(),total:TOTAL})}"><path class="trail" d="${d}"/><path class="trail lit" d="${dl}"/>`;
   for(let i=0;i<n;i++){const[x,y]=pos(i),l=level(i),cls=(i===nx||todays.has(i))&&!learned(i)?' next':'';
-    h+=`<g><title>${tx('Phrase {n}',{n:i+1})}: ${esc(words(C[i].a,Math.min(C[i].b,C[i].a+4)))}…</title><circle class="halo l${l}${ig.has(i)?' ignite':''}" cx="${x}" cy="${y}" r="17" style="animation-delay:${ig.has(i)?ig.get(i):(i*.37%2.6).toFixed(2)}s"/><circle class="lamp l${l}${missed(i)?' miss':''}${cls}${ig.has(i)?' ignite':''}" cx="${x}" cy="${y}" r="10" style="animation-delay:${ig.has(i)?ig.get(i):(i*.37%2.6).toFixed(2)}s" ${todays.has(i)&&!learned(i)?'stroke="var(--gold)" stroke-width="3"':''}/>${passed(i)?`<path class="flame" d="M${x} ${y-10}c5 6 6 9 6 11a6 6 0 0 1-12 0c0-3 3-5 6-11z"/>`:''}</g>`}
+    h+=`<g${missed(i)?` class="fixl" data-fix="${i}" role="button" tabindex="0" aria-label="${tx('Fix this phrase')}: ${esc(words(C[i].a,C[i].b))}"`:''}><title>${missed(i)?tx('Fix this phrase'):tx('Phrase {n}',{n:i+1})}: ${esc(words(C[i].a,Math.min(C[i].b,C[i].a+4)))}…</title><circle class="halo l${l}${ig.has(i)?' ignite':''}" cx="${x}" cy="${y}" r="17" style="animation-delay:${ig.has(i)?ig.get(i):(i*.37%2.6).toFixed(2)}s"/><circle class="lamp l${l}${missed(i)?' miss':''}${cls}${ig.has(i)?' ignite':''}" cx="${x}" cy="${y}" r="10" style="animation-delay:${ig.has(i)?ig.get(i):(i*.37%2.6).toFixed(2)}s" ${todays.has(i)&&!learned(i)?'stroke="var(--gold)" stroke-width="3"':''}/>${passed(i)?`<path class="flame" d="M${x} ${y-10}c5 6 6 9 6 11a6 6 0 0 1-12 0c0-3 3-5 6-11z"/>`:''}${missed(i)?`<ellipse class="hit" cx="${x}" cy="${y}" rx="${gx/2}" ry="${gy/2}"/>`:''}</g>`}
   h+=`<g transform="translate(${cx-26} ${cy-18})" ><path d="M4 40 L8 12 L18 22 L26 4 L34 22 L44 12 L48 40 Z" fill="${allDone?'#e0b04a':'var(--slot)'}" stroke="${allDone?'#f6d98a':'#c99231'}" stroke-width="2" stroke-linejoin="round"/><rect x="4" y="40" width="44" height="7" rx="2" fill="#c99231"/></g>`;
   return h+'</svg>';
 }
@@ -1494,7 +1500,7 @@ function vToday(){
   const nWords=nw.reduce((s,c)=>s+C[c].b-C[c].a,0);
   const rWords=rev.reduce((s,p)=>{const r=learnedRange(p);return s+(r?r[1]-r[0]:0)},0);
   const allDone=nextNewChunk()<0,st=onTrack();
-  const pathCard=`<div class="card" style="padding:8px 10px 14px"><div class="path${C.length>40?' tall':''}">${pathSVG({todays:nw})}</div><p class="note" style="margin:6px 0 0;text-align:center">${tx('{n} of {total} words',{n:learnedWords(),total:TOTAL})}${streakN()>1?' · '+tx('🔥 {n} days in a row',{n:streakN()}):''}. ${tx('Each lamp is a phrase. Light them all to reach the crown.')}</p></div>`;
+  const pathCard=`<div class="card" style="padding:8px 10px 14px"><div class="path${C.length>40?' tall':''}">${pathSVG({todays:nw})}</div><p class="note" style="margin:6px 0 0;text-align:center">${tx('{n} of {total} words',{n:learnedWords(),total:TOTAL})}${streakN()>1?' · '+tx('🔥 {n} days in a row',{n:streakN()}):''}. ${redTip()||tx('Each lamp is a phrase. Light them all to reach the crown.')}</p></div>`;
   const gone=away(),back=gone>=3&&!allDone&&rev.length>0;
   const listenBtn=Object.keys(S.ch).length?`<button class="btn" id="fh" style="width:100%;margin-top:10px">${tx('🗣️ Say it to someone')}</button>`:'';
   let askEar=false;try{askEar=!!dict&&dictHe&&localStorage.getItem('tanya-ear2-ask-'+uk())==='1'}catch(e){} // set when a test ended with many words the phone did not catch
@@ -1539,7 +1545,7 @@ function onTrack(){
 }
 
 /* session runner */
-function runSession(rev,nw,fixes=[]){letGo();
+function runSession(rev,nw,fixes=[],back='today'){letGo();
   const steps=[];
   rev.forEach(p=>steps.push({k:'rev',p}));
   nw.forEach((c,i)=>{steps.push({k:'learn',c}); const last=i===nw.length-1||C[nw[i+1]].p!==C[c].p; if(last&&C[c].a>P[C[c].p].a)steps.push({k:'chain',c})});
@@ -1550,7 +1556,7 @@ function runSession(rev,nw,fixes=[]){letGo();
     const f=missedIn(x).slice(0,4).map(o=>({k:'fix',...o,of:i}));steps.splice(i+1,0,...f);return f.length};
   const next=()=>{
     if(i>=steps.length){finish();return}
-    const s=steps[i];frame('today',i,steps.length);
+    const s=steps[i];frame(back,i,steps.length);
     const after=(fn,fix)=>{const a=document.getElementById('after');a.innerHTML=`<button class="btn pri" id="nx">${fix?tx('Fix it now'):i+1<steps.length?tx('Next'):tx('Finish')}</button><button class="btn" id="again">${tx('Try again')}</button>`;bind('#nx',()=>{fn&&fn();i++;next()});bind('#again',()=>{next()})};
     if(s.k==='rev'){
       const r=learnedRange(s.p);if(!r){i++;next();return}
@@ -1583,7 +1589,7 @@ function runSession(rev,nw,fixes=[]){letGo();
     } else {
       mainEl.innerHTML=`<div class="stage" style="text-align:center"><h2 style="font-size:26px;color:#ffd768">${nw.length?(nw.length>1?tx('Lamps lit!'):tx('Lamp lit!')):tx('Review done!')}</h2>
       <p style="margin:0 0 6px">${nW?tx('{n} new words today.',{n:nW})+' ':''}${tx('You know {n} of {total} words.',{n:learnedWords(),total:TOTAL})} ${(S.days[today()]||{}).err>nW/2&&nW?tx('The harder words will come back tomorrow. Keep going'):[tx('Yasher koach'),tx('Like a king'),tx('Shining')][Math.floor(Math.random()*3)]}${NAME()?', '+esc(NAME()):''}!</p>
-      <div class="path tall few">${pathSVG({ignite:nw})}</div>${frames}</div>${btns}`;nearLamp();
+      <div class="path tall few">${pathSVG({ignite:nw.concat(fixes.map(f=>f.c).filter(c=>!missed(c)))})}</div>${redTip()?`<p class="note" style="margin:6px 0 0">${redTip()}</p>`:''}${frames}</div>${btns}`;nearLamp();
       FX.play('rise');
       setTimeout(()=>{FX.play('chime');const l=document.querySelector('.lamp.ignite');if(l){const r=l.getBoundingClientRect();FX.sparkle(50,(r.left+r.width/2)/innerWidth,(r.top+r.height/2)/innerHeight)}},700);
     }
@@ -1598,12 +1604,13 @@ function nearLamp(){const t=document.querySelector('.path.tall'),l=t&&(t.querySe
 function missedIn(x){const m={};for(let k=x.a;k<x.b;k++)if(x.res[k]==='miss')(m[W[k].c]=m[W[k].c]||[]).push(k);return Object.entries(m).map(([ci,ws])=>({c:+ci,ws})).sort((a,b)=>b.ws.length-a.ws.length||a.c-b.c).slice(0,4).sort((a,b)=>a.c-b.c)}
 function fixStep({c:ci,ws},done){
   const c=C[ci],prevC=ci>0&&C[ci-1].p===c.p?C[ci-1]:null;cur=null;
-  slot.innerHTML=`<h2>${tx('Fix this phrase')}</h2><p class="note how">${tx('Look at the marked words, and say the whole phrase aloud twice.')}</p><div class="midc">${prevC?`<p class="he ctx mid">${esc(words(prevC.a,prevC.b))}</p>`:''}
+  slot.innerHTML=`<h2>${tx('Fix this phrase')}</h2><p class="note how">${ws.length?tx('Look at the marked words, and say the whole phrase aloud twice.'):tx('Say the whole phrase aloud twice.')}</p><div class="midc">${prevC?`<p class="he ctx mid">${esc(words(prevC.a,prevC.b))}</p>`:''}
     <p class="he big" id="fz">${W.slice(c.a,c.b).map((x,i)=>`<span class="wd${ws.includes(c.a+i)?' miss':''}">${esc(x.t)}</span>`).join(' ')}</p></div>
     <div class="acts"><div class="row"><button class="btn" id="hear">${tx('🔊 Hear it')}</button><button class="btn" id="slow">${tx('🐢 Slowly')}</button></div><button class="btn pri" id="nx">${tx('Hide it and say it')}</button></div>`;
   hearBtn('#hear',c.a,c.b);hearBtn('#slow',c.a,c.b,true);
   bind('#nx',()=>{document.getElementById('nx').disabled=true;FX.play('whoosh');PG.base=.5;PG.span=.5;
-    liftOff(slot.querySelectorAll('#fz .wd'),()=>startTest(c.a,c.b,{title:tx('Now from memory'),ctx:prevC?[prevC.a,prevC.b]:null,fix:true,onDone:x=>{save();(x.redo=()=>{const again=x.cnt.miss>0,a=document.getElementById('after');
+    liftOff(slot.querySelectorAll('#fz .wd'),()=>startTest(c.a,c.b,{title:tx('Now from memory'),ctx:prevC?[prevC.a,prevC.b]:null,fix:true,onDone:x=>{(x.redo=()=>{const p0=x.pre[ci];if(p0&&p0.e>=1)S.ch[ci].e=x.errs[ci]<1?.5:p0.e;save(); // said by heart: not red any more, and it still comes back on the day it was due
+      const again=x.cnt.miss>0,a=document.getElementById('after');
       a.innerHTML=`<button class="btn${again?'':' pri'}" id="nx">${tx('Next')}</button><button class="btn${again?' pri':''}" id="again">${tx('Try again')}</button>`;bind('#nx',done);bind('#again',()=>{PG.base=0;fixStep({c:ci,ws:again?missedIn(x)[0].ws:ws},done)})})()}}))});
 }
 function learnStep(ci,done){
@@ -1797,7 +1804,7 @@ function vProgress(){
   <div class="row muted" style="justify-content:space-between;font-size:13px"><span>${fmtS(wk[0])}</span><span>${tx('Today')}</span></div>`:''}
   <div id="tot"></div><div id="vis"></div></div><div>
   <h3>${tx('The path to the crown')}</h3>
-  <div class="card path">${pathSVG()}${LEG}</div>
+  <div class="card path">${pathSVG()}${redTip()?`<p style="margin:8px 0 0">${redTip()}</p>`:''}${LEG}</div>
   <h2>${tx('Schedule to {date}',{date:fmtS(S.target)})}</h2>
   <p class="note">${S.fri==='learn'?tx('New words Sunday to Friday. After that, review every day.'):tx('New words Sunday to Thursday, review on Friday. After that, review every day.')}</p>
   ${scheduleHTML()}</div></div>`;
@@ -1853,6 +1860,8 @@ function vText(){
 
 /* ---- Settings ---- */
 const SETOPEN=new Set(); // which Settings sections are open, kept while the app is open
+// one section open at a time. The tapped title stays where it is on the screen while the one above it closes
+const oneOpen=all=>all.forEach(d=>d.querySelector('summary').onclick=()=>{const old=all.filter(x=>x!==d&&x.open);if(d.open||!old.length)return;const s=d.querySelector('summary'),y=s.getBoundingClientRect().top,back=()=>{const m=s.getBoundingClientRect().top-y;if(Math.abs(m)>1)scrollBy({top:m,behavior:'instant'})};old.forEach(x=>x.open=false);d.addEventListener('toggle',()=>{back();requestAnimationFrame(back)},{once:true})});
 const eKey=()=>'tanya-erased-'+uk()+'-'+CHAP,erased=()=>{try{const e=JSON.parse(localStorage.getItem(eKey())||'null');return e&&Date.now()-e.at<30*864e5?e:null}catch(e){return null}};
 function vSettings(){
   const popts=P.map((p,i)=>`<option value="${i}">${pName(i)} · ${hebOpt(words(p.a,p.a+4))}</option>`).join('');
@@ -1907,7 +1916,7 @@ function vSettings(){
   <p class="note" style="margin:0">${tx('The listener is based on {name} by Yakov Kolani (CC BY 4.0), trained further.',{name:'<a href="https://huggingface.co/ivrit-ai/zipformer2-66m-streaming-he" style="color:inherit">zipformer2-66m-streaming-he</a>'})}</p>`);
   const hints=()=>{const H={look:[LOOK('size')==='1.3'?tx('Largest'):LOOK('size')?tx('Large'):tx('Regular'),LOOK('look')==='dark'?tx('Dark'):LOOK('look')?tx('Light'):tx('Like the phone')].join(' · '),lang:LANG==='en'?Object.values(LNAMES).map(x=>'\u2068'+x+'\u2069').join(' · '):LNAMES[LANG],plan:tx('By {date} · {n} new words a day',{date:dateText(new Date(S.target+'T12:00'),{month:'short',day:'numeric',year:'numeric'}),n:quota()}),sound:VOICES[S.voice]?vLabel(S.voice,VOICES[S.voice]):'',me:NAME(),ear:EAR.at?tx('Last taught {date}',{date:fmtS(EAR.at)}):tx('One minute, once'),people:PEOPLE.length>1?PEOPLE.map(p=>p.name).join(', '):tx('Add your family'),share:tx('Send the link'),fb:tx('Tell us what to fix or add'),cred:tx('Text, voice and listener')};
     for(const k in H){const e=document.getElementById('h-'+k);if(e)e.textContent=H[k]}document.getElementById('tgq').textContent=quota()};
-  hints();mainEl.querySelectorAll('details.set').forEach(d=>d.ontoggle=()=>{d.open?SETOPEN.add(d.dataset.s):SETOPEN.delete(d.dataset.s)});
+  hints();oneOpen([...mainEl.querySelectorAll('details.set')]);mainEl.querySelectorAll('details.set').forEach(d=>d.ontoggle=()=>{d.open?SETOPEN.add(d.dataset.s):SETOPEN.delete(d.dataset.s)});
   mainEl.querySelectorAll('[data-lang]').forEach(b=>b.onclick=async()=>{if(b.dataset.lang===LANG)return;clearTimeout(saveT);hold=false;if(!synced)await push();setLang(b.dataset.lang)});
   mainEl.querySelectorAll('[data-size],[data-look]').forEach(b=>b.onclick=()=>{const z='size' in b.dataset,k=z?'size':'look',v=b.dataset[k];LOOK(k,v);applyLook();mainEl.querySelectorAll('[data-'+k+']').forEach(x=>{const on=x.dataset[k]===v;x.classList.toggle('pri',on);x.setAttribute('aria-pressed',on)});hints()});
   const sl=document.getElementById('slw');sl.onchange=()=>{LOOK('slow',sl.checked?'1':'');play(0,C[0].b)};

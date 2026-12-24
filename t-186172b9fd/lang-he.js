@@ -485,4 +485,6 @@ window.TXT = {
 "Remove the recording of chapter {n} from this device? Your learning is not affected.": "להסיר מהמכשיר הזה את ההקלטה של פרק {n}? זה לא משפיע על הלימוד שלכם.",
 "Chapter {n} now works without internet.": "פרק {n} עובד עכשיו בלי אינטרנט.",
 "The download did not finish. Check the internet connection and try again.": "ההורדה לא הסתיימה. בדקו את החיבור לאינטרנט ונסו שוב.",
+"Tap a red lamp to fix its phrase.": "הקישו על נר אדום כדי לתקן את הקטע שלו.",
+"Say the whole phrase aloud twice.": "אמרו את כל הקטע בקול פעמיים.",
 };

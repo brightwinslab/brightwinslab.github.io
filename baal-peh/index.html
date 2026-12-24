@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Baal Peh</title>
-<meta name="robots" content="noindex,nofollow"><meta name="description" content="Learn Mishnayos by heart, a few lines a day."><meta name="theme-color" content="#0f4350" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#08222a" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex,nofollow"><meta name="description" content="Learn Mishnayos by heart, a few lines a day."><meta name="theme-color" content="#25707f" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#08222a" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website"><meta property="og:title" content="Baal Peh (beta): Mishnayos by heart"><meta property="og:description" content="Learn Mishnayos by heart, a few lines a day."><meta property="og:url" content="https://brightwinslab.com/baal-peh/"><meta property="og:image" content="https://brightwinslab.com/baal-peh/share.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Baal Peh">
@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap">
 <style>
-:root{color-scheme:light dark;--z:1;--bg:light-dark(#0f4350,#08222a);--on:#fff;--soft:light-dark(#c5dde0,#a9c4c9);--dim:rgba(255,255,255,.2);--page:light-dark(#fffefb,#17424d);--rule:light-dark(rgba(255,254,251,.42),rgba(169,196,201,.4));--ink:light-dark(#101d21,#f3f7f7);--mute:light-dark(#50646a,#b3ccd0);--line:light-dark(#c9d3d3,#3d6772);--blank:light-dark(#6f8589,#8fb0b6);--half:light-dark(#93a9ab,#7a9ca3);--go:light-dark(#f47c5d,#ff9478);--goink:#2a0d04;--bad:light-dark(#ffd3c7,#7a3524);--skip:light-dark(#ffe9a8,#66530f);--told:light-dark(#cfe6ff,#24507c)}
+:root{color-scheme:light dark;--hot:light-dark(#b23c14,#ffa88f);--fix:light-dark(#d4483b,#ff8a7a);--z:1;--mark:light-dark(#ffd0a8,#ff9478);--bg:light-dark(#25707f,#08222a);--on:#fff;--soft:light-dark(#dcecee,#a9c4c9);--dim:rgba(255,255,255,.2);--page:light-dark(#fffefb,#17424d);--rule:light-dark(rgba(255,254,251,.42),rgba(169,196,201,.4));--ink:light-dark(#101d21,#f3f7f7);--mute:light-dark(#50646a,#b3ccd0);--line:light-dark(#c9d3d3,#3d6772);--blank:light-dark(#6f8589,#8fb0b6);--half:light-dark(#93a9ab,#7a9ca3);--go:light-dark(#f47c5d,#ff9478);--goink:#2a0d04;--bad:light-dark(#ffd3c7,#7a3524);--skip:light-dark(#ffe9a8,#66530f);--told:light-dark(#cfe6ff,#24507c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -22,7 +22,7 @@ main{flex:1 0 auto;display:flex;flex-direction:column;padding-block:14px 0}
 nav{display:flex;margin-inline:-8px}
 button,select,input{font:inherit}button{cursor:pointer;color:inherit}
 nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);padding:8px;min-height:44px;font-weight:600}
-nav button[aria-current=page]{color:#fff;border-color:var(--go)}
+nav button[aria-current=page]{color:#fff;border-color:var(--mark)}
 h2{font:800 1.75rem/1.15 Assistant,sans-serif;margin:6px 0 4px;text-wrap:balance}h2:focus{outline:none}
 h3{font-size:1.2rem;line-height:1.25;margin:26px 0 8px}
 p{margin:4px 0 12px;max-width:60ch}
@@ -59,11 +59,12 @@ p{margin:4px 0 12px;max-width:60ch}
 .bar{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bar button{background:none;border:0;width:44px;height:44px;margin-inline-start:-12px;display:grid;place-items:center}
 .prog{flex:1;height:8px;border-radius:5px;background:var(--dim)}.prog i{display:block;height:100%;border-radius:5px;background:#fff;transition:width .3s}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.plan{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:12px;font-size:1.15rem;counter-reset:a}.plan li{counter-increment:a;display:flex;gap:12px}.plan li::before{content:counter(a);font-weight:800;color:var(--go);width:1em}
+.plan{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:12px;font-size:1.15rem;counter-reset:a}.plan li{counter-increment:a;display:flex;gap:12px}.plan li::before{content:counter(a);font-weight:800;color:var(--mark);width:1em}
 .leaf{direction:rtl;column-count:var(--c,2);column-gap:22px}
 .mb{position:relative;padding-right:22px}.mb b{position:absolute;right:0;top:-5px;font:700 1rem/1 "Frank Ruhl Libre",serif}
 .mb i{display:block;height:5px;margin-bottom:4px;border-radius:1.5px;box-shadow:inset 0 0 0 1px var(--half);break-inside:avoid;position:relative;overflow:hidden}.mb:not(:last-child) i:last-child{margin-bottom:12px}
 .mb i.l::after,.mb i.k::after{content:"";position:absolute;inset:0;background:var(--half)}.mb i.k::after{background:var(--ink)}.mb i.k{box-shadow:none}
+.mb i.bad{box-shadow:none}.mb i.bad::after{content:"";position:absolute;inset:0;background:var(--fix)}.mb.fx{cursor:pointer}.sefer .mb i.bad{background:var(--fix)}.key .r::before{background:var(--fix)}
 .mb i.n::after{animation:ink .35s ease-out var(--d) both}
 @keyframes ink{from{transform:translateX(101%)}}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.94rem;color:var(--mute);margin-top:12px}.key span::before{content:"";display:inline-block;width:14px;height:8px;border-radius:2px;margin-inline-end:6px;background:var(--ink)}.key .l::before{background:var(--half)}.key .e::before{background:none;box-shadow:inset 0 0 0 1px var(--half)}
@@ -75,7 +76,7 @@ p{margin:4px 0 12px;max-width:60ch}
 .cells{display:flex;gap:8px;direction:rtl;margin:8px 0 2px;flex-wrap:wrap}
 .cells button{flex:1 0 52px;max-width:84px;background:none;border:2px solid var(--soft);border-radius:9px;padding:6px 2px;line-height:1.2;min-height:60px}
 .cells b{display:block;font:900 1.5rem/1.1 "Frank Ruhl Libre",serif}.cells span{direction:ltr;display:block;font-size:.84rem}
-.cells .learning{background:var(--dim)}.cells .known{background:#fff;color:#0f4350;border-color:#fff}.cells [aria-pressed=true]{outline:3px solid var(--go);outline-offset:2px}
+.cells .learning{background:var(--dim)}.cells .known{background:#fff;color:#0f4350;border-color:#fff}.cells [aria-pressed=true]{outline:3px solid var(--mark);outline-offset:2px}
 .framed::after{content:"";position:absolute;inset:6px;border:3px double var(--ink);border-radius:3px;pointer-events:none;animation:frame .5s ease-out 1.1s both}
 @keyframes frame{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 .back .t{animation:back .3s ease-out var(--d) both}@keyframes back{from{opacity:0;transform:translateY(-.5em)}}
@@ -92,10 +93,10 @@ fieldset{border:0;padding:0;margin:14px 0}legend{font-weight:600;padding:0;margi
 dialog{border:0;border-radius:14px;padding:22px;background:var(--page);color:var(--ink);width:min(360px,90vw)}dialog::backdrop{background:rgba(0,0,0,.5)}dialog h2{font-size:1.4rem}dialog .btn{width:100%;margin-top:10px;border-color:var(--blank)}dialog .go{border-color:var(--go)}
 details summary{cursor:pointer;padding:10px 0;font-weight:700;min-height:44px}
 .rec{padding:6px 0;border-top:1px solid var(--line)}.rec .he{font-size:1.5rem}
-.now_{background:var(--told);border-radius:6px}.set{border-top:1px solid var(--rule)}.set:last-of-type{border-bottom:1px solid var(--rule)}.set>summary{display:flex;align-items:center;gap:12px;min-height:58px;list-style:none;font-size:1.1rem}.set>summary::-webkit-details-marker{display:none}.set>summary span{margin-inline-start:auto;font-weight:400;font-size:.98rem;color:var(--soft);text-align:end}.set>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--soft);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-3px,-3px)}.set[open]>summary::after{transform:rotate(225deg)}.set>div{padding:0 0 20px}
+.set{border-top:1px solid var(--rule)}.set:last-of-type{border-bottom:1px solid var(--rule)}.set>summary{display:flex;align-items:center;gap:12px;min-height:58px;list-style:none;font-size:1.1rem}.set>summary::-webkit-details-marker{display:none}.set>summary span{margin-inline-start:auto;font-weight:400;font-size:.98rem;color:var(--soft);text-align:end}.set>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--soft);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-3px,-3px)}.set[open]>summary::after{transform:rotate(225deg)}.set>div{padding:0 0 20px}
 input[type=range]{width:100%;padding:0;min-height:44px;border:0;background:none;accent-color:var(--go)}.gapw{background:none;border:0;padding:6px 4px;min-height:44px;font:inherit;color:inherit;white-space:nowrap}
 .unsure{color:var(--mute)}.unsure::before{transform:none;background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 7px)}
-.ln.say{background:color-mix(in srgb,var(--go) 17%,transparent);border-radius:8px;box-shadow:0 0 0 5px color-mix(in srgb,var(--go) 17%,transparent)}.off.nx::before{background:var(--go);height:5px}.wd.at{background:color-mix(in srgb,var(--go) 32%,transparent)}.off.at::before{height:7px;animation:at .8s ease-in-out infinite alternate}@keyframes at{from{opacity:.45}}
+.ln.say,.ln.now_{background:color-mix(in srgb,var(--go) 20%,transparent);border-radius:8px;box-shadow:0 0 0 5px color-mix(in srgb,var(--go) 20%,transparent)}.ln.say .wd,.ln.now_ .wd{color:var(--hot)}.off.nx::before{background:var(--go);height:5px}.wd.at{background:color-mix(in srgb,var(--go) 32%,transparent)}.off.at::before{height:7px;animation:at .8s ease-in-out infinite alternate}@keyframes at{from{opacity:.45}}
 .go.live::before{content:"";display:inline-block;width:13px;height:13px;border-radius:50%;background:currentColor;margin-inline-end:10px;animation:beat 1.1s ease-in-out infinite alternate}@keyframes beat{from{opacity:.3;transform:scale(.75)}}
 textarea{font:inherit;width:100%;padding:10px;border-radius:9px;border:2px solid var(--soft);background:var(--page);color:var(--ink)}.shot{position:relative}.shot img{height:110px;border-radius:8px;display:block}.shot button{position:absolute;top:-10px;right:-10px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#0f4350;display:grid;place-items:center;transform:scale(.8)}
 main a{color:inherit;text-underline-offset:3px}#print{display:none}
@@ -645,11 +646,11 @@ function put(el,c,tap){el.className='wd '+c;const off=/\boff\b/.test(c);el.first
 const stag=(els,ms=60,all=480)=>els.forEach((e,i)=>e.style.setProperty('--d',Math.round(i*Math.min(ms,all/els.length))+'ms'));
 /* one perek drawn as a page: a bar for each line, inked as it is learned */
 function leaf(pi,D,fresh=new Set(),mini){
-  let k=0;const ms=MI.map((x,i)=>({...x,m:i+1})).filter(x=>x.p===pi),tot=ms.reduce((n,x)=>n+x.lines.length,0),c=mini?(tot>40?3:2):tot>48?3:2;
+  let k=0;const red=new Set(D.spots),ms=MI.map((x,i)=>({...x,m:i+1})).filter(x=>x.p===pi),tot=ms.reduce((n,x)=>n+x.lines.length,0),c=mini?(tot>40?3:2):tot>48?3:2;
   const st=x=>D.M[x.m-1],nl=ms.reduce((n,x)=>n+st(x).lines.size,0),nk=ms.reduce((n,x)=>n+(st(x).known?x.lines.length:0),0);
-  return`<div class="leaf" style="--c:${c}" role="img" aria-label="Perek ${pname(pi)}: ${nl} of ${tot} lines learned, ${nk} said to a person">${ms.map(x=>`<div class="mb"><b>${NUM[x.n-1]}</b>${ofM(x.m).map(l=>{const has=st(x).lines.has(l.id),nw=has&&fresh.has(l.id);return`<i class="${has?st(x).known?'k':'l':''}${nw?' n':''}" style="width:${Math.min(100,30+l.w.length*9)}%${nw?`;--d:${300+k++*220}ms`:''}"></i>`}).join('')}</div>`).join('')}</div>`}
+  return`<div class="leaf" style="--c:${c}" role="${!mini&&ms.some(x=>ofM(x.m).some(l=>red.has(l.id)))?'group':'img'}" aria-label="Perek ${pname(pi)}: ${nl} of ${tot} lines learned, ${nk} said to a person">${ms.map(x=>`<div class="mb${!mini&&ofM(x.m).some(l=>red.has(l.id))?' fx':''}"><b>${NUM[x.n-1]}</b>${ofM(x.m).map(l=>{const has=st(x).lines.has(l.id),nw=has&&fresh.has(l.id);const bad=red.has(l.id);return`<i${bad&&!mini?` data-fix="${l.id}" role="button" tabindex="0" aria-label="Fix this line: ${esc(l.w.map(word).join(' '))}"`:''} class="${has?st(x).known?'k':'l':''}${bad?' bad':''}${nw?' n':''}" style="width:${Math.min(100,30+l.w.length*9)}%${nw?`;--d:${300+k++*220}ms`:''}"></i>`}).join('')}</div>`).join('')}</div>`}
 const KEY='<div class="key"><span>said to a person</span><span class="l">learned</span><span class="e">to learn</span></div>';
-const leafPage=(pi,D,fresh)=>`<div class="page"><div class="top" lang="he"><span>${CB[pb(pi)].he}</span><span>${pk(pi).name}</span></div>${leaf(pi,D,fresh)}${KEY}</div>`;
+const leafPage=(pi,D,fresh)=>`<div class="page"><div class="top" lang="he"><span>${CB[pb(pi)].he}</span><span>${pk(pi).name}</span></div>${leaf(pi,D,fresh)}${D.spots.some(id=>MI[LN[id].m-1].p===pi)?KEY.replace('</div>','<span class="r">to fix</span></div>')+'<p class="small" style="margin:8px 0 0">Tap a red line to fix it.</p>':KEY}</div>`;
 
 let busy=false,quit=null;
 const focusH=()=>{scrollTo(0,0);const h=$('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};
@@ -744,16 +745,17 @@ function learn({l,prev,bar,title,from=0,done}){
   const T=['Read it aloud twice','Say it, gaps too','Say it from the first letters','Now by heart','Did you get it all?'],
     U=['Look at the page. Next, some words will lift away.','Say the whole line, with the missing words.','Only the first letters are left.','Stuck? Tap a blank and that word comes back.','Tap any word you missed.'];
   const note=me().english?`<p class="teitch">${esc(l.teitch)}</p>`:'',S=stage({m:l.m,title:T[st],bar,lead:prev?[prev]:[],R:[l],big:true,note}),els=l.w.map(w=>S.W[w.id]);stag(els);
-  load(l.m);if(st===0&&me().auto)hear(l);
+  const lit=on=>$(`[data-l="${l.id}"]`)?.classList.toggle('say',on),sing=o=>hear(l,{...o,at:()=>lit(true),end:()=>lit(false)}); // orange while it is said, by the recording or by the learner
+  load(l.m);if(st===0&&me().auto)sing();
   const listen=()=>withEar(()=>{told={};wrong={};helped={};hint='';was=null;st=3;live={r:{},p:0};paint(true);
     ear=listenTo(l.w,l.m,{help(i,v){const w=l.w[i];if(!w||told[w.id])return false;if(v===1)hint=w.id;else{helped[w.id]=1;hint=''}paint()},word(res,p){if(live){live={r:res,p};paint()}},end(ok){live=null;if(ok){was=l.w.filter(w=>!told[w.id]&&(helped[w.id]||!ok.has(w.id))).map(w=>w.id);was.forEach(w=>wrong[w]=1);st=4}paint(true)}})});
-  const paint=hold=>{if(st>2&&!live)hush();
-    if(live){S.head('Listening','Say the line by heart. If you get stuck, wait a moment or tap a blank.');l.w.forEach((w,i)=>{const c=live.r[i]&&!helped[w.id]?live.r[i]:'';put(els[i],(c?c==='unc'?'unsure':'':told[w.id]||helped[w.id]?'told':hint===w.id?'off fl':'off')+' nx'+(i===live.p?' at':''),!c&&!told[w.id]&&!helped[w.id])});S.sec([]);S.pri('I’m done',()=>HEAR.stop(),hold);$('#pri').classList.add('live');return}
+  const paint=hold=>{if(st>2&&!live)hush();if(live||!playing)lit(!!live);
+    if(live){S.head('Listening','Say the orange line by heart. If you get stuck, wait a moment or tap a blank.');l.w.forEach((w,i)=>{const c=live.r[i]&&!helped[w.id]?live.r[i]:'';put(els[i],(c?c==='unc'?'unsure':'':told[w.id]||helped[w.id]?'told':hint===w.id?'off fl':'off')+' nx'+(i===live.p?' at':''),!c&&!told[w.id]&&!helped[w.id])});S.sec([]);S.pri('I’m done',()=>HEAR.stop(),hold);$('#pri').classList.add('live');return}
     $('#pri').classList.remove('live');
     ls.set('at',{l:l.id,st:Math.min(st,3),day:today(),who:L});
     S.head(st===4&&was?was.length?'Here is what was heard':'Every word was heard':title&&st===from?title:T[st],st===4&&was?was.length?`The marked words were not heard${Object.keys(helped).length?', or were shown to you':''}. Tap a word to change its mark.`:'':U[st]);
     l.w.forEach((w,i)=>put(els[i],st===1&&i%2?'off':st===2?'off fl':st===3?told[w.id]?'told':'off':st===4?wrong[w.id]?'wrong':told[w.id]?'told':'':'',st===3&&!told[w.id]||st===4));
-    S.sec([...(st<3?[['Hear it',()=>hear(l),'hear']]:[]),...(st===0?[['Slowly',()=>hear(l,{slow:true}),'slow']]:[]),...(st>0&&st<4?[['Put words back',()=>{st--;told={};paint()}]]:[]),...(st===3&&window.HEAR?[earFirst()?['Check it myself',()=>{st=4;was=null;paint(true)}]:['Listen to me',listen,'ear']]:[]),...(st===4&&was?.length?[['Say it again',listen],...(was.some(w=>wrong[w])?[[was.length>1?'I said them right':'I said it right',()=>{const x=was.filter(w=>wrong[w]);HEAR.right(x.map(w=>WORDS[w].src),x.map(w=>l.w.findIndex(y=>y.id===w)));was.forEach(w=>delete wrong[w]);if(Object.keys({...wrong,...told}).length)paint();else done()}]]:[])]:[])]);
+    S.sec([...(st<3?[['Hear it',()=>sing(),'hear']]:[]),...(st===0?[['Slowly',()=>sing({slow:true}),'slow']]:[]),...(st>0&&st<4?[['Put words back',()=>{st--;told={};paint()}]]:[]),...(st===3&&window.HEAR?[earFirst()?['Check it myself',()=>{st=4;was=null;paint(true)}]:['Listen to me',listen,'ear']]:[]),...(st===4&&was?.length?[['Say it again',listen],...(was.some(w=>wrong[w])?[[was.length>1?'I said them right':'I said it right',()=>{const x=was.filter(w=>wrong[w]);HEAR.right(x.map(w=>WORDS[w].src),x.map(w=>l.w.findIndex(y=>y.id===w)));was.forEach(w=>delete wrong[w]);if(Object.keys({...wrong,...told}).length)paint();else done()}]]:[])]:[])]);
     const e=new Set([...Object.keys(told),...Object.keys(wrong)]).size;
     if(st===3&&earFirst())S.pri('Listen to me',listen,hold);
     else if(st<4)S.pri('I said it',()=>{st++;was=null;if(st===3){told={};wrong={}}paint(true)},hold);
@@ -770,6 +772,12 @@ function filled(m,bar,next){
 
 const backOf=l=>l.n>1?LN[l.m+'.'+(l.n-1)]:l.m%1000>1?ofM(l.m-1).at(-1):null;
 const leave=fn=>()=>ask('Stop here?','Everything you finished is saved. You can pick up at this line later today.','Stop for now','Keep going',fn);
+/* one line that had a mistake, fixed on its own. home: draws the page it was opened from */
+function fixLine(id,home){const l=LN[id];hush();busy=true;quit=()=>{endBusy();home()};learn({l,prev:backOf(l),bar:null,title:'Fix this line',from:0,done:()=>{const ev=add({t:'fix',l:id});ls.set('at',{});endBusy();home();toast('All right. Saved.',()=>{add({t:'undo',ids:[ev]});if(!busy)render()})}})}
+/* a red line on the page of lines. The lines are thin, so a tap anywhere in that mishnah takes the nearest red one */
+function fixTap(e){if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;const b=e.target.closest?.('.mb.fx');if(!b)return;e.preventDefault();
+  const far=i=>{const q=i.getBoundingClientRect();return Math.abs((q.top+q.bottom)/2-e.clientY)},i=e.type==='keydown'?e.target.closest('[data-fix]'):[...b.querySelectorAll('[data-fix]')].sort((x,y)=>far(x)-far(y))[0];if(i)fixLine(i.dataset.fix,()=>go('today'))}
+document.addEventListener('click',fixTap);document.addEventListener('keydown',fixTap);
 function endBusy(){hush();busy=false;quit=null;document.body.classList.remove('sess')}
 function session(P){
   if(window.HEAR&&SITE.email())HEAR.warm();
@@ -963,9 +971,10 @@ function vMish(){
     <p class="soft small">Solid ink means it was said to a person.</p><div class="row"><button class="btn" id="cb">Choose mesechtos</button>${mine.every(s=>s.known)?`<button class="btn" id="p4">Print the siyum page for ${B.en}</button>`:''}</div>`;if($('#p4'))$('#p4').onclick=()=>printSiyum(-1-B.b);$('#cb').onclick=()=>vBooks();
     $$('[data-b]').forEach(b=>b.onclick=()=>{seen_=+b.dataset.b;vMish()});
     $$('[data-p]').forEach(b=>b.onclick=()=>{perek=+b.dataset.p;const a=inP(D,perek);open_=(a.find(s=>!s.full)||a[0]).m;vMish();focusH()});return}
-  const lab=s=>s.known?'In ink':s.full?'Learned':s.lines.size?`${s.lines.size} of ${ofM(s.m).length}`:'New',s=D.M[open_-1];
+  const lab=s=>s.known?'In ink':s.full?'Learned':s.lines.size?`${s.lines.size} of ${ofM(s.m).length}`:'New',s=D.M[open_-1],fx_=ofM(open_).filter(l=>D.spots.includes(l.id));
   main.innerHTML=`<div><button class="link" id="bk">All of ${B.en}</button></div><h2 style="margin-top:0">Perek ${pname(perek)}</h2>
   <div class="cells">${D.M.filter(x=>MI[x.m-1].p===perek).map(x=>`<button class="${x.known?'known':x.lines.size?'learning':''}" data-m="${x.m}" aria-pressed="${x.m===open_}"><b lang="he">${NUM[MI[x.m-1].n-1]}</b><span>${lab(x)}</span></button>`).join('')}</div>
+  ${fx_.length?`<p style="margin:12px 0 6px"><b>${pl(fx_.length,'line')} to fix.</b> Tap ${fx_.length>1?'one':'it'} to start.</p><div class="row" style="margin-bottom:16px">${fx_.map(l=>`<button class="btn" data-fl="${l.id}"><span class="he" lang="he" dir="rtl" style="font-size:1.2rem;line-height:1.3">${esc(l.w.slice(0,3).map(word).join(' '))}${l.w.length>3?'…':''}</span></button>`).join('')}</div>`:''}
   <div class="page">${top_(open_)}<div class="he" lang="he">${linesHTML(ofM(open_),'span',w=>D.miss[w.id]>1?'weak':'')}</div>${ofM(open_).some(l=>l.w.some(w=>D.miss[w.id]>1))?'<p class="teitch small">Underlined words were missed more than once.</p>':''}</div><p class="soft small" style="margin-top:0">Tap a line to hear it from there.</p>
   <h3 style="margin-top:14px">Print perek ${pname(perek)}</h3><div class="row" style="margin-bottom:18px"><button class="btn" id="p1">Full text</button><button class="btn" id="p2">First letters only</button>${D.M.every(x=>MI[x.m-1].p!==perek||x.known)?'<button class="btn" id="p3">Siyum page</button>':''}</div>
   <div class="dock"><div class="two"><button class="btn" id="he_">Hear it</button><button class="btn" id="fr">Say it to someone</button></div><button class="btn go" id="sy">Say it by heart</button></div>`;
@@ -973,6 +982,7 @@ function vMish(){
     play(m,n,ofM(m).length,{at:k=>{$$('.ln').forEach(x=>x.classList.toggle('now_',x.dataset.l===m+'.'+k));const q=$('.now_').getBoundingClientRect();if(q.bottom>innerHeight-170||q.top<0)$('.now_').scrollIntoView({block:'center',behavior:'smooth'})},end:all=>{if(view!=='mishnayos'||busy||open_!==m)return;$$('.now_').forEach(x=>x.classList.remove('now_'));
       if(all&&MI[m]?.p===perek){open_=m+1;vMish();$('#he_').from(1)}else{$('#he_').textContent='Hear it';$('#he_').onclick=()=>from(1)}}})};
   $('#he_').onclick=()=>from(1);$('#he_').from=from;$$('.ln').forEach(x=>x.onclick=()=>from(LN[x.dataset.l].n));
+  $$('[data-fl]').forEach(b=>b.onclick=()=>fixLine(b.dataset.fl,()=>{vMish();focusH()}));
   $('#p1').onclick=()=>printPerek(perek);$('#p2').onclick=()=>printPerek(perek,true);if($('#p3'))$('#p3').onclick=()=>printSiyum(perek);
   $('#bk').onclick=()=>{hush();perek=-1;vMish();focusH()};$$('.cells button').forEach(b=>b.onclick=()=>{hush();open_=+b.dataset.m;vMish()});
   $('#sy').onclick=()=>{hush();busy=true;quit=()=>{endBusy();vMish()};const letters={};recall({letters,ls:ofM(open_),m:open_,title:`Mishnah ${nameOf(open_)} by heart`,sub:'Say it aloud, starting from these words.',done:errs=>{if(letters.used){endBusy();vMish();return toast('Good practice. Say it without the letters to have it count.')}const id=add({t:s.full?'recall':'chain',m:open_,by:'self',errs});endBusy();vMish();if(!errs.length)FX.win(40);toast(errs.length?'Saved. Those lines come back tomorrow.':praise()+' Saved.',()=>{add({t:'undo',ids:[id]});if(!busy)render()})}})};
@@ -1004,7 +1014,7 @@ function vProgress(){
   if(window.SITE?.email())SITE.visits().then(v=>{if(!Array.isArray(v)||view!=='progress'||busy||$('#vis'))return;const n=x=>x==null?'–':(+x).toLocaleString('en-US'),st=v.reduce((a,x)=>a+(+x.stopped||0),0);
     main.insertAdjacentHTML('beforeend',`<div id="vis"><h3>Visitors this week</h3><p class="soft">Only you can see this. Each device counts once a day, and your own visits are left out while you are signed in.${st?` ${st===1?'One person':st+' people'} asked for a code and did not finish.`:''}</p><div class="page"><table><tr><th>Day</th><th>Opened</th><th>Not signed in</th><th>Signed up</th></tr>${v.map(x=>`<tr><td>${shortDay(String(x.d))}</td><td>${n(x.opened)}</td><td>${n(x.guests)}</td><td>${n(x.joined)}</td></tr>`).join('')}</table></div></div>`)});
   bindWho();if($('#li'))$('#li').onclick=()=>farher(wait.m);
-  $$('[data-g]').forEach(b=>b.onclick=()=>{const l=LN[lineOf(b.dataset.g)];busy=true;quit=()=>go('progress');learn({l,prev:backOf(l),bar:null,title:'Fix this line',from:0,done:()=>{const id=add({t:'fix',l:l.id});ls.set('at',{});go('progress');toast('All right. Saved.',()=>{add({t:'undo',ids:[id]});if(!busy)render()})}})});
+  $$('[data-g]').forEach(b=>b.onclick=()=>{const l=LN[lineOf(b.dataset.g)];fixLine(l.id,()=>go('progress'))});
 }
 const FB={text:'',shots:[]};
 /* makes a picture small enough to send. Redrawing it also drops hidden details such as location */
@@ -1033,6 +1043,8 @@ function settings2(){
     d.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>ask('Stop signing in this way?','You can still sign in by email.','Remove','Keep it',async()=>{try{await PK.del(a[+b.dataset.n].id);show('Removed.')}catch(e){show('It could not be removed. Please try again.')}}))})();
 }
 const opened=new Set();
+/* one section open at a time. The tapped title stays where it is on the screen while the one above it closes */
+const oneOpen=all=>all.forEach(d=>d.querySelector('summary').onclick=()=>{const old=all.filter(x=>x!==d&&x.open);if(d.open||!old.length)return;const s=d.querySelector('summary'),y=s.getBoundingClientRect().top,back=()=>{const m=s.getBoundingClientRect().top-y;if(Math.abs(m)>1)scrollBy({top:m,behavior:'instant'})};old.forEach(x=>x.open=false);d.addEventListener('toggle',()=>{back();requestAnimationFrame(back)},{once:true})});
 function vOptions(){
   if(!BK.length)return waiting();
   const D=derive(),u=me(),nm=esc(nameOr(u.name)),gp=goalPace(D),pace=+u.pace||25,cue=u.cue??2,look=ls.get('look',''),still=ls.get('still',false),B=CB[BK[0]],ug=goal(),left=cnt(LINES.filter(l=>bk(l.m)===B.b&&!D.M[l.m-1].lines.has(l.id)));
@@ -1065,7 +1077,7 @@ function vOptions(){
   <div style="height:28px"></div>`;
   const again=()=>{const y=scrollY,f=document.activeElement,k=f?.id?'#'+f.id:f?.dataset.x!==undefined?`[data-k="${f.parentElement.dataset.k}"] [data-x='${f.dataset.x}']`:f?.dataset.c?`[data-c="${f.dataset.c}"]`:'';vOptions();scrollTo(0,y);if(k)$(k)?.focus({preventScroll:true})};
   const set=o=>{Object.assign(me(),o);saveL();applySize();again()};
-  $$('.set').forEach(d=>d.ontoggle=()=>{d.open?opened.add(d.dataset.o):opened.delete(d.dataset.o);});
+  oneOpen([...$$('.set')]);$$('.set').forEach(d=>d.ontoggle=()=>{d.open?opened.add(d.dataset.o):opened.delete(d.dataset.o);});
   $$('.seg[data-k] button').forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.k,v=JSON.parse(b.dataset.x);if(k==='look'){ls.set('look',v);applySize();again()}else{set({[k]:v});if(k==='voice'||k==='slow')hear(LINES[0])}});
   $$('[data-c]').forEach(b=>b.onchange=()=>{const k=b.dataset.c;if(k==='still'){ls.set('still',b.checked);applySize()}else if(k==='snd'){ls.set('snd',b.checked);if(b.checked)FX.play('chime')}else if(k==='ear'){if(!b.checked){ls.set('ear',false);again()}else{b.checked=false;withEar(()=>{ls.set('ear',true);if(view==='options'&&!busy)again()},true)}}else set({[k]:b.checked})});
   bindWho();$('#nm').onchange=()=>{const n=$('#nm').value.trim();set({name:n||'Learner'});toast('Name saved.')};

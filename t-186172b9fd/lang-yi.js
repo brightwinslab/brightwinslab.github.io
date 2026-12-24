@@ -485,4 +485,6 @@ window.TXT = {
 "Remove the recording of chapter {n} from this device? Your learning is not affected.": "אוועקנעמען די רעקארדינג פון פרק {n} פון דעם מכשיר? אייער לערנען ווערט נישט אנגערירט.",
 "Chapter {n} now works without internet.": "פרק {n} ארבעט יעצט אן אינטערנעט.",
 "The download did not finish. Check the internet connection and try again.": "דאס אראפלאדן איז נישט געענדיגט געווארן. קוקט איבער די אינטערנעט פארבינדונג און פרובירט נאכאמאל.",
+"Tap a red lamp to fix its phrase.": "דריקט אויף א רויט לעמפל צו פארריכטן איר שטיקל.",
+"Say the whole phrase aloud twice.": "זאגט הויך דאס גאנצע שטיקל צוויי מאל.",
 };
