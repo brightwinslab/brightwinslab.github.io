@@ -142,4 +142,7 @@ if(r.sent){say('Sent to '+v+'. If it isn\'t there in a minute or two, look in yo
 else if(r.waiting){say('We saved your email. So many people joined today that your link will come within a day.',1);$('f').reset()}
 else{say(MSG[r.error]||'That didn\'t work. Please try again, or write to support@brightwinslab.com.');if(r.error==='email'){em.setAttribute('aria-invalid','true');em.focus()}}
 busy=false;g.removeAttribute('aria-disabled')};
+/* one number a day: how many devices visited, and how many came from WhatsApp. Nothing about the person is sent */
+try{const d=new Date().toDateString(),wa=new URLSearchParams(location.search).get('utm_source')==='whatsapp',no=localStorage.getItem('bwl-nocount')||/[?&]nocount\b/.test(location.search)||navigator.webdriver;
+if(!no&&localStorage.getItem('tanya-web-seen')!==d){localStorage.setItem('tanya-web-seen',d);fetch('https://mwoiwjtxasuaukducaxo.supabase.co/rest/v1/rpc/tanya_see',{method:'POST',keepalive:true,headers:{apikey:'sb_publishable_OE9nOZC2s79KO69KMRz3Aw_-FSZQ-xW','Content-Type':'application/json'},body:JSON.stringify({p_src:wa?'web-wa':'web'})}).catch(()=>{})}}catch(e){}
 }</script><script src="../c.js" defer></script></body></html>
