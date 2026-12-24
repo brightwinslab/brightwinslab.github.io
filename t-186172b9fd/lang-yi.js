@@ -81,7 +81,7 @@ window.TXT = {
 "Say one phrase at a time. At the ding, when it lights up in gold, go on to the next. Hold the phone close, in a quiet place.": "זאגט איין שטיקל אויפאמאל. ווען עס קלינגט און דאס קומענדיגע שטיקל ווערט גאלד, גייט ווייטער. האלט דעם טעלעפאן נאענט, אין א שטילן פלאץ.",
 "Hold the phone close, in a quiet place, and say it at a steady pace. Take your time.": "האלט דעם טעלעפאן נאענט, אין א שטילן פלאץ, און זאגט עס אין א גלייכן טעמפא. איר דארפט זיך נישט איילן.",
 "After about 5 quiet seconds you get the first letter, and after 10 the word is shown.": "ווען עס איז שטיל בערך 5 סעקונדעס, באווייזט זיך דער ערשטער אות, און ביי 10 סעקונדעס דאס גאנצע ווארט.",
-"The listener was taught Ashkenazic pronunciation. If it misses words you said right, use the check buttons.": "דער הערער איז אויסגעלערנט אויף אשכנז׳ישע הברה. אויב ער פארפאסט ווערטער וואס איר האט ריכטיג געזאגט, ניצט די קנעפלעך.",
+"It understands both Israeli and Ashkenazic pronunciation. If it misses words you said right, use the check buttons.": "דער הערער פארשטייט סיי ישראלישע און סיי אשכנז׳ישע הברה. אויב ער פארפאסט ווערטער וואס איר האט ריכטיג געזאגט, ניצט די קנעפלעך.",
 "Hint shows the first letter. A second tap shows the word and counts it as needing help.": "דער רמז ווייזט דעם ערשטן אות. א צווייטער דריק ווייזט דאס ווארט, און עס ווערט גערעכנט אז איר האט געדארפט הילף.",
 "Say each word slowly and clearly.": "זאגט יעדעס ווארט פאמעליך און קלאר.",
 "💡 Hint": "💡 רמז",

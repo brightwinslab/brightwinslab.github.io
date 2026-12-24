@@ -81,7 +81,7 @@ window.TXT = {
 "Say one phrase at a time. At the ding, when it lights up in gold, go on to the next. Hold the phone close, in a quiet place.": "אמרו קטע אחד בכל פעם. כשנשמע צליל והקטע הבא נדלק בזהב, המשיכו אליו. החזיקו את הטלפון קרוב, במקום שקט.",
 "Hold the phone close, in a quiet place, and say it at a steady pace. Take your time.": "החזיקו את הטלפון קרוב, במקום שקט, ודברו בקצב אחיד. אין צורך למהר.",
 "After about 5 quiet seconds you get the first letter, and after 10 the word is shown.": "אחרי כ־5 שניות של שקט תופיע האות הראשונה, ואחרי 10 תופיע המילה כולה.",
-"The listener was taught Ashkenazic pronunciation. If it misses words you said right, use the check buttons.": "המאזין אומן על הגייה אשכנזית. אם הוא מפספס מילים שאמרתם נכון, השתמשו בכפתורי הבדיקה.",
+"It understands both Israeli and Ashkenazic pronunciation. If it misses words you said right, use the check buttons.": "המאזין מבין גם הגייה ישראלית וגם הגייה אשכנזית. אם הוא מפספס מילים שאמרתם נכון, השתמשו בכפתורי הבדיקה.",
 "Hint shows the first letter. A second tap shows the word and counts it as needing help.": "הרמז מראה את האות הראשונה. לחיצה שנייה מראה את המילה, והיא נחשבת למילה שהצריכה עזרה.",
 "Say each word slowly and clearly.": "אמרו כל מילה לאט וברור.",
 "💡 Hint": "💡 רמז",

@@ -1107,7 +1107,7 @@ function drawTest(){
    <div ${T.finished?'hidden':''}>
      <div id="stuck" hidden style="margin-top:10px"><p class="note" style="margin:0 0 8px">${tx("I can hear you, but the phone can't make out these words. If you said this phrase right, tap here and keep going.")}</p><button class="btn" id="stk" style="width:100%">${tx('✓ I said this phrase right')}</button></div>
      <details class="alt" style="margin-top:4px" ${tips<3?'open':''}><summary>${tx('How this works')}</summary>
-     ${mic?`<p class="note" style="margin:0">${dict.byPhrase&&T.pieces.length>1?tx('Say one phrase at a time. At the ding, when it lights up in gold, go on to the next. Hold the phone close, in a quiet place.'):tx('Hold the phone close, in a quiet place, and say it at a steady pace. Take your time.')} ${tx('After about 5 quiet seconds you get the first letter, and after 10 the word is shown.')} ${tx('The listener was taught Ashkenazic pronunciation. If it misses words you said right, use the check buttons.')}</p>`:''}
+     ${mic?`<p class="note" style="margin:0">${dict.byPhrase&&T.pieces.length>1?tx('Say one phrase at a time. At the ding, when it lights up in gold, go on to the next. Hold the phone close, in a quiet place.'):tx('Hold the phone close, in a quiet place, and say it at a steady pace. Take your time.')} ${tx('After about 5 quiet seconds you get the first letter, and after 10 the word is shown.')} ${tx('It understands both Israeli and Ashkenazic pronunciation. If it misses words you said right, use the check buttons.')}</p>`:''}
      <p class="note" style="margin:6px 0 0">${tx('Hint shows the first letter. A second tap shows the word and counts it as needing help.')}</p></details>
      ${mic?'<div id="selfbox"></div>':''}
    </div>
