@@ -522,6 +522,14 @@ const LAT=[['tch','צ'],['sch','ש'],['sh','ש'],['ch','כ'],['kh','כ'],['ck','
 const latin=w=>{let t=w.toLowerCase().replace(/[^a-z]/g,''),o='';while(t){const m=LAT.find(([k])=>t.startsWith(k));if(m){o+=m[1];t=t.slice(m[0].length)}else{o+='א';t=t.slice(1)}}return o};
 const heardWords=()=>((cur.done||'')+' '+(cur.sess||'')).trim().split(/\s+/).filter(t=>/[\u05D0-\u05EA\da-z]/i.test(t));
 const asHeb=t=>/[a-z]/i.test(t)&&!/[\u05D0-\u05EA]/.test(t)?latin(t):t;
+// The nearest place ahead (up to 45 words) where words heard one after another fit the text: two within reach, three when it is further.
+// A short word such as על or זה is too common to go by.
+function catchUp(toks,from,pos){
+  const good=(i,k)=>i<toks.length&&k<cur.b&&snd(W[k].t).length>=2&&!lenient(W[k].t)&&match(toks[i],W[k].t)>=.75;
+  let best=null;for(let k=pos;k<Math.min(cur.b,pos+45);k++)for(let i=from;i<toks.length;i++){if(!good(i,k))continue;
+    let n=1,x=i,y=k,len=snd(W[k].t).length;for(;;){if(good(x+1,y+1)){x++;y++;n++;len+=snd(W[y].t).length}else if(good(x+2,y+2)){x+=2;y+=2;n++;len+=snd(W[y].t).length}else if(good(x+1,y+2)){x++;y+=2;n++;len+=snd(W[y].t).length}else break}
+    const far=k-pos;if(n<(far>12?3:2)||len<(far>12?8:5))continue;const v=n-far*.08-(i-from)*.03;if(!best||v>best.v)best={i,k,v}}
+  return best}
 function align(){
   const said=heardWords(),all=said.map(asHeb);
   // The listener can take words back, so there may be fewer now than were counted as used; without this the next words would be skipped
@@ -535,7 +543,11 @@ function align(){
   const reach=()=>{for(let k=cur.b-1;k>=pos;k--)if(K[k]){pos=k+1;break}};
   keep();reach();
   // stuck behind a run of badly heard words: pick up again where the person is once two words fit
-  if(pos<=cur.pos&&toks.length-used>2){const z=lineUp(toks.slice(used),pos,cur.b,K,.5);if(z.score>=1.2){for(const k in z.hit){hit[k]=z.hit[k]+used;if(z.half[k])half[k]=1}pos=z.pos;keep();reach()}}
+  if(pos<=cur.pos&&toks.length-used>2){const z=lineUp(toks.slice(used),pos,cur.b,K,.5);if(z.score>=1.2){for(const k in z.hit){hit[k]=z.hit[k]+used;if(z.half[k])half[k]=1}pos=z.pos;keep();reach();used+=z.used}}
+  // Fast speech: whole phrases can go by unwritten, and the words after them are too far ahead for the line-up above. Look for the next place
+  // where a run of clearly heard words fits, and go on from there. What was passed over is dotted, never wrong.
+  for(let n=0;n<8&&toks.length-used>=2;n++){const at=catchUp(toks,used,pos);if(!at)break;
+    const z=lineUp(toks.slice(at.i),at.k,cur.b,K,0);if(!z.used||z.pos<=pos)break;for(const k in z.hit){hit[k]=z.hit[k]+at.i;if(z.half[k])half[k]=1}pos=z.pos;used=at.i+z.used;keep();reach()}
   for(let k=cur.alignStart;k<cur.b;k++){
     const got=sure(k)||K[k];
     if(k>=pos)delete cur.res[k];
@@ -586,7 +598,7 @@ function onVague(ms){
   let k=cur.pos;while(cur.soft[k])k++;for(let i=0;i<n&&k<cur.pos+10&&k<cur.b;i++,k++)cur.soft[k]=1;
   cur.lastMove=Date.now();cur.quiet=0;cur.vague=(cur.vague||0)+1;hlog('could not write',(ms/1000).toFixed(1)+'s');showStuck();if(!cur.sess)closePiece();
 }
-function showStuck(){const d=document.getElementById('stuck');if(d)d.hidden=!cur||cur.finished||!((cur.vague||0)>=2)}
+function showStuck(){const d=document.getElementById('stuck');if(d)d.hidden=!cur||cur.finished||!((cur.vague||0)>=2||(cur.heardAt||0)>cur.lastMove+2500)} // or it writes words that fit nowhere
 function onHeard(text,final){
   if(TR){trHeard(text,final);return}
   if(!cur||cur.finished)return;
@@ -601,12 +613,24 @@ function help(){
   if(cur.helpLvl===0){cur.helpLvl=1;cur.res[cur.pos+'h']=1;paintWords();return}
   const k=cur.pos; advanceTo(k,'miss'); speakWord(k); paintWords(); checkEnd();
 }
-function saidIt(){ // the phone missed these words, Zev didn't
-  const c=cur;if(!c||!c.finished||!c.unheard.length)return;const touched=new Set();if(c.done||c.sess)learnFrom(heardWords().map(asHeb),c.a,c.b,new Set(c.unheard));
-  EAR.h=EAR.h||{};c.unheard.forEach(k=>{const w=strip(W[k].t);if(!/^[ושכ]?(לא|אל|אינ|בלי|בלתי)$/.test(w))EAR.h[w]=(EAR.h[w]||0)+1});saveEar();
-  c.unheard.forEach(k=>{c.res[k]='ok';touched.add(W[k].c);c.cnt.unc--});c.unheard=[];
-  touched.forEach(ci=>{let e=0;for(let k=Math.max(c.a,C[ci].a);k<Math.min(c.b,C[ci].b);k++)e+=c.res[k]==='miss'?1:c.res[k]==='unc'?.34:0;c.errs[ci]=e;if(c.regrade)c.regrade(ci,e,c)});
-  save();const af=document.getElementById('after'),kids=af?[...af.children]:[];drawTest();const a2=document.getElementById('after');kids.forEach(x=>a2.appendChild(x));
+// Zev says these words were right after all, and his word is taken: yellow or red, one word or all of them.
+function markRight(list){
+  const c=cur;if(!c||!c.finished)return;list=list.filter(k=>c.res[k]!=='ok');if(!list.length)return;
+  const quiet=new Set(list.filter(k=>c.unheard.includes(k)));
+  if(quiet.size&&(c.done||c.sess))learnFrom(heardWords().map(asHeb),c.a,c.b,quiet);
+  EAR.h=EAR.h||{};quiet.forEach(k=>{const w=strip(W[k].t);if(!/^[ושכ]?(לא|אל|אינ|בלי|בלתי)$/.test(w))EAR.h[w]=(EAR.h[w]||0)+1});saveEar();
+  list.forEach(k=>{if(c.res[k]==='miss'){c.cnt.miss--;if(!c.fix)dayLog().fixed=(dayLog().fixed||0)+1;if(!c.res[k+'p'])missWord(k,-1)}else c.cnt.unc--;c.res[k]='ok';delete c.res[k+'h'];delete c.res[k+'p']});
+  c.unheard=c.unheard.filter(k=>!quiet.has(k));
+  new Set(list.map(k=>W[k].c)).forEach(ci=>{let e=0;for(let k=Math.max(c.a,C[ci].a);k<Math.min(c.b,C[ci].b);k++)e+=c.res[k]==='miss'?1:c.res[k]==='unc'?.34:0;c.errs[ci]=e;if(c.regrade)c.regrade(ci,e,c)});
+  save();FX.play(c.cnt.miss||c.cnt.unc?'tick':'chime');drawTest();if(c.onDone)c.onDone(c,true); // true: only the buttons are drawn again, nothing is counted twice
+  // (a day's counts only go up, so that two devices can be combined; what he corrected is counted beside the mistakes)
+}
+const saidIt=()=>cur&&cur.finished&&markRight([...cur.unheard]);
+const range=(a,b)=>[...Array(b-a)].map((_,i)=>a+i);
+function allRight(){ // in the middle of a test, or after it
+  const c=cur;if(!c)return;if(c.finished){markRight(range(c.a,c.b));return}
+  const yes=()=>{if(cur!==c||c.finished)return;for(let k=c.a;k<c.b;k++){c.res[k]='ok';delete c.res[k+'h'];delete c.res[k+'p']}c.pos=c.b;paintWords();checkEnd()};
+  if(c.heardAt)yes();else ask('Mark all these words as said right?',yes);
 }
 function jumpTo(k){ // he tapped the last word he said
   if(!cur||cur.finished||k<cur.pos||k>=cur.b)return;
@@ -622,8 +646,11 @@ function selfPhrase(ok){ // mark rest of current chunk
 }
 setInterval(()=>{
   if(!cur||!listening||cur.pos>=cur.b)return;
-  const idle=Date.now()-cur.lastMove;
+  const idle=Date.now()-Math.max(cur.lastMove,cur.heardAt||0); // while he is talking, nothing pops up
   if(cur.partialPos>cur.pos)return;
+  showStuck();
+  // he finished, and the phone only missed the last word or two: don't keep him waiting
+  if(idle>3500&&cur.helpLvl===0&&cur.pos>cur.a&&cur.b-cur.pos<=2&&((cur.heardAt||0)>cur.lastMove||cur.vague)){for(let k=cur.pos;k<cur.b;k++)advanceTo(k,'unc');paintWords();checkEnd();return}
   if(idle>5000&&cur.helpLvl===0){cur.helpLvl=1;cur.res[cur.pos+'h']=1;paintWords()}
   else if(idle>10000&&cur.helpLvl===1){
     if((cur.heardAt||0)>cur.lastMove){cur.quiet=0;help();return}
@@ -679,7 +706,7 @@ function paintWords(){
     h+=html+' ';
   }
   box.innerHTML=h;
-  if(!box.dataset.tap){box.dataset.tap=1;box.onclick=e=>{const w=e.target.closest('[data-k]');if(w)jumpTo(+w.dataset.k)}}
+  if(!box.dataset.tap){box.dataset.tap=1;box.onclick=e=>{const w=e.target.closest('[data-k]');if(w)cur&&cur.finished?markRight([+w.dataset.k]):jumpTo(+w.dataset.k)}}
   if(newly.length&&!listening)FX.play(newly.includes('miss')?'help':'tick'); // no sounds into the open microphone
   if(listening&&!cur.finished&&cur.pos!==cur.shown){cur.shown=cur.pos;const e=box.querySelector('.cur');if(e){const q=e.getBoundingClientRect();if(q.bottom>innerHeight-120||q.top<40)scrollBy({top:q.top-innerHeight*.35,behavior:'smooth'})}}
   const hd=document.getElementById('heard'); if(hd)hd.textContent=cur.heard?('Heard: '+cur.heard):'';
@@ -724,7 +751,7 @@ function toggleMic(){
 }
 function drawTest(){
   const T=cur;if(dict&&dictHe&&!T.finished)dict.warm();
-  const res=T.finished?`<div class="card"><b>${T.cnt.miss===0&&T.cnt.unc===0?'Perfect!':T.cnt.miss===0?'Very good':'Done'}</b> · ${T.b-T.a} words · ${T.cnt.miss} needed help · ${T.cnt.unc} unclear${T.unheard&&T.unheard.length?`<div style="margin-top:10px"><button class="btn" id="said">I said the yellow words right</button></div>`:''}</div>`:'';
+  const res=T.finished?`<div class="card"><b>${T.cnt.miss===0&&T.cnt.unc===0?'Perfect!':T.cnt.miss===0?'Very good':'Done'}</b> · ${T.b-T.a} words · ${T.cnt.miss} needed help · ${T.cnt.unc} unclear${T.cnt.miss||T.cnt.unc?`<div class="row" style="margin-top:10px">${T.unheard.length?'<button class="btn" id="said">I said the yellow words right</button>':''}<button class="btn" id="allr">I said every word right</button></div><p class="note" style="margin:8px 0 0">Or tap a yellow or red word to mark just that one right.</p>`:''}</div>`:'';
   slot.innerHTML=`
    ${T.title?`<h2>${esc(T.title)}</h2>`:''}
    <div class="bar" style="margin:6px 0 12px"><i id="tprog" style="width:0"></i></div>
@@ -744,13 +771,14 @@ function drawTest(){
      <button class="btn" id="okw">Knew this word</button>
      <button class="btn" id="okp">Knew this phrase</button>
      <button class="btn" id="badp">Missed this phrase</button>
+     <button class="btn" id="${T.finished?'':'allr'}">I said it all right</button>
    </div>
    <div class="row" style="margin-top:10px">
      <label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="fl" ${T.hint==='fl'?'checked':''} style="min-height:0"> First-letter hints</label>
      <label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="say" ${T.say?'checked':''} style="min-height:0"> Play the word when I need help</label>
    </div></div>
    <div class="row" style="margin-top:14px" id="after"></div>`;
-  bind('#said',saidIt);bind('#stk',()=>{cur.vague=0;selfPhrase(true);showStuck()});bind('#mic',toggleMic);bind('#help',help);bind('#hearT',()=>{if(listening&&dict)dict.stop().catch(()=>{});play(T.a,T.b)});bind('#okw',selfOk);bind('#okp',()=>selfPhrase(true));bind('#badp',()=>selfPhrase(false));
+  bind('#said',saidIt);bind('#allr',allRight);bind('#stk',()=>{cur.vague=0;selfPhrase(true);showStuck()});bind('#mic',toggleMic);bind('#help',help);bind('#hearT',()=>{if(listening&&dict)dict.stop().catch(()=>{});play(T.a,T.b)});bind('#okw',selfOk);bind('#okp',()=>selfPhrase(true));bind('#badp',()=>selfPhrase(false));
   const fl=document.getElementById('fl');if(fl)fl.onchange=()=>{T.hint=fl.checked?'fl':'blank';paintWords()};
   const sy=document.getElementById('say');if(sy)sy.onchange=()=>{T.say=sy.checked};
   paintWords();drawMic();
@@ -920,7 +948,7 @@ function runSession(rev,nw,fixes=[]){
     const d=dayLog(); if(nw.length)d.newDone=1; save();
     FX.play('drum');setTimeout(()=>{FX.play('fanfare');FX.confetti(220,.3)},750);
     if(!fixes.length)try{const st=onTrack(),weak=C.map((c,i)=>i).filter(i=>level(i)===1).slice(0,3).map(i=>W.slice(C[i].a,Math.min(C[i].b,C[i].a+4)).map(x=>x.t).join(' ')+'…').join('  ·  ');
-      fetch(SB+'/functions/v1/daily-report',{method:'POST',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify({day:today(),newWords:nw.reduce((s,c)=>s+C[c].b-C[c].a,0),learned:learnedWords(),total:TOTAL,minutes:Math.max(1,Math.round(d.sec/60)),misses:d.err,streak:streakN(),status:st?st.t:'',from:nw.length?W.slice(C[nw[0]].a,C[nw[0]].a+6).map(x=>x.t).join(' '):'',weak})}).catch(()=>{});
+      fetch(SB+'/functions/v1/daily-report',{method:'POST',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify({day:today(),newWords:nw.reduce((s,c)=>s+C[c].b-C[c].a,0),learned:learnedWords(),total:TOTAL,minutes:Math.max(1,Math.round(d.sec/60)),misses:Math.max(0,d.err-(d.fixed||0)),streak:streakN(),status:st?st.t:'',from:nw.length?W.slice(C[nw[0]].a,C[nw[0]].a+6).map(x=>x.t).join(' '):'',weak})}).catch(()=>{});
     }catch(e){}
     main.innerHTML=`<p class="done">Well done, Zev!</p><p>${nw.length?`You learned ${nw.reduce((s,c)=>s+C[c].b-C[c].a,0)} new words today. `:''}You now know ${learnedWords()} of ${TOTAL} words.</p><div class="row"><button class="btn pri" id="home">Back to Today</button><button class="btn" id="pr">See progress</button></div>
     ${!fixes.length&&!Object.keys(S.fh||{}).some(k=>ds(new Date(+k))===today())?`<div class="card" style="margin-top:20px"><b>Say it to someone today</b><p style="margin:6px 0 10px">Hand someone the phone and say ${nw.length?"today's words":'a part of the maamar'} to them by heart.</p><button class="btn" id="fh">Say it to someone</button></div>`:''}`;
@@ -1058,8 +1086,8 @@ function vPractice(){
   <div id="slot"></div>`;
   slot=document.getElementById('slot');
   if(pendingRange){document.getElementById('rng').value=pendingRange;pendingRange=null}
-  const test=(a,b2,m,o={},another)=>startTest(a,b2,{hint:m,...o,regrade:(i,e,c)=>{if(c.pre[i]&&S.ch[i]){S.ch[i]={...c.pre[i]};grade({[i]:e})}},onDone:x=>{
-    const g={};Object.entries(x.errs).forEach(([ci,e])=>{if(S.ch[ci])g[ci]=e});grade(g);dayLog().rv+=b2-a;save();
+  const test=(a,b2,m,o={},another)=>startTest(a,b2,{hint:m,...o,regrade:(i,e,c)=>{if(c.pre[i]&&S.ch[i]){S.ch[i]={...c.pre[i]};grade({[i]:e})}},onDone:(x,again)=>{
+    if(!again){const g={};Object.entries(x.errs).forEach(([ci,e])=>{if(S.ch[ci])g[ci]=e});grade(g);dayLog().rv+=b2-a;save()}
     const f=missedIn(x);
     document.getElementById('after').innerHTML=(f.length?'<button class="btn pri" id="fixn">Fix it now</button>':'')+`<button class="btn${f.length?'':' pri'}" id="again">${another?'Another one':'Again'}</button>`;
     bind('#fixn',()=>runSession([],[],f));bind('#again',()=>another?another():test(a,b2,m,o));
