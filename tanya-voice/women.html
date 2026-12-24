@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pick a voice · Tanya by Heart</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0e1733">
+<link rel="icon" href="../t-186172b9fd/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500&family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#0b1229;--card:#16214a;--line:#31407a;--ink:#f1f2f9;--mute:#b3b9d3;--gold:#ffd768}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:20px 18px calc(24px + env(safe-area-inset-bottom))}
+h1{font:800 clamp(26px,7.5vw,34px)/1.15 Rubik,sans-serif;margin:8px 0 10px}
+p{margin:0 0 12px}.brand{color:var(--gold);font-weight:700;font-size:15px}
+.he{font:500 20px/1.7 "Frank Ruhl Libre",serif;direction:rtl;color:var(--mute);margin:14px 0 18px}
+.v{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.v h2{font-size:19px;margin:0 0 8px}.v audio{width:100%;display:block}
+.s{display:flex;gap:2px;margin-top:6px}
+.s button{flex:1;min-height:48px;background:none;border:0;border-radius:10px;font-size:27px;line-height:1;color:#8b96c4;cursor:pointer}
+.s button.on{color:var(--gold)}
+#send{width:100%;min-height:54px;font:700 17px Rubik,sans-serif;border:1px solid #c99231;border-radius:14px;background:linear-gradient(180deg,#f2c95e,#d9a23a);color:#2a1d00;cursor:pointer}
+#msg{min-height:1.6em;margin:10px 0}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.foot{font-size:13px;color:var(--mute)}.foot a{color:inherit}
+</style>
+</head>
+<body><main>
+<div class="brand">Lamplighter · Tanya by Heart</div>
+<h1>Pick a voice</h1>
+<p>Eight women's voices, all reading the same lines in Ashkenazic. Listen, tap the stars, then send your ratings.</p>
+<div class="he" lang="he">תַּנְיָא בְּסוֹף פֶּרֶק ג׳ דְּנִדָּה: מַשְׁבִּיעִים אוֹתוֹ, תְּהִי צַדִּיק וְאַל תְּהִי רָשָׁע…</div>
+<div id="list"></div>
+<button id="send">Send my ratings</button>
+<p id="msg" role="status"></p>
+<p class="foot">These are computer voices, made with BlueTTS from the <a href="https://www.openslr.org/141/">LibriTTS-R</a> recordings (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Ner Tamid Labs.</p>
+</main>
+<script>
+const names=['Emma','Lily','Maya','Noa','Sara','Shira','Tamar','Yael'],key='voice-stars',list=document.getElementById('list'),msg=document.getElementById('msg');
+let stars={};try{stars=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
+names.forEach((name,i)=>{
+  const card=document.createElement('div');card.className='v';
+  card.innerHTML=`<h2>${i+1}. ${name}</h2><audio controls preload="none" src="women/${name.toLowerCase()}.mp3" aria-label="${name}"></audio><div class="s" role="group" aria-label="Stars for ${name}"></div>`;
+  const audio=card.querySelector('audio'),row=card.querySelector('.s');
+  audio.onplay=()=>document.querySelectorAll('audio').forEach(a=>{if(a!==audio)a.pause()});
+  const draw=()=>[...row.children].forEach((b,k)=>{const on=k<(stars[name]||0);b.className=on?'on':'';b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',k+1===stars[name])});
+  for(let k=1;k<=5;k++){const b=document.createElement('button');b.setAttribute('aria-label',k+(k===1?' star':' stars'));b.onclick=()=>{stars[name]=k;try{localStorage.setItem(key,JSON.stringify(stars))}catch(e){}draw()};row.append(b)}
+  draw();list.append(card)});
+document.getElementById('send').onclick=async()=>{
+  const rated=names.filter(n=>stars[n]).sort((a,b)=>stars[b]-stars[a]);
+  if(!rated.length){msg.textContent='Tap some stars first.';return}
+  const text='My voice ratings: '+rated.map(n=>n+' '+stars[n]).join(', ');
+  if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);msg.textContent='Copied. Paste it in a message.'}catch(e){msg.textContent=text}};
+</script>
+</body></html>
