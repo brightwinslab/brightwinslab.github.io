@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shira or Tamar · Tanya by Heart</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0e1733">
+<link rel="icon" href="../t-186172b9fd/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500&family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#0b1229;--card:#16214a;--line:#31407a;--ink:#f1f2f9;--mute:#b3b9d3;--gold:#ffd768}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:20px 18px calc(24px + env(safe-area-inset-bottom))}
+h1{font:800 clamp(26px,7.5vw,34px)/1.15 Rubik,sans-serif;margin:8px 0 10px}
+p{margin:0 0 12px}.brand{color:var(--gold);font-weight:700;font-size:15px}
+.he{font:500 20px/1.7 "Frank Ruhl Libre",serif;direction:rtl;color:var(--mute);margin:14px 0 18px}
+.v{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.v p{margin:10px 0 6px;color:var(--mute);font-size:15px}.v h2{font-size:19px;margin:0 0 8px}.v audio{width:100%;display:block}
+.s{display:flex;gap:2px;margin-top:6px}
+.s button{flex:1;min-height:48px;background:none;border:0;border-radius:10px;font-size:27px;line-height:1;color:#8b96c4;cursor:pointer}
+.s button.on{color:var(--gold)}
+.pick{margin-top:14px;width:100%;min-height:54px;font:700 17px Rubik,sans-serif;border:1px solid #c99231;border-radius:14px;background:linear-gradient(180deg,#f2c95e,#d9a23a);color:#2a1d00;cursor:pointer}
+#msg{min-height:1.6em;margin:10px 0}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.foot{font-size:13px;color:var(--mute)}.foot a{color:inherit}
+</style>
+</head>
+<body><main>
+<div class="brand">Lamplighter · Tanya by Heart</div>
+<h1>Shira or Tamar?</h1>
+<p>The two favorites, reading the same thing: all of chapter 1 in Ashkenazic, then the opening in Israeli pronunciation.</p>
+<div id="list"></div>
+<p id="msg" role="status"></p>
+<p class="foot">These are computer voices, made with BlueTTS from the <a href="https://www.openslr.org/141/">LibriTTS-R</a> recordings (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Ner Tamid Labs.</p>
+</main>
+<script>
+const msg=document.getElementById('msg'),list=document.getElementById('list');
+for(const name of ['Shira','Tamar']){
+  const card=document.createElement('div'),id=name.toLowerCase();card.className='v';
+  card.innerHTML=`<h2>${name}</h2><p>Ashkenazic, all of chapter 1</p><audio controls preload="none" src="women/${id}-ashkenazic.mp3" aria-label="${name}, Ashkenazic"></audio><p>Israeli, the opening</p><audio controls preload="none" src="women/${id}-israeli.mp3" aria-label="${name}, Israeli"></audio><button class="pick">Choose ${name}</button>`;
+  card.querySelector('.pick').onclick=async()=>{
+    const text='I choose '+name;
+    if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(text);msg.textContent='Copied. Paste it in a message.'}catch(e){msg.textContent=text}};
+  list.append(card)}
+const all=[...document.querySelectorAll('audio')];
+all.forEach(a=>a.onplay=()=>all.forEach(b=>{if(b!==a)b.pause()}));
+</script>
+</body></html>
