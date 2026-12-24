@@ -1675,7 +1675,8 @@ function farher(p0){
 }
 function hearThem(list,lead,was0){
   const bad=new Set(was0?was0.bad:[]),t0=Date.now();let end=was0?was0.end:null,pick=false;
-  const keepFar=()=>{try{localStorage.setItem(fKey(),JSON.stringify({day:today(),list,lead,bad:[...bad],end}))}catch(e){}}; // kept until it is finished, today onlyPG.i=1;setProg(0);
+  const keepFar=()=>{try{localStorage.setItem(fKey(),JSON.stringify({day:today(),list,lead,bad:[...bad],end}))}catch(e){}}; // kept until it is finished, today only
+  PG.i=1;setProg(0);
   const byP=[];list.forEach(ci=>{const l=byP[byP.length-1];if(l&&C[l[0]].p===C[ci].p)l.push(ci);else byP.push([ci])});
   slot.innerHTML=`<h2>${NAME()?tx('Listening to {name}',{name:'<bdi>'+esc(NAME())+'</bdi>'}):tx('Say it to someone')}</h2>
     ${lead?`<div class="lead"><span class="note">${tx('Read this line aloud, and let them go on:')}</span><p class="he mid" style="margin:0">${esc(words(lead[0],lead[1]))}</p></div>`:''}
