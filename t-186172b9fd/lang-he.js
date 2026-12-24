@@ -451,4 +451,12 @@ window.TXT = {
 "{n} person asked for a code and did not finish.": "אדם אחד ביקש קוד ולא סיים.",
 "{n} people asked for a code and did not finish.": "{n} אנשים ביקשו קוד ולא סיימו.",
 "Only you can see this.": "רק אתם רואים את זה.",
+"Everything I've learned": "כל מה שלמדתי",
+"New or returning, just enter your email. No password needed.": "חדשים או חוזרים, פשוט הקלידו את האימייל. לא צריך סיסמה.",
+"Tap a section to practice it. The sections are only for learning; the printed Tanya has no such breaks.": "לחצו על חלק כדי לתרגל אותו. החלוקה לחלקים היא רק ללימוד; בתניא המודפס אין חלוקה כזאת.",
+"Not learned yet": "עוד לא נלמד",
+"New": "חדש",
+"Still settling": "עדיין מתבסס",
+"Needs review": "צריך חזרה",
+"Solid": "ידוע היטב",
 };
