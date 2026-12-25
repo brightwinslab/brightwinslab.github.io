@@ -30,7 +30,7 @@ const LOOK=(k,v)=>{try{if(v!==undefined)v?localStorage.setItem('tanya-'+k,v):loc
 function applyLook(){const d=document.documentElement,c=LOOK('look'),z=LOOK('size');c?d.dataset.theme=c:delete d.dataset.theme;z?(d.dataset.z=1,d.style.setProperty('--z',z)):(delete d.dataset.z,d.style.removeProperty('--z'))}
 applyLook();
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=24"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=25"><\/script>');
 // on a computer the instructions speak of the computer, not of a phone in the hand
 const PC=!!window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches,PCW={
   en:[[/Hold the phone close/,'Sit close to the microphone'],[/hand over the phone/,'turn the screen to them'],[/Hand someone the phone/,'Let someone see the screen'],[/\bphone\b/g,'computer']],
@@ -1183,7 +1183,7 @@ function toggleMic(){
 // where a passage begins: its place, and its first words to start from
 const opening=(a,b)=>words(a,b).replace(/[\[\]()"“”]/g,'').replace(/[,.:;–\s]+$/,'');
 function startCard(T){const n=T.b-T.a;
-  return`<div class="startc"><div class="note">${T.start.at} · ${tn(n,'{n} word','{n} words')}</div><p>${T.start.say}</p><p class="he">${esc(opening(T.a,T.a+Math.min(3,Math.ceil(n/4))))}…</p><button class="btn" id="look">${tx('👀 Read it first')}</button></div>`}
+  return`<div class="startc"><div class="note">${T.start.at} · ${tn(n,'{n} word','{n} words')}</div><p>${T.start.say}</p><p class="he">${esc(opening(T.a,T.a+Math.min(3,Math.ceil(n/4))))}…</p>${T.start.know?`<div class="row" style="justify-content:center;margin:0"><button class="btn" id="kskip">${tx('Skip this part')}</button><button class="btn" id="kstop">${tx("That's all I know")}</button></div>`:`<button class="btn" id="look">${tx('👀 Read it first')}</button>`}</div>`}
 // the whole passage, to read once before saying it by heart
 function lookFirst(T){
   const show=()=>{if(dict&&listening)dict.stop().catch(()=>{});cur=null;stopAudio();
@@ -1218,7 +1218,7 @@ function drawTest(){
   const selfHTML=`${mic?'':`<p class="note" style="margin:12px 0 6px">${tx('Say it out loud, then check yourself:')}</p>`}<div class="row"><button class="btn" id="okw">${tx('✓ Knew this word')}</button>${mic?'':`<button class="btn" id="okp">${tx('✓ Knew this phrase')}</button><button class="btn" id="badp">${tx('✗ Missed it')}</button>`}</div>
      <div class="row" style="margin-top:10px"><label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="fl" ${T.hint==='fl'?'checked':''} style="min-height:0"> ${tx('First-letter hints')}</label><label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="say" ${T.say?'checked':''} style="min-height:0"> ${tx('Say the word when I need help')}</label></div>`;
   const sb=document.getElementById('selfbox');if(sb&&!T.finished)sb.innerHTML=(dict&&dictHe)?`<details class="alt self"><summary>${tx('More options')}</summary>${selfHTML}</details>`:selfHTML;
-  bind('#look',()=>lookFirst(T));bind('#said',saidIt);bind('#mic',toggleMic);bind('#help',help);hearBtn('#hearT',T.a,T.b);bind('#stk',()=>{cur.vague=0;selfPhrase(true);showStuck()});bind('#okw',selfOk);bind('#okp',()=>selfPhrase(true));bind('#badp',()=>selfPhrase(false));
+  bind('#look',()=>lookFirst(T));if(T.start&&T.start.know){bind('#kskip',T.start.know.skip);bind('#kstop',T.start.know.stop)}bind('#said',saidIt);bind('#mic',toggleMic);bind('#help',help);hearBtn('#hearT',T.a,T.b);bind('#stk',()=>{cur.vague=0;selfPhrase(true);showStuck()});bind('#okw',selfOk);bind('#okp',()=>selfPhrase(true));bind('#badp',()=>selfPhrase(false));
   const fl=document.getElementById('fl');if(fl)fl.onchange=()=>{T.hint=fl.checked?'fl':'blank';if(fl.checked)T.aided=true;paintWords()};
   const sy=document.getElementById('say');if(sy)sy.onchange=()=>{T.say=sy.checked};
   paintWords();drawMic();if(T.finished){const w=document.getElementById('words'),t=e=>{const x=e.target.closest('.wd');if(x)tapWord(+x.dataset.k)};w.onclick=t;w.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();t(e)}};w.querySelectorAll('.wd').forEach(e=>{e.tabIndex=0;e.setAttribute('role','button')});scrollTo({top:0})}
@@ -1336,9 +1336,11 @@ function vSetup(){
    <p>${tx('{n} words in {k} phrases (lamps).',{n:TOTAL,k:C.length})}</p>
    ${paceHTML()}
    <button class="btn pri" id="sgo" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">${tx('Start ✨')}</button>
+   <button class="btn" id="sknow" style="width:100%;margin-top:10px">${tx('I already know some of it')}</button>
    <button class="btn" id="sback" style="width:100%;margin-top:10px">${tx('Pick a different chapter')}</button></div>`;
   pace();
-  bind('#sgo',()=>{const d=document.getElementById('pd').value;if(!goalOK(d)){flash(tx('Pick a date at least 3 days from now.'));return}S.target=d;S.start=today();S.setup=1;needSetup=false;save();FX.play('rise');go('today')});
+  const begin=then=>{const d=document.getElementById('pd').value;if(!goalOK(d)){flash(tx('Pick a date at least 3 days from now.'));return}S.target=d;S.start=today();S.setup=1;needSetup=false;save();FX.play('rise');then()};
+  bind('#sgo',()=>begin(()=>go('today')));bind('#sknow',()=>begin(()=>{go('today');knowStart()}));
   bind('#sback',()=>{needSetup=false;go('chapters')});
 }
 let chapInfo=null;
@@ -1545,8 +1547,8 @@ function vToday(){
   ${nw.length?`<p class="he mid" style="margin:12px 0 0">${esc(words(C[nw[0]].a,Math.min(C[nw[0]].a+7,C[nw[nw.length-1]].b)))}…</p>`:''}
   </div>
   <button class="btn pri" id="go" style="width:100%;font-size:19px;min-height:58px">${nw.length?tn(nw.length,"Light today's lamp ✨","Light today's lamps ✨"):tx('Start review ✨')}</button>
-  ${dw===5&&S.fri==='review'?'<p class="note">'+tx('Friday is review only: no new words.')+'</p>':''}`+listenBtn+otherCard;
-  show(h,pathCard);bindOther();bind('#easy',()=>{FX.play('whoosh');runSession(rev.slice(0,1),nw.slice(0,1))});if(back){const g=document.getElementById('go');g.classList.remove('pri')}
+  ${dw===5&&S.fri==='review'?'<p class="note">'+tx('Friday is review only: no new words.')+'</p>':''}`+(Object.keys(S.ch).length?'':`<div class="card"><b>${tx('Do you already know some of this chapter?')}</b><p style="margin:6px 0 10px">${tx('Say what you remember, and the app starts from where you are up to.')}</p><button class="btn" id="know" style="width:100%">${tx('Test me')}</button></div>`)+listenBtn+otherCard;
+  show(h,pathCard);bindOther();bind('#know',()=>knowStart());bind('#easy',()=>{FX.play('whoosh');runSession(rev.slice(0,1),nw.slice(0,1))});if(back){const g=document.getElementById('go');g.classList.remove('pri')}
   nearLamp();
   bind('#newgoal',()=>go('settings'));bind('#go',()=>{FX.play('whoosh');runSession(rev,nw)});
 }
@@ -1762,9 +1764,10 @@ function vPractice(){
   </div>
   <h3 style="margin-top:24px">${tx('More ways')}</h3>
   <div class="clist"><button class="crow" id="rdx"><span class="cmid"><b>${tx('📖 Read the whole chapter')}</b><span class="note">${tx('See how well you know each part, or print it')}</span></span></button>
+  ${nextNewChunk()<0?'':`<button class="crow" id="know"><span class="cmid"><b>${tx('🔎 What do you already know?')}</b><span class="note">${tx('Learned some of it before? Say it, and it counts as learned')}</span></span></button>`}
   <button class="crow" id="any"><span class="cmid"><b>${tx('🎲 Start anywhere')}</b><span class="note">${tx('You see one phrase from the middle, and go on from there')}</span></span></button>
   <button class="crow" id="fh"><span class="cmid"><b>${tx('🗣️ Say it to someone')}</b><span class="note">${tx('They follow the words and tap your mistakes')}</span></span></button></div>`;
-  bind('#rdx',()=>go('text'));bind('#fh',()=>farher());
+  bind('#rdx',()=>go('text'));bind('#know',()=>knowStart('practice'));bind('#fh',()=>farher());
   const test=(a,b2,m,o={},ag)=>{frame('practice');startTest(a,b2,{hint:m,...(o.ctx?{}:{start:{at:tx('Chapter {n}',{n:chn(CHAP)}),say:tx('Say it by heart, starting from:')}}),...o,onDone:x=>{
       const g={};Object.entries(x.errs).forEach(([ci,e])=>{if(S.ch[ci])g[ci]=e});grade(g,x.aided||m==='fl',x.peeked);dayLog().rv+=b2-a;save();(x.redo=()=>{
       const f=m==='fl'?[]:missedIn(x);document.getElementById('after').innerHTML=(f.length?`<button class="btn pri" id="fixn">${tx('Fix it now')}</button>`:'')+`<button class="btn${f.length?'':' pri'}" id="again">${ag||tx('Again')}</button><button class="btn" id="dn">${tx('Close')}</button>`;
@@ -1797,6 +1800,50 @@ function readAlong(a,b){
     bind('#all',()=>{auto=!auto;if(!auto){stopAudio();draw()}else{draw();run()}});
     slot.querySelectorAll('[data-j]').forEach(e=>e.onclick=()=>{i=+e.dataset.j;hl()});
   };draw();
+}
+
+/* ---- What do you already know? ---- */
+// For someone who learned some of the chapter before: they say it part by part, and what they knew counts as learned.
+function knowStart(back='today'){
+  const groups=[...Array(G).keys()],span=g=>{const cs=C.filter(c=>c.g===g);return[cs[0].a,cs[cs.length-1].b]},full=g=>C.every((c,i)=>c.g!==g||learned(i));
+  const before=new Set(C.map((_,i)=>i).filter(learned)),fixes={};
+  frame(back);
+  slot.innerHTML=`<h2>${tx('What do you already know?')}</h2><div class="midc" style="justify-content:flex-start">
+   <p style="margin-top:12px">${tx('Say what you remember of chapter {n}, one part at a time. You see the opening words of each part.',{n:chn(CHAP)})}</p>
+   <p style="margin-top:12px">${tx('What you know counts as learned. The app then teaches you the rest.')}</p>
+   <label for="kfrom" style="margin-top:20px">${tx('Start from')}</label><select id="kfrom" style="width:100%">${P.map((p,i)=>`<option value="${i}">${pName(i)} · ${hebOpt(words(p.a,p.a+4))}</option>`).join('')}</select></div>
+   <div class="acts"><button class="btn pri" id="kgo">${tx('Start the test')}</button></div>`;
+  const fresh=C.findIndex((c,i)=>!learned(i));if(fresh>=0)document.getElementById('kfrom').value=C[fresh].p;
+  // Counts what was known in one part. A missed phrase between known ones counts too, in red, and comes back tomorrow; past the last known one, everything stays new.
+  const count=(g,x)=>{
+    const t=today(),cs=C.map((c,i)=>i).filter(i=>C[i].g===g&&C[i].b<=x.b&&i in x.errs),ok=i=>x.errs[i]<1;
+    let last=-1,good=0;cs.forEach((ci,k)=>{if(ok(ci)){good++;if(good*2>=k+1)last=k}});
+    cs.forEach((ci,k)=>{if(k>last||before.has(ci)||S.ch[ci])return;const e=x.errs[ci],iv=e>=1?1:e>0?3:6;S.ch[ci]={d:t,iv,e,n:1,due:add(t,e>=1?1:iv+g%4)}});
+    cs.forEach(ci=>{if(S.ch[ci]&&x.errs[ci]>=1)fixes[ci]=1;else delete fixes[ci]});save()};
+  let list=[],i=0,stop=false;
+  const finish=()=>{
+    cur=null;stopAudio();if(listening&&dict)dict.stop().catch(()=>{});
+    const got=C.map((_,k)=>k).filter(k=>learned(k)&&!before.has(k)),n=got.reduce((a,k)=>a+C[k].b-C[k].a,0),all=nextNewChunk()<0,red=Object.keys(fixes).map(Number).filter(k=>!before.has(k)).sort((a,b)=>a-b);
+    setProg(1);
+    slot.innerHTML=`<div style="text-align:center"><h2 style="font-size:26px;color:#ffd768">${all?tx('You know the whole chapter!'):n?tn(n,'You already know {n} word','You already know {n} words'):before.size?tx('Done'):tx('Everything here is new')}</h2>
+     <p style="margin:0 0 6px">${n?tx('{n} of {total} words',{n:learnedWords(),total:TOTAL})+'. '+tx('They come back for review over the next days, so you keep them.'):before.size?tx('{n} of {total} words',{n:learnedWords(),total:TOTAL}):tx('No problem. The app teaches you from the start, a few words a day.')}</p>
+     ${all||!n?'':`<p style="margin:0 0 6px">${tx('New words start from:')}</p><p class="he mid" style="text-align:center;color:#ffd768;margin:0 0 6px">${esc(opening(C[nextNewChunk()].a,Math.min(C[nextNewChunk()].a+4,TOTAL)))}…</p>`}
+     <div class="path tall few">${pathSVG({ignite:got.filter(k=>!missed(k))})}</div>${red.length?`<p class="note">${tx('Red lamps are phrases you missed. You can fix them now or in the review tomorrow.')}</p>`:''}</div>
+     <div class="acts">${red.length?`<button class="btn" id="kfix">${tx('Fix it now')}</button>`:''}<button class="btn pri" id="kdone">${tx('Back to Today')}</button></div>`;
+    nearLamp();if(n){FX.play(all?'fanfare':'rise');FX.sparkle(all?160:60,.5,.3)}scrollTo({top:0});setSub();
+    bind('#kdone',()=>go('today'));bind('#kfix',()=>runSession([],[],red.slice(0,4).map(c=>({c,ws:C[c]?[...Array(C[c].b-C[c].a).keys()].map(k=>k+C[c].a).filter(k=>mwOf(k)):[]}))));
+  };
+  const part=()=>{
+    if(i>=list.length){finish();return}
+    const g=list[i],[a,b]=span(g);frame(back,i,list.length);scrollTo({top:0});
+    startTest(a,b,{title:tx('What do you already know?'),hint:'blank',start:{at:tx('Chapter {c}, part {n} of {total}',{c:chn(CHAP),n:g+1,total:G}),say:tx('Say it by heart, starting from:'),know:{
+      skip:()=>{if(listening)dict.stop().catch(()=>{});i++;part()},
+      // only whole phrases that were already said count
+      stop:()=>{const done=C.filter(c=>c.g===g&&c.b<=cur.pos);stop=true;if(!done.length){finish();return}cur.b=cur.pos=done[done.length-1].b;checkEnd()}}},
+     onDone:x=>{const old={};before.forEach(ci=>{if(ci in x.errs)old[ci]=x.errs[ci]});grade(old,x.aided);dayLog().rv+=x.b-x.a;count(g,x);if(stop){finish();return}
+      (x.redo=()=>{count(g,x);const el=document.getElementById('after');el.innerHTML=`<button class="btn pri" id="nx">${i+1<list.length?tx('Next part'):tx('Finish')}</button>${i+1<list.length?`<button class="btn" id="kend">${tx("That's all I know")}</button>`:''}`;bind('#nx',()=>{i++;part()});bind('#kend',finish)})()}});
+  };
+  bind('#kgo',()=>{const from=C.find(c=>c.p===+document.getElementById('kfrom').value).g;list=groups.filter(g=>g>=from&&!full(g));if(!list.length){finish();return}part()});
 }
 
 /* ---- Progress ---- */
@@ -1891,6 +1938,7 @@ function vSettings(){
   <label for="fr">${tx('Fridays')}</label><select id="fr"><option value="review">${tx('Review only')}</option><option value="learn">${tx('New words too')}</option></select>
   <label for="kn">${tx('I already know it through…')}</label>
   <div class="row"><select id="kn" style="flex:1 1 170px"><option value="">${tx('(choose a section)')}</option>${popts}</select><button class="btn" id="knb">${tx('Mark as known')}</button></div>
+  ${nextNewChunk()<0?'':`<button class="btn" id="know" style="margin-top:10px">${tx('Test me instead')}</button>`}
   <h3 style="margin-top:22px">${tx('Start this chapter over')}</h3>
   <div class="row"><button class="btn" id="rs">${tx("Erase this chapter's progress")}</button>${erased()?`<button class="btn" id="rsb">${tx('Bring back what was erased {date}',{date:fmtS(ds(new Date(erased().at)))})}</button>`:''}</div>`)+
   sec('sound',tx('Voice and sounds'),`
@@ -1942,7 +1990,7 @@ function vSettings(){
   const sn=document.getElementById('snd');sn.onchange=()=>{FX.on=sn.checked;if(sn.checked)FX.play('chime')};
   fr.onchange=()=>{S.fri=fr.value;try{localStorage.setItem('tanya-fri-'+uk(),fr.value)}catch(e){}save();setSub();hints()};
   const tg=document.getElementById('tg');tg.onchange=()=>{if(!goalOK(tg.value)){if(tg.value&&tg.value>'2000'){flash(tx('Pick a date at least 3 days from now.'));tg.value=S.target}return}{S.target=tg.value;save();setSub();hints()}};
-  bind('#knb',()=>{const v=document.getElementById('kn').value;if(v==='')return;const t=today();
+  bind('#know',()=>knowStart('settings'));bind('#knb',()=>{const v=document.getElementById('kn').value;if(v==='')return;const t=today();
     ask(tx('Mark everything through {part} as learned? It will come up for review over the next days.',{part:pName(+v)}),()=>{const nw=[];C.forEach((c,i)=>{if(c.p<=+v&&!S.ch[i]){S.ch[i]={d:t,iv:2,e:0,n:0,due:add(t,1+(i%4))};nw.push(i)}});hold=true;save();setSub();hints();flashUndo(tx('Marked as known.'),()=>{nw.forEach(i=>delete S.ch[i]);save();if(!busy)render()})})});
   bind('#rs',()=>ask(tx('Erase your progress in chapter {n}? Your other chapters are not affected. For 30 days you can bring it back here, on this device.',{n:chn(CHAP)}),()=>{const k=S.target,f=S.fri,v=S.voice;if(learnedWords())try{localStorage.setItem(eKey(),JSON.stringify({at:Date.now(),s:S}))}catch(e){}S=fresh();mark();S.rst=Date.now();S.target=k;S.fri=f;S.voice=v;save();render()},tx('Erase'),true));
   bind('#rsb',()=>{const o=erased().s,n=Date.now();for(const k in o.ch)o.ch[k].m=n;o.rst=S.rst;o.sm=n;S=merge(S,o);mark();try{localStorage.removeItem(eKey())}catch(e){}save();render();flash(tx('Your progress is back.'))});
