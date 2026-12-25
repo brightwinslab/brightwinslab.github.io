@@ -525,6 +525,9 @@ RAW.forEach(([ot,txt],pi)=>{
 C.forEach((c,ci)=>{for(let k=c.a;k<c.b;k++)W[k].c=ci});
 // review parts: runs of phrases within a paragraph, about 50 words each
 let G=0;{let gw=0,gp=-1;C.forEach(c=>{const n=c.b-c.a;if(c.p!==gp||gw+n>55&&gw>0){if(gp!==-1)G++;gw=0;gp=c.p}c.g=G;gw+=n});G++}
+// The chapter's name (פרק ל״ב) is the first words of its first phrase. It is added after the split, so phrases and review parts keep their numbers.
+const NW=2;W.unshift({t:'פֶּרֶק',p:0,c:0},{t:HEB[CHAP],p:0,c:0});[...P,...C].forEach(x=>{x.a+=x.a?NW:0;x.b+=NW});
+const wid=k=>k<NW?'n'+k:k-NW,wat=id=>id[0]==='n'?+id.slice(1):+id+NW; // saved marks and recordings count words without the name
 const TOTAL=W.length;
 const words=(a,b)=>W.slice(a,b).map(x=>x.t).join(' ');
 
@@ -725,8 +728,8 @@ function level(ci){const c=S.ch[ci];if(!c)return 0;if(c.e>0||c.iv<=1)return c.iv
 const learnedWords=()=>W.filter(w=>learned(w.c)).length;
 const passed=ci=>!!(S.ch[ci]&&S.ch[ci].f); // said to a person without a mistake
 const allPassed=()=>C.every((_,i)=>passed(i));
-const mwOf=k=>(S.mw&&S.mw[k]&&S.mw[k].n)||0,weak=k=>mwOf(k)>=2; // words missed: up by one each miss, down by one each time it is known
-function missWord(k,d){const n=Math.max(0,mwOf(k)+d);if(n!==mwOf(k))(S.mw=S.mw||{})[k]={n,t:Date.now()}}
+const mwOf=k=>(S.mw&&S.mw[wid(k)]&&S.mw[wid(k)].n)||0,weak=k=>mwOf(k)>=2; // words missed: up by one each miss, down by one each time it is known
+function missWord(k,d){const n=Math.max(0,mwOf(k)+d);if(n!==mwOf(k))(S.mw=S.mw||{})[wid(k)]={n,t:Date.now()}}
 const wdSpans=(a,b)=>W.slice(a,b).map((x,i)=>weak(a+i)?`<span class="weak">${esc(x.t)}</span>`:esc(x.t)).join(' ');
 const missed=ci=>{const c=S.ch[ci];return !!c&&(c.n||0)>0&&c.e>=1};
 // Yom Tov from the Hebrew calendar: two days, or one in Israel's time zone
@@ -811,18 +814,25 @@ let heVoice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^(he|iw)/i.test(v.lang));heVoice=vs.find(v=>/google/i.test(v.name))||vs[0]||null}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 const AU=new Audio();AU.preload='auto';try{AU.preservesPitch=true}catch(e){}
-let auOK=false,TM=null,voiceLoaded='';AU.onerror=()=>{auOK=false};
+let auOK=false,TM=null,voiceLoaded='',AUU='',NAMEU='',auSrc='';const setSrc=u=>{if(auSrc!==u){auSrc=u;AU.src=u}};
+const NAMEAT=(n,k)=>'perek/'+n+'-'+k+'.mp3'; // each voice saying the chapter's name
+AU.onerror=()=>{auOK=false};
 async function loadVoice(){
   const k=VOICES[S.voice]?S.voice:Object.keys(VOICES)[0],v=VOICES[k];if(!v){auOK=false;return}if(voiceLoaded===k)return;voiceLoaded=k;
-  auOK=false;try{const u=await blobOf(v.file,'audio/mpeg');if(v.tfile&&!v.times)v.times=await(await fetch(await blobOf(v.tfile,'application/json'))).json();if(voiceLoaded!==k)return;AU.src=u;TM=v.times;auOK=true}catch(e){console.log('audio',e);if(voiceLoaded===k)voiceLoaded=''}
+  auOK=false;try{const nu=VNAME[k]?fetch(NAMEAT(CHAP,k)).then(async r=>r.ok?URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'audio/mpeg'})):'').catch(()=>''):'';const u=await blobOf(v.file,'audio/mpeg');if(v.tfile&&!v.times)v.times=await(await fetch(await blobOf(v.tfile,'application/json'))).json();const n=await nu;if(voiceLoaded!==k)return;AUU=u;NAMEU=n;setSrc(u);TM=v.times;auOK=true}catch(e){console.log('audio',e);if(voiceLoaded===k)voiceLoaded=''}
 }
-let spkId=0,auWatch=null;
-function play(a,b,slow,onTick){
+let spkId=0,auWatch=null,nameEnd=0;
+function play(a,b,slow,onTick,named){
   const id=++spkId;clearInterval(auWatch);try{speechSynthesis.cancel()}catch(e){}
   let ca0=W[a].c,cb0=W[b-1].c,hasT=auOK&&TM;if(hasT)for(let k=ca0;k<=cb0;k++)if(!TM.c[k]){hasT=false;break}
   if(hasT){
     let s,e,ca=W[a].c,cb=W[b-1].c;
-    if(b-a===1&&TM.w[a]){[s,e]=TM.w[a]}else{s=TM.c[ca][0];e=TM.c[cb][1]}
+    if(a<NW&&NAMEU&&!named){ // the name first, then the rest, on the same player (an iPhone lets only a player started by a tap go on)
+      setSrc(NAMEU);AU.currentTime=0;AU.playbackRate=(slow?.7:1)*(LOOK('slow')?.85:1);if(onTick&&b>NW)onTick(ca);
+      AU.play().then(()=>{auWatch=setInterval(()=>{if(id!==spkId){clearInterval(auWatch);return}if(!AU.ended&&!AU.paused)return;
+        const over=AU.ended;nameEnd=Date.now();clearInterval(auWatch);auWatch=null;if(over&&b>NW)play(a,b,slow,onTick,true);else if(onTick)onTick(-1)},50)}).catch(()=>{if(id!==spkId)return;NAMEU='';play(a,b,slow,onTick)});return}
+    setSrc(AUU);
+    if(b-a===1&&TM.w[a-NW]){[s,e]=TM.w[a-NW]}else{s=TM.c[ca][0];e=TM.c[cb][1]}
     AU.playbackRate=(slow?.7:1)*(LOOK('slow')?.85:1);AU.currentTime=Math.max(0,s-0.05);
     AU.play().then(()=>{
       auWatch=setInterval(()=>{if(id!==spkId){clearInterval(auWatch);return}const t=AU.currentTime;
@@ -839,7 +849,7 @@ function play(a,b,slow,onTick){
 function hearBtn(sel,a,b,slow){const e=document.querySelector(sel);if(!e)return;const label=e.textContent;let w=null;
   const off=()=>{clearInterval(w);w=null;e.textContent=label};
   e.onclick=()=>{if(w){stopAudio();off();return}if(listening&&dict)dict.stop().catch(()=>{});
-    e.textContent=tx('■ Stop');w=setInterval(()=>{if(!(auWatch&&!AU.paused)&&!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)))off()},700);
+    e.textContent=tx('■ Stop');w=setInterval(()=>{if(!(auWatch&&!AU.paused)&&Date.now()-nameEnd>900&&!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)))off()},700);
     play(a,b,slow,k=>{if(k<0)off()})}}
 function stopAudio(){spkId++;clearInterval(auWatch);try{AU.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 
@@ -1183,7 +1193,7 @@ function toggleMic(){
 // where a passage begins: its place, and its first words to start from
 const opening=(a,b)=>words(a,b).replace(/[\[\]()"“”]/g,'').replace(/[,.:;–\s]+$/,'');
 function startCard(T){const n=T.b-T.a;
-  return`<div class="startc"><div class="note">${T.start.at} · ${tn(n,'{n} word','{n} words')}</div><p>${T.start.say}</p><p class="he">${esc(opening(T.a,T.a+Math.min(3,Math.ceil(n/4))))}…</p>${T.start.know?`<div class="row" style="justify-content:center;margin:0"><button class="btn" id="kskip">${tx('Skip this part')}</button><button class="btn" id="kstop">${tx("That's all I know")}</button></div>`:`<button class="btn" id="look">${tx('👀 Read it first')}</button>`}</div>`}
+  return`<div class="startc"><div class="note">${T.start.at} · ${tn(n,'{n} word','{n} words')}</div><p>${T.start.say}</p><p class="he">${esc(opening(T.a,T.a+(T.a?0:NW)+Math.min(3,Math.ceil(n/4))))}…</p>${T.start.know?`<div class="row" style="justify-content:center;margin:0"><button class="btn" id="kskip">${tx('Skip this part')}</button><button class="btn" id="kstop">${tx("That's all I know")}</button></div>`:`<button class="btn" id="look">${tx('👀 Read it first')}</button>`}</div>`}
 // the whole passage, to read once before saying it by heart
 function lookFirst(T){
   const show=()=>{if(dict&&listening)dict.stop().catch(()=>{});cur=null;stopAudio();
@@ -1354,7 +1364,7 @@ async function dlDraw(b){
 async function download(n){
   const again=()=>{const b=document.querySelector(`[data-dl="${n}"]`);if(b)dlDraw(b)};DLING[n]=1;again();
   try{await chapterText(n);const f=await filesOf(n,voiceAt(n)),c=await store();
-    await Promise.all(f.map(async p=>{if(await c.match(FILE(p)))return;const r=await fetch(FILE(p),{headers:H()});if(!r.ok)throw new Error('file '+r.status);await c.put(FILE(p),r)}));
+    await fetch(NAMEAT(n,voiceAt(n))).catch(()=>{});await Promise.all(f.map(async p=>{if(await c.match(FILE(p)))return;const r=await fetch(FILE(p),{headers:H()});if(!r.ok)throw new Error('file '+r.status);await c.put(FILE(p),r)}));
     if(!localStorage.getItem(lkey(n))){const x=await SBDB.doc(n).get(),d=x.exists&&x.data();if(d&&d.v===1)localStorage.setItem(lkey(n),JSON.stringify(d))} // and where this person is up to in it
     if(!await kept(n,voiceAt(n)))throw new Error('not kept');flash(tx('Chapter {n} now works without internet.',{n:chn(n)}))}
   catch(e){console.log('download',e);flash(tx('The download did not finish. Check the internet connection and try again.'))}
@@ -1853,7 +1863,7 @@ function vProgress(){
   const wk=[...Array(14)].map((_,j)=>add(t,j-13));
   const mins=wk.map(s=>Math.round(dayAll(s).sec/60));
   const mx=Math.max(10,...mins);
-  const mwList=Object.entries(S.mw||{}).filter(([k,v])=>v.n>0&&W[k]).sort((a,b)=>b[1].n-a[1].n||b[1].t-a[1].t).slice(0,12),told=C.filter((_,i)=>passed(i)).length;
+  const mwList=Object.entries(S.mw||{}).map(([k,v])=>[wat(k),v]).filter(([k,v])=>v.n>0&&W[k]).sort((a,b)=>b[1].n-a[1].n||b[1].t-a[1].t).slice(0,12),told=C.filter((_,i)=>passed(i)).length;
   const daysWith=wk.filter(s=>dayAll(s).sec>30).length;
   mainEl.innerHTML=`<div class="hero"><h2 style="margin:0">${tx('Progress')}</h2>${chip(st)}</div>
   <div class="two"><div><div class="stat card">
