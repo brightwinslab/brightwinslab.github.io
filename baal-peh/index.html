@@ -26,7 +26,7 @@ nav button[aria-current=page]{color:#fff;border-color:var(--mark)}
 h2{font:800 1.75rem/1.15 Assistant,sans-serif;margin:6px 0 4px;text-wrap:balance}h2:focus{outline:none}
 h3{font-size:1.2rem;line-height:1.25;margin:26px 0 8px}
 p{margin:4px 0 12px;max-width:60ch}
-.soft{color:var(--soft)}.wh{font-weight:700;margin:2px 0}.wh[hidden]{display:none}.op{font:700 1.45em/1.2 "Frank Ruhl Libre",serif;color:var(--mark);unicode-bidi:isolate;white-space:nowrap}.small{font-size:.94rem}
+.soft{color:var(--soft)}.wh{font-weight:700;margin:2px 0}.wh[hidden]{display:none}.row.kn{gap:0 20px}.kn .link{font-size:.97rem}.kn:empty{display:none}.op{font:700 1.45em/1.2 "Frank Ruhl Libre",serif;color:var(--mark);unicode-bidi:isolate;white-space:nowrap}.small{font-size:.94rem}
 .page{background:var(--page);color:var(--ink);border-radius:5px;padding:16px clamp(16px,4.4vw,34px) 20px;margin:14px 6px;outline:1px solid var(--rule);outline-offset:5px;position:relative}
 .top{display:flex;justify-content:space-between;gap:12px;font:700 1.06rem/1.3 "Frank Ruhl Libre",serif;color:var(--mute);border-bottom:3px double var(--line);padding-bottom:7px;margin-bottom:12px;direction:rtl}
 .he{direction:rtl;text-align:right;font:500 calc(var(--z)*clamp(1.6rem,6.5vw,2rem))/1.72 "Frank Ruhl Libre",serif}
@@ -573,6 +573,8 @@ function derive(){
     const errs=e.errs||[];
     if(e.t==='line'){const l=LN[e.l];if(!l)continue;const s=M[l.m-1];s.lines.add(e.l);done(s,e.day);continue}
     if(e.t==='know'){for(let m=bk(e.to)*1000+1;m<=e.to;m++){const s=M[m-1];if(!s||s.full)continue;ofM(m).forEach(l=>s.lines.add(l.id));s.full=e.day;s.step=2;s.due=plus(e.day,1+Math.floor((m%1000-1)/3))}continue}
+    if(e.t==='tested'){const s=M[e.m-1];if(!s||s.full)continue;ofM(e.m).slice(0,e.upto).forEach(l=>s.lines.add(l.id)); // known before the app: back in 6 to 9 days, or 3 to 6 with a mistake
+      const x=(e.errs||[]).filter(x=>s.lines.has(lineOf(x.w)));mark(s,x);s.last=e.day;if(s.lines.size===ofM(e.m).length){s.full=e.day;s.step=x.length?2:3;s.due=plus(e.day,(x.length?3:6)+e.m%4)}continue}
     if(e.t==='fix'){delete spots[e.l];continue}
     if(e.t==='spot'){errs.forEach(x=>{const l=LN[lineOf(x.w)];if(l)mark(M[l.m-1],[x])});continue}
     const s=M[e.m-1];if(!s||!['recall','chain','part'].includes(e.t))continue;
@@ -717,15 +719,20 @@ function teach(back){
 
 /* say a passage by heart, then check it a line at a time */
 /* where: which mishnah, and which one of today's. see: the text can be read first, and then the review comes back sooner */
-function recall({ls:R,m,title,sub,lead=[],cue=me().cue??2,bar,done:save,letters,where='',see}){
-  let look=false,seen=false;const done=errs=>save(errs,seen?{read:1}:{}),opening=cue&&see?R[0].w.slice(0,cue).map(word).join(' '):'';
+function recall({ls:R,m,title,sub,lead=[],cue=me().cue??2,bar,done:save,letters,where='',see,know}){
+  let look=false,seen=false;const done=errs=>save(errs,seen?{read:1}:{}),opening=cue&&(see||know)?R[0].w.slice(0,cue).map(word).join(' '):'';
   let fl=false;const told={},wrong={},lineBad={},order={};let n=0,k=-1,all=R.length<3,live=null,was=null,helped={},hint='',ear=null;const WS=R.flatMap(l=>l.w);R.forEach(l=>l.w.forEach(w=>order[w.id]=n++));
   const S=stage({m,title,sub,bar,lead,R}),errs=()=>[...Object.keys(wrong).map(w=>({w,k:'wrong'})),...Object.keys(told).filter(w=>!wrong[w]).map(w=>({w,k:'told'})),...Object.keys(lineBad).filter(l=>!Object.keys({...wrong,...told}).some(w=>lineOf(w)===l)).map(l=>({w:l+'.0',k:'line'}))];
   const isBad=l=>lineBad[l.id]||l.w.some(w=>wrong[w.id]||told[w.id]);
   const listen=()=>withEar(()=>{for(const o of [told,wrong,lineBad])Object.keys(o).forEach(x=>delete o[x]);was=null;helped={};hint='';k=-1;live={r:{},p:0};paint(true);
     ear=listenTo(WS,m,{help(i,v){const w=WS[i];if(!w||order[w.id]<cue||told[w.id])return false;if(v===1)hint=w.id;else{helped[w.id]=1;hint=''}paint()},word(res,p){if(!live)return;live={r:res,p};paint();const e=$('.ln.say')?.getBoundingClientRect(),lim=$('.dock').getBoundingClientRect().top-24;if(e&&e.bottom>lim)scrollBy({top:e.top-innerHeight*.28,behavior:'smooth'})},
       end(ok){live=null;if(ok){if(fl&&letters)letters.used=true;was=WS.filter(w=>order[w.id]>=cue&&!told[w.id]&&(helped[w.id]||!ok.has(w.id))).map(w=>w.id);was.forEach(w=>wrong[w]=1);k=0;all=true;scrollTo({top:0})}paint(true)}})});
+  if(know)$('#ss').insertAdjacentHTML('afterend','<div class="row kn" id="kn_"></div>');
+  const outs=a=>{if(!know)return;const e=$('#kn_');e.innerHTML=a.map(x=>`<button class="link">${x[0]}</button>`).join('');[...e.children].forEach((b,i)=>b.onclick=a[i][1])};
+  /* checked a line at a time: from this line on, nothing was known */
+  const far=()=>{know.last();R.slice(k).forEach(l=>{l.w.forEach(w=>{Reflect.deleteProperty(wrong,w.id);Reflect.deleteProperty(told,w.id)});lineBad[l.id]=1});done(errs())};
   const paint=hold=>{const check=k>=0;
+    outs(check?all||!k?[]:[['That’s as far as I know',far]]:[['Skip this one',()=>{hush();know.skip()}],['That’s all I know',()=>{if(live){know.last();HEAR.stop()}else{hush();know.stop()}}]]);
     $$('.ln.say').forEach(x=>x.classList.remove('say'));
     if(live){const at=WS[live.p],on=at&&lineOf(at.id);WS.forEach((w,i)=>{const c=live.r[i],up=c&&!helped[w.id]||order[w.id]<cue,h=(on===lineOf(w.id)?' nx':'')+(w===at?' at':'');put(S.W[w.id],(up?c==='unc'&&order[w.id]>=cue?'unsure':'':told[w.id]||helped[w.id]?'told':fl||hint===w.id?'off fl':'off')+h,!up&&!told[w.id]&&!helped[w.id])});if(on)$(`[data-l="${on}"]`).classList.add('say');
       S.head('Listening','Say the orange part. If you get stuck, wait a moment or tap a blank.');S.sec([]);S.pri('I’m done',()=>{S.head('One moment','');HEAR.stop()},hold);$('#pri').classList.add('live');return}
@@ -737,7 +744,7 @@ function recall({ls:R,m,title,sub,lead=[],cue=me().cue??2,bar,done:save,letters,
     R.forEach((l,li)=>{const open=check&&(all||li<=k);l.w.forEach(w=>put(S.W[w.id],check?open?(wrong[w.id]?'wrong':told[w.id]?'told':''):'off':order[w.id]<cue?'':told[w.id]?'told':fl?'off fl':'off',check?open:order[w.id]>=cue&&!told[w.id]));
       $(`[data-l="${l.id}"]`).classList.toggle('miss',!!(check&&open&&lineBad[l.id]))});
     if(!check){S.head(title,!lead.length&&!cue&&!see?'Say it aloud from the start. Stuck? Tap a blank.':sub,where,opening);const self=()=>{k=0;paint(true)},ear=earFirst();S.sec([...(see?[['Read it first',()=>{look=seen=true;Object.keys(told).forEach(x=>delete told[x]);load(m);paint(true);scrollTo({top:0})}]]:[]),...(letters?[[fl?'Hide the letters':'First letters',()=>{fl=!fl;if(fl)letters.used=true;paint()}]]:[]),...(window.HEAR?[ear?['Check it myself',self]:['Listen to me',listen,'ear']]:[])]);ear?S.pri('Listen to me',listen,hold):S.pri('I said it',self);return}
-    if(all){const e=errs().length,left=was&&was.some(w=>wrong[w]);S.head(was?was.length?'Here is what was heard':'Every word was heard':'Check yourself',was?was.length?`The marked words were not heard${Object.keys(helped).length?', or were shown to you':''}. Tap a word to change its mark.`:'Tap a word if it was wrong after all.':'Tap any word you missed.');S.sec(was?[['Say it again',listen],...(left?[[was.length>1?'I said them right':'I said it right',()=>{const x=was.filter(w=>wrong[w]);HEAR.right(x.map(w=>WORDS[w].src),x.map(w=>order[w]));was.forEach(w=>delete wrong[w]);if(errs().length)paint();else done([])}]]:[])]:[]);S.pri(e?`Save ${pl(e,'mistake')}`:'No mistakes',()=>done(errs()),hold);return}
+    if(all){const e=errs().length,left=was&&was.some(w=>wrong[w]);S.head(was?was.length?'Here is what was heard':'Every word was heard':'Check yourself',was?was.length?`The marked words were not heard${Object.keys(helped).length?', or were shown to you':''}. Tap a word to change its mark.`:'Tap a word if it was wrong after all.':'Tap any word you missed.');S.sec(was?[['Say it again',listen],...(left?[[was.length>1?'I said them right':'I said it right',()=>{const x=was.filter(w=>wrong[w]);HEAR.right(x.map(w=>WORDS[w].src),x.map(w=>order[w]));was.forEach(w=>delete wrong[w]);if(errs().length)paint();else done([])}]]:[])]:[]);S.pri(know?'Save':e?`Save ${pl(e,'mistake')}`:'No mistakes',()=>done(errs()),hold);return}
     const l=R[k];S.head('Was this line right?','If you missed a word, tap it.');
     S.sec([[lineBad[l.id]?'It was right':'Not quite',()=>{if(lineBad[l.id])delete lineBad[l.id];else lineBad[l.id]=1;paint()}],['Show it all',()=>{all=true;paint(true)}]]);
     S.pri(isBad(l)?'Next line':'Right',()=>{if(++k>=R.length)return done(errs());paint()},hold);
@@ -785,6 +792,34 @@ function fixLine(id,home){const l=LN[id];hush();busy=true;quit=()=>{endBusy();ho
 function fixTap(e){if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;const b=e.target.closest?.('.mb.fx');if(!b)return;e.preventDefault();
   const far=i=>{const q=i.getBoundingClientRect();return Math.abs((q.top+q.bottom)/2-e.clientY)},i=e.type==='keydown'?e.target.closest('[data-fix]'):[...b.querySelectorAll('[data-fix]')].sort((x,y)=>far(x)-far(y))[0];if(i)fixLine(i.dataset.fix,()=>go('today'))}
 document.addEventListener('click',fixTap);document.addEventListener('keydown',fixTap);
+/* someone who learned some of it before: they say it one mishnah at a time, and what they knew counts as learned */
+const allIn=b=>LINES.filter(l=>bk(l.m)===b),openW=l=>l.w.slice(0,3).map(word).join(' ').replace(/[,.:]+$/,'');
+function knowStart(back='today',b=BK[0]){
+  hush();busy=true;document.body.classList.remove('sess');quit=()=>go(back);
+  const A=derive(),B=CB[b],open=inB(A,b).filter(s=>!s.full),had=new Set(allIn(b).filter(l=>A.M[l.m-1].lines.has(l.id)).map(l=>l.id));if(!open.length)return go(back);
+  main.innerHTML=`<h2>What do you already know?</h2><p>Say what you remember of ${B.en}, one mishnah at a time. You see the opening words of each one.</p><p>What you know counts as learned. The app then teaches you the rest.</p>
+  <label for="kf">Start from</label><select id="kf" style="width:100%">${open.map(s=>`<option value="${s.m}">${short(s.m)} · ${esc(openW(ofM(s.m)[0]))}</option>`).join('')}</select>
+  <div class="dock"><div class="two"><button class="btn" id="kx">Not now</button></div><button class="btn go" id="kg">Start the test</button></div>`;
+  $('#kx').onclick=()=>go(back);focusH();
+  $('#kg').onclick=()=>{
+    const from=+$('#kf').value,list=open.map(s=>s.m).filter(m=>m>=from);let i=0,over=false;
+    quit=()=>ask('Stop here?','What you finished is saved and counts as learned.','Stop for now','Keep going',()=>go(back));
+    const next=()=>{if(over||i>=list.length)return end();const m=list[i],R=ofM(m);
+      recall({ls:R,m,cue:Math.min(2,R[0].w.length-1),where:`Mishnah \u2068${nameOf(m)}\u2069`,title:'Test me',sub:'Say it by heart, starting from:',bar:i/list.length,know:{skip(){i++;next()},stop(){over=true;next()},last(){over=true}},done(errs){
+        /* a line missed between known ones counts too, in red. After the last known one, everything stays new */
+        const bad=new Set(errs.map(x=>lineOf(x.w)));let upto=0,good=0;R.forEach((l,k)=>{if(!bad.has(l.id)&&++good*2>k)upto=k+1});
+        const id=upto?add({t:'tested',m,upto,errs:errs.filter(x=>LN[lineOf(x.w)].n<=upto)}):0;i++;next();
+        toast(!upto?'This one stays new.':upto===R.length?`Mishnah ${nameOf(m)} counts as learned.`:`${pl(upto,'line')} ${upto===1?'counts':'count'} as learned.`,id?()=>{add({t:'undo',ids:[id]});if(!busy)return;over=false;i=list.indexOf(m);next()}:null)}})};
+    const end=()=>{hush();busy=true;quit=()=>go(back);document.body.classList.remove('sess');
+      const D=derive(),got=allIn(b).filter(l=>D.M[l.m-1].lines.has(l.id)&&!had.has(l.id)),n=cnt(got),nx=allIn(b).find(l=>!D.M[l.m-1].lines.has(l.id)),red=got.map(l=>l.id).filter(x=>D.spots.includes(x)),at=(got.at(-1)||nx).m;
+      main.innerHTML=`<h2>${n?nx?`You already know ${pl(n,'word')}`:`You know all of ${B.en}!`:had.size?'Nothing new was added':'Everything here is new'}</h2>
+      <p>${n?`${got.length===1?'1 line counts':`${got.length} lines count`} as learned. They come back for review over the next days, so you keep them.`:'No problem. The app teaches you, a few words a day.'}</p>
+      ${nx?`<p>New words start from mishnah <bdi>${nameOf(nx.m)}</bdi>: <b class="op" lang="he">${esc(openW(nx))}</b></p>`:''}
+      ${leafPage(MI[at-1].p,D,new Set(got.map(l=>l.id)))}
+      <div class="dock"><div class="two">${red.length?'<button class="btn" id="kr">Fix it now</button>':''}</div><button class="btn go" id="kd">Back to Today</button></div>`;
+      $('#kd').onclick=()=>go('today');if($('#kr'))$('#kr').onclick=()=>session({spots:[],rev:[],chain:[],nw:[],rep:red.slice(0,4)});
+      if(n){FX.play(nx?'rise':'fanfare');FX.sparks(nx?60:160)}focusH()};
+    next()}}
 function endBusy(){hush();busy=false;quit=null;document.body.classList.remove('sess')}
 function session(P){
   if(window.HEAR&&SITE.email())HEAR.warm();
@@ -874,7 +909,7 @@ function farher(m0){
 
 /* views */
 function setup(){
-  const u=me();let pace=u.pace||25,b0=curB();const knownOpts=()=>'<option value="0">Nothing yet</option>'+optsOf(b0).replace(/>(?=[^<])/g,`>${CB[b0].en} through `);
+  const u=me();let pace=u.pace||25,b0=curB();const knownOpts=()=>'<option value="0">Nothing yet</option><option value="-1">Some of it. Test me</option>'+optsOf(b0).replace(/>(?=[^<])/g,`>${CB[b0].en} through `);
   main.innerHTML=`<h2>Mishnayos, by heart</h2><p>Learn a few lines a day until you can say a whole mesechta baal peh.</p>
   <label for="sn">Who is learning?</label><input id="sn" autocomplete="off" style="width:100%" value="${unnamed(u.name)?'':esc(u.name)}">
   <fieldset><legend>How much each day?</legend><div class="seg">${PACES.map(([t,n])=>`<button class="btn" data-n="${n}" aria-pressed="${n===pace}">${t}<small>${n} words</small></button>`).join('')}</div></fieldset>
@@ -885,8 +920,8 @@ function setup(){
   $$('[data-n]').forEach(b=>b.onclick=()=>{pace=+b.dataset.n;$$('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $$('[data-b]').forEach(b=>b.onclick=async()=>{const n=+b.dataset.b;if(n===b0)return;b.disabled=true;try{await loadBook(n)}catch(e){toast('That mesechta could not be loaded. Check the internet connection and try again.');return}finally{b.disabled=false}
     if(!b.isConnected)return;b0=n;u.books=[n];u.book=n;useBooks();$$('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#sk').innerHTML=knownOpts();$('#sk').onchange()});
-  $('#sk').onchange=()=>$('#sg').textContent=+$('#sk').value?'Continue':'Start with the first line';
-  $('#sg').onclick=()=>{Object.assign(u,{name:$('#sn').value.trim()||u.name,pace,setup:true});saveL(u.id);const k=+$('#sk').value;if(k)add({t:'know',to:k});if(k)render();else session(plan())};
+  $('#sk').onchange=()=>$('#sg').textContent=+$('#sk').value<0?'Test me':+$('#sk').value?'Continue':'Start with the first line';
+  $('#sg').onclick=()=>{Object.assign(u,{name:$('#sn').value.trim()||u.name,pace,setup:true});saveL(u.id);const k=+$('#sk').value;if(k<0)return knowStart('today',b0);if(k)add({t:'know',to:k});if(k)render();else session(plan())};
 }
 /* sign in with a code sent by email (own website only) */
 const fresh=()=>{history.replaceState(null,'',location.pathname);location.reload()};
@@ -930,9 +965,9 @@ function vToday(){
   ${P.any&&away>3?'<p>Good to have you back. Start with a few minutes, and the rest can wait for tomorrow.</p>':''}${gl?`<p class="soft">Goal: perek ${pname(g.p)} by ${parse(g.by).toLocaleDateString('en-US',{month:'long',day:'numeric'})}${track(D)?`. ${track(D)}.`:''}</p>`:''}${sk>1?`<p class="soft">${sk} days in a row</p>`:''}
   ${ls.get('askear',false)&&window.HEAR&&!HEAR.taught()&&P.any?'<div class="page tip"><b>Is the app missing your words?</b><p>Read to it for a minute, and it will learn how you say them.</p><div class="row"><button class="btn go" id="te">Teach it your accent</button><button class="btn" id="tn">Not now</button></div></div>':''}
   <div class="split"><div>${leafPage(MI[cur-1].p,D)}</div>
-  <div class="b">${P.any?`<ol class="plan">${items.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>`:`<p>${ready?`<b>Say mishnah ${nameOf(ready.m)} to someone tonight.</b>`:nx?'Come back tomorrow for the next lines.':`You know all of ${allNames()}. Come back tomorrow.`}</p>`}${P.fri&&nx?'<p class="soft">Fridays are for review only.</p>':''}${LACK.length?`<p class="soft">${CB[LACK[0]].en} is not here yet. It needs the internet once.</p>`:''}${window.SITE&&!SITE.email()?'<p class="soft">Your progress is only on this device. <button class="link" id="si">Sign in to save it</button></p>':''}</div></div>
+  <div class="b">${P.any?`<ol class="plan">${items.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>`:`<p>${ready?`<b>Say mishnah ${nameOf(ready.m)} to someone tonight.</b>`:nx?'Come back tomorrow for the next lines.':`You know all of ${allNames()}. Come back tomorrow.`}</p>`}${inB(D,BK[0]).every(s=>!s.lines.size)?`<p class="soft">Learned some of ${CB[BK[0]].en} before? <button class="link" id="kw">Test me on it</button></p>`:''}${P.fri&&nx?'<p class="soft">Fridays are for review only.</p>':''}${LACK.length?`<p class="soft">${CB[LACK[0]].en} is not here yet. It needs the internet once.</p>`:''}${window.SITE&&!SITE.email()?'<p class="soft">Your progress is only on this device. <button class="link" id="si">Sign in to save it</button></p>':''}</div></div>
   <div class="dock"><div class="two">${P.any||nx&&!P.fri?`<button class="btn" id="${P.any?'fr':'more'}">${P.any?'Say it to someone':'One more line'}</button>`:''}${P.any&&away>3&&P.mins>4?'<button class="btn" id="few">Start small</button>':''}</div>${P.any?`<button class="btn go" id="go">${started?'Go on':'Start'}</button>`:'<button class="btn go" id="fr">Say it to someone</button>'}</div>`;
-  if($('#te')){$('#te').onclick=()=>teach('today');$('#tn').onclick=()=>{ls.set('askear',false);render()}}
+  if($('#kw'))$('#kw').onclick=()=>knowStart();if($('#te')){$('#te').onclick=()=>teach('today');$('#tn').onclick=()=>{ls.set('askear',false);render()}}
   if($('#si'))$('#si').onclick=signIn;if($('#go'))$('#go').onclick=()=>session(plan());if($('#few'))$('#few').onclick=()=>{const p=plan();session({...p,spots:p.spots.slice(0,2),rev:p.rev.slice(0,2),nw:p.nw.slice(0,1),chain:[]})};$('#fr').onclick=()=>farher();if($('#more'))$('#more').onclick=()=>session(plan(derive(),true));
 }
 /* printing: a perek in full or with first letters only, and a siyum page for what was said to a person */
@@ -976,7 +1011,7 @@ function vMish(){
   if(!BK.includes(seen_))seen_=BK[0];const D=derive(),B=CB[perek<0?seen_:pb(perek)],mine=inB(D,B.b),tot=mine.reduce((n,s)=>n+ofM(s.m).length,0),nl=mine.reduce((n,s)=>n+s.lines.size,0),nk=mine.reduce((n,s)=>n+(s.known?ofM(s.m).length:0),0);
   if(perek<0){main.innerHTML=`${BK.length>1?`<div class="seg" role="group" aria-label="Mesechta" style="margin-bottom:12px">${BK.map(b=>`<button class="btn" data-b="${b}" aria-pressed="${b===seen_}">${CB[b].en}</button>`).join('')}</div>`:''}<h2>Your ${B.en}</h2><p class="soft">${nl} of ${tot} lines learned, ${nk} in ink. Tap a perek to open it.</p>
     <div class="sefer">${PK[B.b].map((p,i)=>`<button data-p="${B.b*100+i}" aria-label="Open perek ${i+1}"><strong lang="he">${p.name}</strong>${leaf(B.b*100+i,D,undefined,true)}</button>`).join('')}</div>
-    <p class="soft small">Solid ink means it was said to a person.</p><div class="row"><button class="btn" id="cb">Choose mesechtos</button>${mine.every(s=>s.known)?`<button class="btn" id="p4">Print the siyum page for ${B.en}</button>`:''}</div>`;if($('#p4'))$('#p4').onclick=()=>printSiyum(-1-B.b);$('#cb').onclick=()=>vBooks();
+    <p class="soft small">Solid ink means it was said to a person.</p><div class="row"><button class="btn" id="cb">Choose mesechtos</button>${mine.some(s=>!s.full)?'<button class="btn" id="kw">What do you already know?</button>':''}${mine.every(s=>s.known)?`<button class="btn" id="p4">Print the siyum page for ${B.en}</button>`:''}</div>`;if($('#p4'))$('#p4').onclick=()=>printSiyum(-1-B.b);$('#cb').onclick=()=>vBooks();if($('#kw'))$('#kw').onclick=()=>knowStart('mishnayos',B.b);
     $$('[data-b]').forEach(b=>b.onclick=()=>{seen_=+b.dataset.b;vMish()});
     $$('[data-p]').forEach(b=>b.onclick=()=>{perek=+b.dataset.p;const a=inP(D,perek);open_=(a.find(s=>!s.full)||a[0]).m;vMish();focusH()});return}
   const lab=s=>s.known?'In ink':s.full?'Learned':s.lines.size?`${s.lines.size} of ${ofM(s.m).length}`:'New',s=D.M[open_-1],fx_=ofM(open_).filter(l=>D.spots.includes(l.id));
@@ -1068,7 +1103,7 @@ function vOptions(){
     <h3>Or finish by a date</h3><div class="row"><select id="gp" aria-label="Learn through">${PK[B.b].map((_,i)=>`<option value="${B.b*100+i}">Through perek ${pname(B.b*100+i)}</option>`).join('')}</select><input type="date" id="gd" aria-label="By this date" min="${plus(today(),1)}" value="${ug?.by||''}"><button class="btn" id="gs">Set goal</button>${ug?'<button class="link" id="gx">Remove goal</button>':''}</div>
     ${ug?`<p>${gp>60?`That needs ${gp} new words a day, which is too much. The app will give 60. A later date would be easier.`:gp?`That is about ${Math.max(8,gp)} new words a day. The app sets the daily amount to match.`:ug.by<today()?'That date has passed. Pick a new one.':'You have reached it.'}</p>`:''}
     ${seg('fri',[['Review only',false],['New words too',true]],u.fri===true,'Fridays')}`)}
-  ${sec('start','Starting point',D.M.some(s=>s.lines.size)?pl(D.M.reduce((n,s)=>n+s.lines.size,0),'line'):'The beginning',`<label for="kn">Already known by heart</label><div class="row"><select id="kn" style="flex:1">${optsOf(B.b).replace(/>(?=[^<])/g,`>${B.en} through `)}</select><button class="btn" id="kb">Mark as known</button></div><p class="soft" style="margin-top:8px">These come back for review a few at a time.</p>
+  ${sec('start','Starting point',D.M.some(s=>s.lines.size)?pl(D.M.reduce((n,s)=>n+s.lines.size,0),'line'):'The beginning',`${inB(D,B.b).some(s=>!s.full)?`<p>Learned some of ${B.en} before? Say it, and what you know counts as learned.</p><button class="btn" id="kw">Test me</button>`:''}<label for="kn" style="margin-top:16px">Already known by heart</label><div class="row"><select id="kn" style="flex:1">${optsOf(B.b).replace(/>(?=[^<])/g,`>${B.en} through `)}</select><button class="btn" id="kb">Mark as known</button></div><p class="soft" style="margin-top:8px">These come back for review a few at a time.</p>
     <button class="link" id="rs">Start ${B.en} over</button>`)}
   ${sec('sound','Sound',VOICES.find(x=>x[1]===vo()).filter((x,i)=>i!==1).join(', ')+(u.slow?', slower':''),`${seg('voice',VOICES.map(([t,x,h])=>[`${t}<small>${h}</small>`,x]),vo(),'Reading voice')}${seg('slow',[['Regular',false],['Slower',true]],u.slow===true,'Reading speed')}${box('auto',u.auto,'Play each new line when it opens')}${box('snd',ls.get('snd',true),'Small sounds when you finish something, on this device')}<button class="btn" id="tr" style="margin-top:12px">Hear a line</button>`)}
   ${sec('page','Page',[u.size>1?u.size>1.2?'Largest':'Large':'Regular',u.english?'English on':''].filter(Boolean).join(', '),`${seg('size',[['Regular',1],['Large',1.15],['Largest',1.3]],u.size||1,'Hebrew size')}<div class="page"><div class="he big" lang="he" style="text-align:center">${linesHTML([LINES[0]])}</div>${u.english?`<p class="teitch">${esc(LINES[0].teitch)}</p>`:''}</div>
@@ -1095,7 +1130,7 @@ function vOptions(){
   $('#gp').value=ug?.p??MI[(LINES.find(l=>bk(l.m)===B.b&&!D.M[l.m-1].lines.has(l.id))||LINES[0]).m-1].p;
   $('#gs').onclick=()=>{const by=$('#gd').value,p=+$('#gp').value;if(!by||by<=today())return toast('Choose a date after today.');const DD=derive();set({goal:{p,by,from:today(),left:cnt(LINES.filter(l=>toGoal(l,{p})&&!DD.M[l.m-1].lines.has(l.id)))}})};if($('#gx'))$('#gx').onclick=()=>set({goal:null});
   const undoable=(ev,t)=>{const id=add(ev);ls.set('at',{});ls.set('far',null);again();toast(t,()=>{add({t:'undo',ids:[id]});if(!busy)render()})};
-  $('#kb').onclick=()=>undoable({t:'know',to:+$('#kn').value},'Marked as known.');
+  if($('#kw'))$('#kw').onclick=()=>knowStart('options',B.b);$('#kb').onclick=()=>undoable({t:'know',to:+$('#kn').value},'Marked as known.');
   $('#rs').onclick=()=>ask(`Start ${B.en} over?`,`${nameOr(u.name)} goes back to the first line of ${B.en}. ${BK.length>1?'Other mesechtos and the settings stay':'The settings stay'}.`,'Start over','Keep my progress',()=>undoable({t:'reset',b:B.b},'Started over.'));
   $('#tr').onclick=()=>hear(LINES[0]);load(LINES[0].m);$('#bks').onclick=()=>vBooks();if($('#tb'))$('#tb').onclick=()=>teach('options');if($('#tf'))$('#tf').onclick=()=>ask('Forget how you say your words?','Your learning is not affected.','Forget','Keep it',()=>{HEAR.forget();ls.set('tl-'+L,[]);again()});for(const i of ['#si','#si2','#si3'])if($(i))$(i).onclick=signIn;settings2();
   if($('#so'))$('#so').onclick=async()=>{await flush();const n=Q.length+ls.get('ldirty',[]).length;ask('Sign out?',n?'Some progress on this device has not reached your account yet, and signing out would lose it. Check the internet connection first.':'Your progress stays in your account. It is taken off this device until you sign in again.','Sign out','Stay signed in',async()=>{await SITE.out();fresh()})};
