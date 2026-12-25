@@ -30,7 +30,7 @@ const LOOK=(k,v)=>{try{if(v!==undefined)v?localStorage.setItem('tanya-'+k,v):loc
 function applyLook(){const d=document.documentElement,c=LOOK('look'),z=LOOK('size');c?d.dataset.theme=c:delete d.dataset.theme;z?(d.dataset.z=1,d.style.setProperty('--z',z)):(delete d.dataset.z,d.style.removeProperty('--z'))}
 applyLook();
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=23"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=24"><\/script>');
 // on a computer the instructions speak of the computer, not of a phone in the hand
 const PC=!!window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches,PCW={
   en:[[/Hold the phone close/,'Sit close to the microphone'],[/hand over the phone/,'turn the screen to them'],[/Hand someone the phone/,'Let someone see the screen'],[/\bphone\b/g,'computer']],
@@ -232,7 +232,7 @@ body.sess .toast{bottom:auto;top:52px}
 .ctx.mid{font-size:20px;line-height:1.6}
 .stage #words:not(.long){font-size:clamp(26px,7.4vw,46px)}
 .stage .pri[disabled]{opacity:1;background:none;border-color:#9a8248;color:#e3cd94;box-shadow:none}
-.how{margin:0;text-align:center}.fbn{font-size:16px;color:#fff;margin:0 0 10px}
+.how{margin:0;text-align:center}.revc{font-size:20px;line-height:1.5;text-align:start}.startc{text-align:center;margin:4px 0 8px}.startc p{margin:4px 0}.startc .note{margin:0}.startc .he{text-align:center;color:#ffd768;font-size:26px;line-height:1.5}.startc .btn{min-height:44px;padding:6px 14px;font-size:15px}#lookt.long{text-align:right;text-wrap:wrap}.fbn{font-size:16px;color:#fff;margin:0 0 10px}
 .say3{display:grid;grid-template-columns:1fr 1fr;gap:10px}.say3 .pri{grid-column:1/-1}
 .eq .btn{flex:1 1 0;min-width:120px;padding:10px 6px}#dlg .row{gap:18px;margin-top:18px}#dlg .row .btn{flex:1}
 .ttl{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ttl h2{margin:0}
@@ -794,13 +794,13 @@ function dueParas(cap){
   return out;
 }
 function learnedRange(g){let a=-1,b=-1;C.forEach((c,i)=>{if(c.g===g&&learned(i)){if(a<0)a=c.a;b=c.b}});return a<0?null:[a,b]}
-function grade(errs,aided){ // aided = first letters were showing
+function grade(errs,aided,peeked){ // aided = first letters were showing; peeked = the text was read right before, so it comes back sooner
   const t=today();
   Object.entries(errs).forEach(([ci,e])=>{
     const c=S.ch[ci]; if(!c)return;
     c.e=e; c.n=(c.n||0)+1;
     if(e<1&&(aided||c.due>t))return; // not due yet, or not fully from memory: practice doesn't push the next review away
-    if(e>=1){c.iv=1}else if(e>0){c.iv=Math.max(1,Math.round(c.iv*1.2))}else{c.iv=Math.min(30,Math.max(2,Math.round(c.iv*2.3)))}
+    if(e>=1){c.iv=1}else if(e>0||peeked){c.iv=Math.max(1,Math.round(c.iv*1.2))}else{c.iv=Math.min(30,Math.max(2,Math.round(c.iv*2.3)))}
     c.due=add(t,c.iv);
   });
 }
@@ -932,7 +932,7 @@ function swaps(a,b){const m=a.length,n=b.length,D=[...Array(m+1)].map((_,i)=>[..
 /* ---------- test engine ---------- */
 let cur=null,busy=false;
 function startTest(a,b,opts={}){
-  FX.reset&&FX.reset();cur={a,b,pos:a,alignStart:a,tokBase:0,done:'',sess:'',res:{},hint:opts.hint||'blank',onDone:opts.onDone,title:opts.title||'',ctx:opts.ctx,fix:!!opts.fix,heard:'',lastMove:Date.now(),helpLvl:0,partialPos:a,partialRes:{},pieces:pieces(a,b),ready:true};
+  FX.reset&&FX.reset();cur={a,b,pos:a,alignStart:a,tokBase:0,done:'',sess:'',res:{},hint:opts.hint||'blank',onDone:opts.onDone,title:opts.title||'',ctx:opts.ctx,fix:!!opts.fix,start:opts.start,peeked:!!opts.peeked,opts,heard:'',lastMove:Date.now(),helpLvl:0,partialPos:a,partialRes:{},pieces:pieces(a,b),ready:true};
   drawTest();
 }
 // On Android the app listens to one short piece at a time: up to about six words, cut at the text's own phrases and commas.
@@ -1069,7 +1069,7 @@ function saidIt(){ // the recognizer missed them, the person didn't
 function remark(c,touched){
   c.cnt={miss:0,unc:0};for(let k=c.a;k<c.b;k++)if(c.cnt[c.res[k]]!==undefined)c.cnt[c.res[k]]++;
   touched.forEach(ci=>{let e=0;for(let k=Math.max(c.a,C[ci].a);k<Math.min(c.b,C[ci].b);k++)e+=c.res[k]==='miss'?1:c.res[k]==='unc'?.34:0;c.errs[ci]=e;if(c.fix)return;
-    if(c.pre[ci]&&S.ch[ci]){S.ch[ci]={...c.pre[ci]};grade({[ci]:e},c.aided||c.hint==='fl')}else if(S.ch[ci])S.ch[ci].e=e});
+    if(c.pre[ci]&&S.ch[ci]){S.ch[ci]={...c.pre[ci]};grade({[ci]:e},c.aided||c.hint==='fl',c.peeked)}else if(S.ch[ci])S.ch[ci].e=e});
   save();const af=document.getElementById('after'),kids=af?[...af.children]:[],y=scrollY;slot.classList.add('calm');drawTest();if(c.redo)c.redo();else{const a2=document.getElementById('after');kids.forEach(x=>a2.appendChild(x))}scrollTo({top:y});
 }
 function tapWord(k){ // a tap changes one word: right after all, or wrong after all
@@ -1180,6 +1180,18 @@ function toggleMic(){
   stopAudio(); cur.lastMove=Date.now();cur.ding=1;FX.wake();
   dict.start().catch(()=>{drawMic()});
 }
+// where a passage begins: its place, and its first words to start from
+const opening=(a,b)=>words(a,b).replace(/[\[\]()"“”]/g,'').replace(/[,.:;–\s]+$/,'');
+function startCard(T){const n=T.b-T.a;
+  return`<div class="startc"><div class="note">${T.start.at} · ${tn(n,'{n} word','{n} words')}</div><p>${T.start.say}</p><p class="he">${esc(opening(T.a,T.a+Math.min(3,Math.ceil(n/4))))}…</p><button class="btn" id="look">${tx('👀 Read it first')}</button></div>`}
+// the whole passage, to read once before saying it by heart
+function lookFirst(T){
+  const show=()=>{if(dict&&listening)dict.stop().catch(()=>{});cur=null;stopAudio();
+    slot.innerHTML=`<h2>${tx('Read it first')}</h2><div class="startc"><div class="note">${T.start.at}</div></div><div class="midc"><p class="he mid${T.b-T.a>14?' long':''}" id="lookt">${esc(words(T.a,T.b))}</p></div>
+    <div class="acts"><button class="btn" id="hear">${tx('🔊 Hear it')}</button><button class="btn pri" id="nx">${tx('Hide it and say it')}</button></div>`;
+    hearBtn('#hear',T.a,T.b);bind('#nx',()=>{startTest(T.a,T.b,{...T.opts,hint:T.hint,peeked:true});scrollTo({top:0})});scrollTo({top:0})};
+  if(T.pos>T.a)ask(tx('See the text now? This part starts over from its first word.'),show,tx('See the text'));else show();
+}
 function drawTest(){
   stopAudio();
   const T=cur;
@@ -1187,7 +1199,7 @@ function drawTest(){
   let tips=0;try{tips=+localStorage.getItem('tanya-tips')||0;if(!T.finished)localStorage.setItem('tanya-tips',tips+1)}catch(e){}
   const mic=dict&&dictHe;if(mic&&!T.finished)dict.warm();
   slot.innerHTML=`
-   ${T.title?`<h2>${esc(T.title)}</h2>`:''}${res}
+   ${T.title?`<h2>${esc(T.title)}</h2>`:''}${res}${T.start&&!T.finished?startCard(T):''}
    <div class="midc"><div id="words" class="he mid${T.b-T.a>14?' long':''}${T.finished?' done':''}"></div></div>
    <div class="heard" id="heard"></div>
    <div ${T.finished?'hidden':''}>
@@ -1206,7 +1218,7 @@ function drawTest(){
   const selfHTML=`${mic?'':`<p class="note" style="margin:12px 0 6px">${tx('Say it out loud, then check yourself:')}</p>`}<div class="row"><button class="btn" id="okw">${tx('✓ Knew this word')}</button>${mic?'':`<button class="btn" id="okp">${tx('✓ Knew this phrase')}</button><button class="btn" id="badp">${tx('✗ Missed it')}</button>`}</div>
      <div class="row" style="margin-top:10px"><label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="fl" ${T.hint==='fl'?'checked':''} style="min-height:0"> ${tx('First-letter hints')}</label><label class="note" style="margin:0;font-weight:400"><input type="checkbox" id="say" ${T.say?'checked':''} style="min-height:0"> ${tx('Say the word when I need help')}</label></div>`;
   const sb=document.getElementById('selfbox');if(sb&&!T.finished)sb.innerHTML=(dict&&dictHe)?`<details class="alt self"><summary>${tx('More options')}</summary>${selfHTML}</details>`:selfHTML;
-  bind('#said',saidIt);bind('#mic',toggleMic);bind('#help',help);hearBtn('#hearT',T.a,T.b);bind('#stk',()=>{cur.vague=0;selfPhrase(true);showStuck()});bind('#okw',selfOk);bind('#okp',()=>selfPhrase(true));bind('#badp',()=>selfPhrase(false));
+  bind('#look',()=>lookFirst(T));bind('#said',saidIt);bind('#mic',toggleMic);bind('#help',help);hearBtn('#hearT',T.a,T.b);bind('#stk',()=>{cur.vague=0;selfPhrase(true);showStuck()});bind('#okw',selfOk);bind('#okp',()=>selfPhrase(true));bind('#badp',()=>selfPhrase(false));
   const fl=document.getElementById('fl');if(fl)fl.onchange=()=>{T.hint=fl.checked?'fl':'blank';if(fl.checked)T.aided=true;paintWords()};
   const sy=document.getElementById('say');if(sy)sy.onchange=()=>{T.say=sy.checked};
   paintWords();drawMic();if(T.finished){const w=document.getElementById('words'),t=e=>{const x=e.target.closest('.wd');if(x)tapWord(+x.dataset.k)};w.onclick=t;w.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();t(e)}};w.querySelectorAll('.wd').forEach(e=>{e.tabIndex=0;e.setAttribute('role','button')});scrollTo({top:0})}
@@ -1527,7 +1539,7 @@ function vToday(){
   }
   if(back)h+=`<div class="card" style="border-color:var(--gold)"><b style="font-size:19px">${tx('Welcome back')}${NAME()?', '+esc(NAME()):''}!</b><p style="margin:6px 0 12px">${tx('Your lamps are still here. Start with a few minutes, and the rest can wait for tomorrow.')}</p><button class="btn pri" id="easy" style="width:100%">${tx('Start small')}</button></div>`;
   h+=`<div class="card"><p style="margin:0 0 8px;font-weight:700">${tx('Today, about {n} minutes',{n:Math.max(3,Math.round(rWords*.05+nWords*.4))})}</p><ol style="margin:0;padding-inline-start:22px">
-   ${rev.length?`<li>${tx('<b>Review</b> {n} words you already know',{n:rWords})}</li>`:''}
+   ${rev.length?`<li>${tx('<b>Review</b> {n} words you already know',{n:rWords})}${rev.slice(0,3).map(p=>{const r=learnedRange(p);return`<div class="he revc">${esc(opening(r[0],Math.min(r[0]+4,r[1])))}…</div>`}).join('')}${rev.length>3?`<div>…</div>`:''}</li>`:''}
    ${nw.length?`<li>${tn(nw.length,'<b>Light {n} new lamp</b> ({w} words): hear it, repeat it, say it from memory','<b>Light {n} new lamps</b> ({w} words): hear it, repeat it, say it from memory',{w:nWords})}</li>${C[nw[nw.length-1]].a>P[C[nw[nw.length-1]].p].a?'<li>'+tx('<b>Link it</b> to what comes before')+'</li>':''}`:''}
   </ol>
   ${nw.length?`<p class="he mid" style="margin:12px 0 0">${esc(words(C[nw[0]].a,Math.min(C[nw[0]].a+7,C[nw[nw.length-1]].b)))}…</p>`:''}
@@ -1565,7 +1577,7 @@ function runSession(rev,nw,fixes=[],back='today'){letGo();
     const after=(fn,fix)=>{const a=document.getElementById('after');a.innerHTML=`<button class="btn pri" id="nx">${fix?tx('Fix it now'):i+1<steps.length?tx('Next'):tx('Finish')}</button><button class="btn" id="again">${tx('Try again')}</button>`;bind('#nx',()=>{fn&&fn();i++;next()});bind('#again',()=>{next()})};
     if(s.k==='rev'){
       const r=learnedRange(s.p);if(!r){i++;next();return}
-      startTest(r[0],r[1],{title:tx('Review · part {n} of {total}',{n:s.p+1,total:G}),hint:'blank',onDone:c=>{grade(c.errs,c.aided);dayLog().rv+=r[1]-r[0];save();(c.redo=()=>after(null,addFixes(c)))()}});
+      startTest(r[0],r[1],{title:tx('Review from memory'),start:{at:tx('Chapter {c}, part {n} of {total}',{c:chn(CHAP),n:s.p+1,total:G}),say:tx('You already learned these words. Say them by heart, starting from:')},hint:'blank',onDone:c=>{grade(c.errs,c.aided,c.peeked);dayLog().rv+=r[1]-r[0];save();(c.redo=()=>after(null,addFixes(c)))()}});
     } else if(s.k==='fix'){
       fixStep(s,()=>{i++;next()});
     } else if(s.k==='learn'){
@@ -1753,8 +1765,8 @@ function vPractice(){
   <button class="crow" id="any"><span class="cmid"><b>${tx('🎲 Start anywhere')}</b><span class="note">${tx('You see one phrase from the middle, and go on from there')}</span></span></button>
   <button class="crow" id="fh"><span class="cmid"><b>${tx('🗣️ Say it to someone')}</b><span class="note">${tx('They follow the words and tap your mistakes')}</span></span></button></div>`;
   bind('#rdx',()=>go('text'));bind('#fh',()=>farher());
-  const test=(a,b2,m,o={},ag)=>{frame('practice');startTest(a,b2,{hint:m,...o,onDone:x=>{
-      const g={};Object.entries(x.errs).forEach(([ci,e])=>{if(S.ch[ci])g[ci]=e});grade(g,x.aided||m==='fl');dayLog().rv+=b2-a;save();(x.redo=()=>{
+  const test=(a,b2,m,o={},ag)=>{frame('practice');startTest(a,b2,{hint:m,...(o.ctx?{}:{start:{at:tx('Chapter {n}',{n:chn(CHAP)}),say:tx('Say it by heart, starting from:')}}),...o,onDone:x=>{
+      const g={};Object.entries(x.errs).forEach(([ci,e])=>{if(S.ch[ci])g[ci]=e});grade(g,x.aided||m==='fl',x.peeked);dayLog().rv+=b2-a;save();(x.redo=()=>{
       const f=m==='fl'?[]:missedIn(x);document.getElementById('after').innerHTML=(f.length?`<button class="btn pri" id="fixn">${tx('Fix it now')}</button>`:'')+`<button class="btn${f.length?'':' pri'}" id="again">${ag||tx('Again')}</button><button class="btn" id="dn">${tx('Close')}</button>`;
       bind('#dn',()=>go('practice'));bind('#fixn',()=>runSession([],[],f));bind('#again',()=>ag?anywhere():test(a,b2,m,o))})()}})};
   const anywhere=()=>{const r=anySpot();if(!r){flash(tx('Learn a few more phrases first.'));return}test(r.a,r.b,'blank',{title:tx('Go on from here'),ctx:r.lead},tx('Another one'))};
