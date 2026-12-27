@@ -596,6 +596,8 @@ function derive(){
   }
   return{M,V,days:new Set(live.map(e=>e.day)),spots:Object.keys(spots).filter(id=>LN[id]),miss};
 }
+/* today's study is from one mesechta, BK[0]. The others wait until the learner turns to them */
+const here=s=>bk(s.m)===BK[0],dueIn=(D,b,t=today())=>D.M.filter(s=>bk(s.m)===b&&s.last!==t&&(s.full?s.due<=t:s.lines.size)).length;
 /* words a day: the chosen pace, or what the goal date needs */
 /* a goal counts while its mesechta is the one new lines come from */
 const goal=()=>{const g=me().goal;return g&&pb(g.p)===BK[0]?g:null},toGoal=(l,g)=>pb(MI[l.m-1].p)===pb(g.p)&&MI[l.m-1].p<=g.p;
@@ -606,18 +608,18 @@ function streak(D){let n=0,s=today();if(!D.days.has(s))s=plus(s,-1);for(let i=0;
 function track(D){const g=goal(),t=today();if(!g||!g.from||!g.left||g.by<t)return'';const now=cnt(LINES.filter(l=>toGoal(l,g)&&!D.M[l.m-1].lines.has(l.id)));if(!now)return'';const d=Math.round(g.left-now-g.left*learnDays(g.from,t)/Math.max(1,learnDays(g.from,g.by)));
   return d>10?`${d} words ahead`:d>=-10?'On track':`${-d} words behind. The daily amount already makes up for it`}
 function plan(D=derive(),extra=false){
-  const t=today(),pace=Math.min(60,Math.max(goalPace(D),me().goal&&goalPace(D)?8:0)||me().pace||25),fri=!me().fri&&friday(t)&&D.M.some(s=>s.lines.size),cap=Math.max(120,pace*6)*(fri?1.5:1); // Fridays are for review, with room to catch up
-  const doneL=D.V.filter(e=>e.t==='line'&&e.day===t&&LN[e.l]).map(e=>LN[e.l]);
-  let used=D.V.filter(e=>e.t==='recall'&&e.by==='self'&&e.day===t).reduce((n,e)=>n+(WM[e.m-1]||0),0);if(extra)used=0;
+  const t=today(),pace=Math.min(60,Math.max(goalPace(D),me().goal&&goalPace(D)?8:0)||me().pace||25),fri=!me().fri&&friday(t)&&D.M.some(s=>here(s)&&s.lines.size),cap=Math.max(120,pace*6)*(fri?1.5:1); // Fridays are for review, with room to catch up
+  const doneL=D.V.filter(e=>e.t==='line'&&e.day===t&&LN[e.l]&&here(LN[e.l])).map(e=>LN[e.l]);
+  let used=D.V.filter(e=>e.t==='recall'&&here(e)&&e.by==='self'&&e.day===t).reduce((n,e)=>n+(WM[e.m-1]||0),0);if(extra)used=0;
   const wOf=s=>cnt(ofM(s.m).filter(l=>s.lines.has(l.id)));
-  const part=D.M.filter(s=>!s.full&&s.lines.size&&s.last!==t&&D.V.some(e=>LN[e.l]?.m===s.m&&e.day<t||e.m===s.m&&e.day<t));
-  const due=D.M.filter(s=>s.full&&s.due<=t&&s.last!==t).sort((a,b)=>(gap(b.due,t)+1)/IV[b.step]-(gap(a.due,t)+1)/IV[a.step]||a.m-b.m);
+  const part=D.M.filter(s=>here(s)&&!s.full&&s.lines.size&&s.last!==t&&D.V.some(e=>LN[e.l]?.m===s.m&&e.day<t||e.m===s.m&&e.day<t));
+  const due=D.M.filter(s=>here(s)&&s.full&&s.due<=t&&s.last!==t).sort((a,b)=>(gap(b.due,t)+1)/IV[b.step]-(gap(a.due,t)+1)/IV[a.step]||a.m-b.m);
   const rev=[...part];let w=used+part.reduce((n,s)=>n+wOf(s),0);const late=[];
   for(const s of due){if((used||rev.length>part.length)&&w+wOf(s)>cap)late.push(s);else{rev.push(s);w+=wOf(s)}}
   const owed=late.reduce((n,s)=>n+wOf(s),0),aim=extra||owed>cap/2?1:late.length?Math.round(pace/2):pace,nw=[];let k=extra?0:cnt(doneL);
-  if(!fri)for(const l of LINES){if(k>=aim)break;if(D.M[l.m-1].lines.has(l.id))continue;nw.push(l);k+=l.w.length}
+  if(!fri)for(const l of LINES){if(k>=aim||!here(l))break;if(D.M[l.m-1].lines.has(l.id))continue;nw.push(l);k+=l.w.length}
   const tl=new Set(doneL.map(l=>l.m)),chain=[...tl].filter(m=>{const at=Math.max(...D.V.filter(e=>e.t==='line'&&e.day===t&&LN[e.l]?.m===m).map(e=>e.at));return!D.V.some(e=>(e.t==='chain'||e.t==='recall')&&e.m===m&&e.at>=at)&&!nw.some(l=>l.m===m)});
-  const spots=D.spots.filter(id=>!D.V.some(e=>e.day===t&&(e.errs||[]).some(x=>lineOf(x.w)===id))).slice(0,extra?0:4);
+  const spots=D.spots.filter(id=>here(LN[id])&&!D.V.some(e=>e.day===t&&(e.errs||[]).some(x=>lineOf(x.w)===id))).slice(0,extra?0:4);
   rev.sort((a,b)=>a.m-b.m);
   const mins=Math.max(1,Math.round(spots.length*.6+rev.reduce((n,s)=>n+wOf(s),0)/45+nw.length*1.2+(nw.length||chain.length?1:0)));
   return{rev,nw,late,fri,chain,spots,pace,mins,any:!!(rev.length||nw.length||chain.length||spots.length)};
@@ -720,37 +722,64 @@ function teach(back){
 /* say a passage by heart, then check it a line at a time */
 /* where: which mishnah, and which one of today's. see: the text can be read first, and then the review comes back sooner */
 function recall({ls:R,m,title,sub,lead=[],cue=me().cue??2,bar,done:save,letters,where='',see,know}){
-  let look=false,seen=false;const done=errs=>save(errs,seen?{read:1}:{}),opening=cue&&(see||know)?R[0].w.slice(0,cue).map(word).join(' '):'';
-  let fl=false;const told={},wrong={},lineBad={},order={};let n=0,k=-1,all=R.length<3,live=null,was=null,helped={},hint='',ear=null;const WS=R.flatMap(l=>l.w);R.forEach(l=>l.w.forEach(w=>order[w.id]=n++));
-  const S=stage({m,title,sub,bar,lead,R}),errs=()=>[...Object.keys(wrong).map(w=>({w,k:'wrong'})),...Object.keys(told).filter(w=>!wrong[w]).map(w=>({w,k:'told'})),...Object.keys(lineBad).filter(l=>!Object.keys({...wrong,...told}).some(w=>lineOf(w)===l)).map(l=>({w:l+'.0',k:'line'}))];
-  const isBad=l=>lineBad[l.id]||l.w.some(w=>wrong[w.id]||told[w.id]);
-  const listen=()=>withEar(()=>{for(const o of [told,wrong,lineBad])Object.keys(o).forEach(x=>delete o[x]);was=null;helped={};hint='';k=-1;live={r:{},p:0};paint(true);
-    ear=listenTo(WS,m,{help(i,v){const w=WS[i];if(!w||order[w.id]<cue||told[w.id])return false;if(v===1)hint=w.id;else{helped[w.id]=1;hint=''}paint()},word(res,p){if(!live)return;live={r:res,p};paint();const e=$('.ln.say')?.getBoundingClientRect(),lim=$('.dock').getBoundingClientRect().top-24;if(e&&e.bottom>lim)scrollBy({top:e.top-innerHeight*.28,behavior:'smooth'})},
-      end(ok){live=null;if(ok){if(fl&&letters)letters.used=true;was=WS.filter(w=>order[w.id]>=cue&&!told[w.id]&&(helped[w.id]||!ok.has(w.id))).map(w=>w.id);was.forEach(w=>wrong[w]=1);k=0;all=true;scrollTo({top:0})}paint(true)}})});
-  if(know)$('#ss').insertAdjacentHTML('afterend','<div class="row kn" id="kn_"></div>');
-  const outs=a=>{if(!know)return;const e=$('#kn_');e.innerHTML=a.map(x=>`<button class="link">${x[0]}</button>`).join('');[...e.children].forEach((b,i)=>b.onclick=a[i][1])};
-  /* checked a line at a time: from this line on, nothing was known */
-  const far=()=>{know.last();R.slice(k).forEach(l=>{l.w.forEach(w=>{Reflect.deleteProperty(wrong,w.id);Reflect.deleteProperty(told,w.id)});lineBad[l.id]=1});done(errs())};
-  const paint=hold=>{const check=k>=0;
-    outs(check?all||!k?[]:[['That’s as far as I know',far]]:[['Skip this one',()=>{hush();know.skip()}],['That’s all I know',()=>{if(live){know.last();HEAR.stop()}else{hush();know.stop()}}]]);
-    $$('.ln.say').forEach(x=>x.classList.remove('say'));
-    if(live){const at=WS[live.p],on=at&&lineOf(at.id);WS.forEach((w,i)=>{const c=live.r[i],up=c&&!helped[w.id]||order[w.id]<cue,h=(on===lineOf(w.id)?' nx':'')+(w===at?' at':'');put(S.W[w.id],(up?c==='unc'&&order[w.id]>=cue?'unsure':'':told[w.id]||helped[w.id]?'told':fl||hint===w.id?'off fl':'off')+h,!up&&!told[w.id]&&!helped[w.id])});if(on)$(`[data-l="${on}"]`).classList.add('say');
-      S.head('Listening','Say the orange part. If you get stuck, wait a moment or tap a blank.');S.sec([]);S.pri('I’m done',()=>{S.head('One moment','');HEAR.stop()},hold);$('#pri').classList.add('live');return}
-    $('#pri').classList.remove('live');
-    if(look){WS.forEach(w=>put(S.W[w.id],'',false));const lit=n=>$$('[data-l]').forEach(x=>x.classList.toggle('say',x.dataset.l===m+'.'+n)),sing=o=>play(m,R[0].n,R.at(-1).n,{...o,at:lit,end:()=>lit(0)});
-      S.head('Read it first','Read it aloud, or listen. Then hide it and say it.',where);
-      S.sec([['Hear it',()=>sing({})],['Slowly',()=>sing({slow:true})]]);
+  /* k: the line to say now, in orange. The lines before it are shown again; after the last one comes a page to check the marks.
+     cut: someone being tested stopped here, and nothing from this line on was known */
+  let look=false,seen=false,k=0,cut=R.length,live=null,base=0,heard=null,helped={},hint='',fl=false,big='',ear=null,tapped=-999;
+  const told={},wrong={},lineBad={},order={},WS=R.flatMap(l=>l.w),liOf={};WS.forEach((w,i)=>order[w.id]=i);R.forEach((l,i)=>l.w.forEach(w=>liOf[w.id]=i));
+  const wipe=(...a)=>a.forEach(o=>Object.keys(o).forEach(x=>Reflect.deleteProperty(o,x)));
+  const opening=cue&&(see||know)?R[0].w.slice(0,cue).map(word).join(' '):'',S=stage({m,title,sub,bar,lead,R}),end=()=>k>=R.length;
+  const marked=l=>l.w.some(w=>wrong[w.id]||told[w.id]);
+  const errs=()=>[...WS.filter(w=>liOf[w.id]<cut&&(wrong[w.id]||told[w.id])).map(w=>({w:w.id,k:wrong[w.id]?'wrong':'told'})),...R.filter((l,i)=>i>=cut||lineBad[l.id]&&!marked(l)).map(l=>({w:l.id+'.0',k:'line'}))];
+  const done=()=>save(errs(),seen?{read:1}:{});
+  /* what the listener heard in the lines already passed */
+  const keep=()=>{const L=live;live=null;if(!L)return;for(let i=base;i<WS.length&&liOf[WS[i].id]<k;i++){const w=WS[i];if(i<cue||told[w.id]||L.r[i-base]==='ok'&&!helped[w.id])continue;wrong[w.id]=1;heard.push(w.id)}helped={};hint=''};
+  const atEnd=()=>{hint='';big='';paint(true);scrollTo({top:0});$('#pg').scrollTop=0};
+  const listen=()=>withEar(()=>{if(end())k=0;for(const w of WS)if(liOf[w.id]>=k)for(const o of [told,wrong])Reflect.deleteProperty(o,w.id);R.slice(k).forEach(l=>Reflect.deleteProperty(lineBad,l.id));heard=(heard||[]).filter(w=>liOf[w]<k);helped={};hint='';
+    base=order[R[k].w[0].id];const from=k,W=WS.slice(base);live={r:{},p:0};paint(true);
+    ear=listenTo(W,m,{help(i,v){const w=W[i];if(!w||order[w.id]<cue||told[w.id])return false;if(v===1)hint=w.id;else{helped[w.id]=1;hint=''}paint()},
+      word(r,p){if(!live)return;live={r,p};k=liOf[(W[p]||W.at(-1)).id];paint()},
+      /* stopped, or all of it was said. Stopped in the middle: the orange line is still to be said */
+      end(ok){if(!live)return;if(!ok){live=null;k=from;return paint(true)}if(fl&&letters)letters.used=true;
+        const l=R[k],a=order[l.w[0].id]-base,n=l.w.filter((w,i)=>live.r[a+i]).length;if(live.p>=W.length||k===R.length-1&&n*2>=l.w.length)k=R.length;keep();end()?atEnd():paint(true)}})});
+  /* one tap for the orange line. While listening, the listener goes on from the next line */
+  const next=bad=>{if(performance.now()-tapped<350)return;tapped=performance.now();const l=R[k],on=!!live;if(on){keep();HEAR.cancel()}hint='';helped={};big='';if(bad&&!marked(l))lineBad[l.id]=1;k++;if(end())return atEnd();on?listen():paint(true)};
+  /* first the letters of the line, then a word at a time */
+  const help=()=>{ear?.poke();if(big!==R[k].id){big=R[k].id;return paint()}const w=R[k].w.find((w,i)=>order[w.id]>=cue&&!told[w.id]&&!helped[w.id]&&!(live&&live.r[order[w.id]-base]));if(w)told[w.id]=1;paint()};
+  /* being tested: from the orange line on, nothing more is known */
+  const stop=last=>{if(live){keep();HEAR.cancel()}hush();if(last)know.last();if(!k)return last?know.stop():know.skip();cut=k;k=R.length;atEnd()};
+  $('#ss').insertAdjacentHTML('afterend','<div class="row kn" id="kn_"></div>');
+  let shownL='',shownS='';const links=a=>{const key=live?a.map(x=>x[0]).join():'';if(key&&key===shownL)return;shownL=key;const e=$('#kn_');e.innerHTML=a.map(x=>`<button class="link">${x[0]}</button>`).join('');[...e.children].forEach((b,i)=>b.onclick=a[i][1])};
+  const sec=a=>{const key=live?a.map(x=>x[0]).join():'';if(key&&key===shownS)return;shownS=key;S.sec(a)}; // while listening the page is drawn often: a button must not change under a finger
+  const lit=n=>$$('.ln[data-l]').forEach(x=>x.classList.toggle('say',x.dataset.l===m+'.'+n));
+  const paint=hold=>{
+    $('#pri').classList.toggle('live',!!live);
+    if(look){WS.forEach(w=>put(S.W[w.id],'',false));lit(0);links([]);const sing=o=>play(m,R[0].n,R.at(-1).n,{...o,at:lit,end:()=>lit(0)});
+      S.head('Read it first','Read it aloud, or listen. Then hide it and say it.',where);sec([['Hear it',()=>sing({})],['Slowly',()=>sing({slow:true})]]);
       S.pri('Hide it and say it',()=>{hush();look=false;paint(true);scrollTo({top:0})},hold);return}
-    R.forEach((l,li)=>{const open=check&&(all||li<=k);l.w.forEach(w=>put(S.W[w.id],check?open?(wrong[w.id]?'wrong':told[w.id]?'told':''):'off':order[w.id]<cue?'':told[w.id]?'told':fl?'off fl':'off',check?open:order[w.id]>=cue&&!told[w.id]));
-      $(`[data-l="${l.id}"]`).classList.toggle('miss',!!(check&&open&&lineBad[l.id]))});
-    if(!check){S.head(title,!lead.length&&!cue&&!see?'Say it aloud from the start. Stuck? Tap a blank.':sub,where,opening);const self=()=>{k=0;paint(true)},ear=earFirst();S.sec([...(see?[['Read it first',()=>{look=seen=true;Object.keys(told).forEach(x=>delete told[x]);load(m);paint(true);scrollTo({top:0})}]]:[]),...(letters?[[fl?'Hide the letters':'First letters',()=>{fl=!fl;if(fl)letters.used=true;paint()}]]:[]),...(window.HEAR?[ear?['Check it myself',self]:['Listen to me',listen,'ear']]:[])]);ear?S.pri('Listen to me',listen,hold):S.pri('I said it',self);return}
-    if(all){const e=errs().length,left=was&&was.some(w=>wrong[w]);S.head(was?was.length?'Here is what was heard':'Every word was heard':'Check yourself',was?was.length?`The marked words were not heard${Object.keys(helped).length?', or were shown to you':''}. Tap a word to change its mark.`:'Tap a word if it was wrong after all.':'Tap any word you missed.');S.sec(was?[['Say it again',listen],...(left?[[was.length>1?'I said them right':'I said it right',()=>{const x=was.filter(w=>wrong[w]);HEAR.right(x.map(w=>WORDS[w].src),x.map(w=>order[w]));was.forEach(w=>delete wrong[w]);if(errs().length)paint();else done([])}]]:[])]:[]);S.pri(know?'Save':e?`Save ${pl(e,'mistake')}`:'No mistakes',()=>done(errs()),hold);return}
-    const l=R[k];S.head('Was this line right?','If you missed a word, tap it.');
-    S.sec([[lineBad[l.id]?'It was right':'Not quite',()=>{if(lineBad[l.id])delete lineBad[l.id];else lineBad[l.id]=1;paint()}],['Show it all',()=>{all=true;paint(true)}]]);
-    S.pri(isBad(l)?'Next line':'Right',()=>{if(++k>=R.length)return done(errs());paint()},hold);
-    const r=$(`[data-l="${l.id}"]`).getBoundingClientRect(),lim=$('.dock').getBoundingClientRect().top-20;if(r.bottom>lim)scrollBy({top:r.bottom-lim+60,behavior:'smooth'});
-  };
-  R.forEach(l=>l.w.forEach(w=>S.W[w.id].onclick=()=>{if(look)return;if(k>=0){if(wrong[w.id])delete wrong[w.id];else wrong[w.id]=1}else{told[w.id]=1;ear?.poke()}paint()}));
+    lit(end()?0:R[k].n);
+    WS.forEach((w,i)=>{const id=w.id,li=liOf[id],was=wrong[id]?'wrong':told[id]?'told':'';
+      if(li>=cut)return put(S.W[id],'off',false);
+      if(end()||li<k&&!(live&&i>=base))return put(S.W[id],was,true);
+      const c=live&&i>=base?live.r[i-base]:'',at=live&&i===base+live.p?' at':'',nx=li===k?' nx':'';
+      if(i<cue||c&&!helped[id])return put(S.W[id],(c==='unc'&&i>=cue?'unsure':'')+nx+at,false);
+      if(told[id]||helped[id])return put(S.W[id],'told'+nx+at,false);
+      put(S.W[id],(fl||hint===id||big===R[li].id?'off fl':'off')+nx+at,li===k||!!live)});
+    R.forEach((l,i)=>{const e=$(`[data-l="${l.id}"]`);e.classList.toggle('miss',i<Math.min(k,cut)&&!!lineBad[l.id]&&!marked(l));e.classList.toggle('gone',i>=cut)});
+    if(end()){links([]);const n=errs().length,left=heard?.filter(w=>wrong[w])||[],by=heard&&!WS.some(w=>told[w.id])&&!Object.keys(lineBad).length;
+      S.head(cut<R.length?'This is what you know':by?left.length?'Here is what was heard':'Every word was heard':n?'Check the marks':'Did you get it all?',left.length?'The marked words were not heard. Tap a word to change its mark.':n&&cut===R.length?'Tap a word to change its mark.':'Tap any word you missed.');
+      sec([...(heard&&!know?[['Say it again',()=>{wipe(told,wrong,lineBad);k=0;heard=[];listen()}]]:[]),...(left.length?[[left.length>1?'I said them right':'I said it right',()=>{HEAR.right(left.map(w=>WORDS[w].src),left.map(w=>order[w]));left.forEach(w=>Reflect.deleteProperty(wrong,w));if(errs().length)paint();else done()}]]:[])]);
+      S.pri(know?'Save':n?`Save ${pl(n,'mistake')}`:'No mistakes',done,hold);return}
+    links([['Hint',help],...(see&&!k&&!live?[['Read it first',()=>{look=seen=true;wipe(told);big='';load(m);paint(true);scrollTo({top:0})}]]:[]),...(letters&&!live?[[fl?'Hide the letters':'First letters',()=>{fl=!fl;if(fl)letters.used=true;paint()}]]:[]),...(know?[['Skip',()=>stop()],['That’s all I know',()=>stop(true)]]:[])]);
+    if(live)S.head('Listening','Say the orange line. If you get stuck, wait a moment or tap Hint.',where);
+    else S.head(title,k?'Now say the orange line by heart.':sub,where,k?'':opening);
+    const knew=['Knew this line',()=>next()],missed=['Missed it',()=>next(true)];
+    if(live){sec([knew,missed]);S.pri('I’m done',()=>{S.head('One moment','');HEAR.stop()},hold)}
+    else if(earFirst()){sec([knew,missed]);S.pri('Listen to me',listen,hold)}
+    else{sec([missed,...(window.HEAR?[['Listen to me',listen,'ear']]:[])]);S.pri(...knew,hold)}
+    const e=$(`[data-l="${R[k].id}"]`),b=e.getBoundingClientRect(),d=$('.dock').getBoundingClientRect(),side=d.left>=b.right;if(k&&(b.top<40||b.bottom>(side?innerHeight:d.top)-16))e.scrollIntoView({block:'center',behavior:'smooth'})};
+  WS.forEach(w=>S.W[w.id].onclick=()=>{const id=w.id,li=liOf[id];if(look||li>=cut)return;
+    if(end()||li<k&&!live){Reflect.deleteProperty(lineBad,R[li].id);if(wrong[id]||told[id]){Reflect.deleteProperty(wrong,id);Reflect.deleteProperty(told,id)}else wrong[id]=1}
+    else{told[id]=1;ear?.poke()}paint()});
   paint();
 }
 /* one line: read it, empty it, say it */
@@ -759,11 +788,11 @@ function learn({l,prev,bar,title,from=0,done,why=''}){
   const T=['Read it aloud twice','Say it, gaps too','Say it from the first letters','Now by heart','Did you get it all?'],
     U=['Look at the page. Next, some words will lift away.','Say the whole line, with the missing words.','Only the first letters are left.','Stuck? Tap a blank and that word comes back.','Tap any word you missed.'];
   const note=me().english?`<p class="teitch">${esc(l.teitch)}</p>`:'',S=stage({m:l.m,title:T[st],bar,lead:prev?[prev]:[],R:[l],big:true,note}),els=l.w.map(w=>S.W[w.id]);stag(els);
-  const lit=on=>$(`[data-l="${l.id}"]`)?.classList.toggle('say',on),sing=o=>hear(l,{...o,at:()=>lit(true),end:()=>lit(false)}); // orange while it is said, by the recording or by the learner
+  const lit=on=>$(`[data-l="${l.id}"]`)?.classList.toggle('say',on),sing=o=>hear(l,{...o,at:()=>lit(true),end:()=>lit(st>0&&st<4)}); // orange while it is said, by the recording or by the learner
   load(l.m);if(st===0&&me().auto)sing();
   const listen=()=>withEar(()=>{told={};wrong={};helped={};hint='';was=null;st=3;live={r:{},p:0};paint(true);
     ear=listenTo(l.w,l.m,{help(i,v){const w=l.w[i];if(!w||told[w.id])return false;if(v===1)hint=w.id;else{helped[w.id]=1;hint=''}paint()},word(res,p){if(live){live={r:res,p};paint()}},end(ok){live=null;if(ok){was=l.w.filter(w=>!told[w.id]&&(helped[w.id]||!ok.has(w.id))).map(w=>w.id);was.forEach(w=>wrong[w]=1);st=4}paint(true)}})});
-  const paint=hold=>{if(st>2&&!live)hush();if(live||!playing)lit(!!live);
+  const paint=hold=>{if(st>2&&!live)hush();if(live||!playing)lit(!!live||st>0&&st<4);
     if(live){S.head('Listening','Say the orange line by heart. If you get stuck, wait a moment or tap a blank.');l.w.forEach((w,i)=>{const c=live.r[i]&&!helped[w.id]?live.r[i]:'';put(els[i],(c?c==='unc'?'unsure':'':told[w.id]||helped[w.id]?'told':hint===w.id?'off fl':'off')+' nx'+(i===live.p?' at':''),!c&&!told[w.id]&&!helped[w.id])});S.sec([]);S.pri('I’m done',()=>HEAR.stop(),hold);$('#pri').classList.add('live');return}
     $('#pri').classList.remove('live');
     ls.set('at',{l:l.id,st:Math.min(st,3),day:today(),who:L});
@@ -845,9 +874,9 @@ function session(P){
       else{if(whole&&steps[i+1]?.k!=='full')steps.splice(i+1,0,{k:'full',m:s.m});
         const pv=s.m%1000>1?[ofM(s.m-1).at(-1)]:[];recall({ls:R,m:s.m,see:true,where:`Mishnah \u2068${nameOf(s.m)}\u2069`,lead:pv,cue:0,title:'Say it all together',sub:`${pv.length?'Read the end of the last mishnah, then say':'Say'} ${whole?'all of this one':`the ${pl(R.length,'line')} you know of this one`} by heart. Stuck? Tap a blank.`,bar,done:(errs,x)=>after(errs,{t:'chain',m:s.m,errs,...x})})}}
   };
-  const end=()=>{endBusy();ls.set('at',{});FX.play('rise');const D=derive(),lastL=[...fresh].at(-1),m=lastL?LN[lastL].m:(P.rev.at(-1)||LINES[0]).m,ready=D.M.filter(s=>s.full&&!s.known).at(-1),nx=LINES.find(l=>!D.M[l.m-1].lines.has(l.id));
+  const end=()=>{endBusy();ls.set('at',{});FX.play('rise');const D=derive(),lastL=[...fresh].at(-1),m=lastL?LN[lastL].m:(P.rev.at(-1)||LINES[0]).m,ready=D.M.filter(s=>here(s)&&s.full&&!s.known).at(-1),nx=LINES.find(l=>here(l)&&!D.M[l.m-1].lines.has(l.id));
     toastEl.hidden=true;const words=cnt([...fresh].map(id=>LN[id]));
-    main.innerHTML=`<h2>${P.rep?'All fixed':'Done for today'}</h2><p>${P.rep?'These lines come back once more at the next session, to make sure they stay.':words?`${pl(fresh.size,'new line')}, ${words} words.`:'Your review is done.'}${back.size?` ${pl(back.size,'line')} will come back tomorrow for one more try.`:words?' All of it by heart.':''}${nx?'':` You have learned all of ${allNames()}.`}</p>
+    main.innerHTML=`<h2>${P.rep?'All fixed':'Done for today'}</h2><p>${P.rep?'These lines come back once more at the next session, to make sure they stay.':words?`${pl(fresh.size,'new line')}, ${words} words.`:'Your review is done.'}${back.size?` ${pl(back.size,'line')} will come back tomorrow for one more try.`:words?' All of it by heart.':''}${nx?'':` You have learned all of ${CB[BK[0]].en}.`}</p>
     ${leafPage(MI[m-1].p,D,fresh)}${ready?`<p><b>Say mishnah ${nameOf(ready.m)} to someone tonight.</b></p>`:''}
     <div class="dock"><div class="two"><button class="btn" id="ho">Back to Today</button></div><button class="btn go" id="f">Say it to someone</button></div>`;
     $('#f').onclick=()=>farher();$('#ho').onclick=()=>go('today');focusH();try{history.replaceState(null,'','#today')}catch(e){}};
@@ -856,8 +885,8 @@ function session(P){
 
 /* farher */
 function farher(m0){
-  const D=derive(),learned=LINES.filter(l=>D.M[l.m-1].lines.has(l.id)),who=unnamed(me().name)?'':` to ${esc(me().name)}`;
-  const wait=D.M.filter(s=>s.full&&(!s.known||s.again)),old=ls.get('far',null),cont=old&&old.who===L&&old.day===today()?old:null,whole=pks().find(p=>{const a=inP(D,p);return a.every(s=>s.full)&&a.some(s=>!s.known)});
+  const D=derive(),learned=LINES.filter(l=>here(l)&&D.M[l.m-1].lines.has(l.id)),who=unnamed(me().name)?'':` to ${esc(me().name)}`;
+  const wait=D.M.filter(s=>here(s)&&s.full&&(!s.known||s.again)),old=ls.get('far',null),cont=old&&old.who===L&&old.day===today()?old:null,whole=pks().filter(p=>pb(p)===BK[0]).find(p=>{const a=inP(D,p);return a.every(s=>s.full)&&a.some(s=>!s.known)});
   document.body.classList.remove('sess');busy=true;quit=()=>go('today');
   const ch=[];if(cont&&cont.ids.every(x=>LN[x]))ch.push(['Go on with the last farher',()=>run(cont.ids.map(x=>LN[x]),cont.part,cont)]);
   if(m0)ch.push([`Mishnah ${nameOf(m0)}`,()=>run(ofM(m0))]);
@@ -957,16 +986,18 @@ function waiting(){main.innerHTML=`<h2>${CB[LACK[0]].en}</h2><p id="wt">${lost?'
 function vToday(){
   if(!me().setup&&!E.length)return setup();
   if(!BK.length)return waiting();
-  const D=derive(),P=plan(D),sk=streak(D),u=me(),nx=LINES.find(l=>!D.M[l.m-1].lines.has(l.id)),cur=P.nw[0]?.m||P.rev[0]?.m||nx?.m||LINES[0].m,lastDay=D.V.filter(e=>e.day<today()).at(-1)?.day,away=lastDay?gap(lastDay,today()):0;
-  const ready=D.M.filter(s=>s.full&&(!s.known||s.again)).at(-1),started=ls.get('at',{}).day===today()&&ls.get('at',{}).who===L;
-  const items=[P.spots.length&&`Fix ${pl(P.spots.length,'line')}`,P.rev.length&&(P.rev.length===1?`Review mishnah <bdi>${nameOf(P.rev[0].m)}</bdi> from memory`:`Review ${P.rev.length} mishnayos from memory: ${P.rev.slice(0,P.rev.length>4?3:4).map(x=>`<bdi>${nameOf(x.m)}</bdi>`).join(', ')}${P.rev.length>4?` and ${P.rev.length-3} more`:''}`),P.nw.length&&`Learn ${pl(P.nw.length,'new line')}`,(P.nw.length||P.chain.length)&&'Say the new lines together'].filter(Boolean);
+  const D=derive(),P=plan(D),sk=streak(D),u=me(),nx=LINES.find(l=>here(l)&&!D.M[l.m-1].lines.has(l.id)),cur=P.nw[0]?.m||P.rev[0]?.m||nx?.m||LINES[0].m,lastDay=D.V.filter(e=>e.day<today()).at(-1)?.day,away=lastDay?gap(lastDay,today()):0;
+  const ready=D.M.filter(s=>here(s)&&s.full&&(!s.known||s.again)).at(-1),started=ls.get('at',{}).day===today()&&ls.get('at',{}).who===L;
+  const items=[P.spots.length&&`Fix ${pl(P.spots.length,'line')}`,P.rev.length&&(P.rev.length===1?`Review mishnah <bdi>${short(P.rev[0].m)}</bdi> from memory`:`Review ${P.rev.length} mishnayos from memory: ${P.rev.slice(0,P.rev.length>4?3:4).map(x=>`<bdi>${short(x.m)}</bdi>`).join(', ')}${P.rev.length>4?` and ${P.rev.length-3} more`:''}`),P.nw.length&&`Learn ${pl(P.nw.length,'new line')}`,(P.nw.length||P.chain.length)&&'Say the new lines together'].filter(Boolean);
   const g=goal(),gl=g&&g.by>=today()&&LINES.some(l=>toGoal(l,g)&&!D.M[l.m-1].lines.has(l.id));
   main.innerHTML=`${!unnamed(u.name)?`<p class="soft" style="margin:4px 0 -6px">Shalom, ${esc(u.name)}</p>`:''}<h2>${P.any?`Today: about ${pl(P.mins,'minute')}`:'Done for today'}</h2>
   ${P.any&&away>3?'<p>Good to have you back. Start with a few minutes, and the rest can wait for tomorrow.</p>':''}${gl?`<p class="soft">Goal: perek ${pname(g.p)} by ${parse(g.by).toLocaleDateString('en-US',{month:'long',day:'numeric'})}${track(D)?`. ${track(D)}.`:''}</p>`:''}${sk>1?`<p class="soft">${sk} days in a row</p>`:''}
   ${ls.get('askear',false)&&window.HEAR&&!HEAR.taught()&&P.any?'<div class="page tip"><b>Is the app missing your words?</b><p>Read to it for a minute, and it will learn how you say them.</p><div class="row"><button class="btn go" id="te">Teach it your accent</button><button class="btn" id="tn">Not now</button></div></div>':''}
+  ${BK.length>1?`<div class="seg" role="group" aria-label="Which mesechta today" style="margin:10px 0">${[...BK].sort((a,b)=>a-b).map(b=>{const n=b===BK[0]?0:dueIn(D,b);return`<button class="btn" data-tb="${b}" aria-pressed="${b===BK[0]}">${CB[b].en}${b===BK[0]?'<small>today</small>':n?`<small>${n} to review</small>`:''}</button>`}).join('')}</div>`:''}
   <div class="split"><div>${leafPage(MI[cur-1].p,D)}</div>
-  <div class="b">${P.any?`<ol class="plan">${items.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>`:`<p>${ready?`<b>Say mishnah ${nameOf(ready.m)} to someone tonight.</b>`:nx?'Come back tomorrow for the next lines.':`You know all of ${allNames()}. Come back tomorrow.`}</p>`}${inB(D,BK[0]).every(s=>!s.lines.size)?`<p class="soft">Learned some of ${CB[BK[0]].en} before? <button class="link" id="kw">Test me on it</button></p>`:''}${P.fri&&nx?'<p class="soft">Fridays are for review only.</p>':''}${LACK.length?`<p class="soft">${CB[LACK[0]].en} is not here yet. It needs the internet once.</p>`:''}${window.SITE&&!SITE.email()?'<p class="soft">Your progress is only on this device. <button class="link" id="si">Sign in to save it</button></p>':''}</div></div>
+  <div class="b">${P.any?`<ol class="plan">${items.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>`:`<p>${ready?`<b>Say mishnah ${nameOf(ready.m)} to someone tonight.</b>`:nx?'Come back tomorrow for the next lines.':`You know all of ${CB[BK[0]].en}. Come back tomorrow.`}</p>`}${inB(D,BK[0]).every(s=>!s.lines.size)?`<p class="soft">Learned some of ${CB[BK[0]].en} before? <button class="link" id="kw">Test me on it</button></p>`:''}${P.fri&&nx?'<p class="soft">Fridays are for review only.</p>':''}${LACK.length?`<p class="soft">${CB[LACK[0]].en} is not here yet. It needs the internet once.</p>`:''}${window.SITE&&!SITE.email()?'<p class="soft">Your progress is only on this device. <button class="link" id="si">Sign in to save it</button></p>':''}</div></div>
   <div class="dock"><div class="two">${P.any||nx&&!P.fri?`<button class="btn" id="${P.any?'fr':'more'}">${P.any?'Say it to someone':'One more line'}</button>`:''}${P.any&&away>3&&P.mins>4?'<button class="btn" id="few">Start small</button>':''}</div>${P.any?`<button class="btn go" id="go">${started?'Go on':'Start'}</button>`:'<button class="btn go" id="fr">Say it to someone</button>'}</div>`;
+  $$('[data-tb]').forEach(b=>b.onclick=()=>{const n=+b.dataset.tb;if(n===BK[0])return;me().book=n;useBooks();saveL();ls.set('at',{});seen_=n;render();$(`[data-tb="${n}"]`)?.focus()});
   if($('#kw'))$('#kw').onclick=()=>knowStart();if($('#te')){$('#te').onclick=()=>teach('today');$('#tn').onclick=()=>{ls.set('askear',false);render()}}
   if($('#si'))$('#si').onclick=signIn;if($('#go'))$('#go').onclick=()=>session(plan());if($('#few'))$('#few').onclick=()=>{const p=plan();session({...p,spots:p.spots.slice(0,2),rev:p.rev.slice(0,2),nw:p.nw.slice(0,1),chain:[]})};$('#fr').onclick=()=>farher();if($('#more'))$('#more').onclick=()=>session(plan(derive(),true));
 }
@@ -991,17 +1022,17 @@ async function download(b){
 async function vBooks(){
   perek=-2;if(view!=='mishnayos')go('mishnayos',-2);const u=me(),act=wanted(),cur=curB(),V=VOICES.find(x=>x[1]===vo());
   const draw=have=>{if(perek!==-2||view!=='mishnayos'||busy)return;
-    main.innerHTML=`<div><button class="link" id="bk">Back</button></div><h2 style="margin-top:0">Mesechtos</h2><p class="soft">Choose what to learn. You can learn more than one, and review them all together.</p>
+    main.innerHTML=`<div><button class="link" id="bk">Back</button></div><h2 style="margin-top:0">Mesechtos</h2><p class="soft">Choose what to learn. You can learn more than one. Each day’s study stays in one mesechta, and you can change it on Today.</p>
     ${CAT.map(c=>{const on=act.includes(c.b),n=have?.filter(k=>k.startsWith(vo()+'-')&&bk(+k.split('-')[1])===c.b).length,any=have?.some(k=>bk(+k.split('-')[1])===c.b),d=DL[c.b],full=n>=c.m;
       return`<div class="page bookc" data-c="${c.b}"><h3 style="margin:0">${c.en} <span lang="he" class="teitch">${c.he}</span></h3><p class="teitch small" style="margin-top:0">${c.p} perakim, ${c.m} mishnayos, ${c.w.toLocaleString('en-US')} words</p>
-      <p>${on?act.length>1?c.b===cur?'<b>Learning now.</b> New lines come from here.':'<b>In review.</b> What you learned keeps coming back.':'<b>Learning now.</b>':'Not chosen.'}</p>
-      ${on&&act.length<2?'':`<div class="row">${on?`${c.b===cur?'':`<button class="btn" data-a="cur">Learn new lines here</button>`}${act.length>1?'<button class="btn" data-a="off">Set aside</button>':''}`:'<button class="btn go" data-a="on">Learn this</button>'}</div>`}
+      <p>${on?act.length>1?c.b===cur?'<b>Learning now.</b> Today’s study is from here.':'<b>Waiting.</b> Turn to it on Today to review it or learn more.':'<b>Learning now.</b>':'Not chosen.'}</p>
+      ${on&&act.length<2?'':`<div class="row">${on?`${c.b===cur?'':`<button class="btn" data-a="cur">Study this one now</button>`}${act.length>1?'<button class="btn" data-a="off">Set aside</button>':''}`:'<button class="btn go" data-a="on">Learn this</button>'}</div>`}
       ${have?`<div class="small dl">${d?`<span id="dl${c.b}" role="status">Downloading: ${Math.round(d.n/d.all*100)}%</span> <button class="link" data-a="stop">Stop</button>`:full?`On this device in ${V[0]}’s voice. It works without internet.<br><button class="link" data-a="rm">Remove the download</button>`:`<button class="link" data-a="dl">${n?'Finish the download':'Download for offline'}</button> (${V[0]}’s voice, about ${c.mb[vo()]} MB)${any?' <button class="link" data-a="rm">Remove what is here</button>':''}`}</div>`:''}</div>`}).join('')}
     <p class="soft small">Setting a mesechta aside keeps your progress in it. Recordings you play are kept on the device by themselves.</p>`;
     $('#bk').onclick=()=>{perek=-1;render();focusH()};
     const say=o=>{Object.assign(me(),o);useBooks();saveL();ls.set('at',{});ls.set('far',null)};
-    const DO={async on(b){try{await loadBook(b)}catch(e){return toast('That mesechta could not be loaded. Check the internet connection and try again.')}const was={books:act,book:cur};say({books:[...new Set([...act,b])],book:b});seen_=b;vBooks();toast(`New lines now come from ${CB[b].en}.`,()=>{say(was);vBooks()})},
-      cur(b){const was={book:cur};say({book:b});seen_=b;vBooks();toast(`New lines now come from ${CB[b].en}.`,()=>{say(was);vBooks()})},
+    const DO={async on(b){try{await loadBook(b)}catch(e){return toast('That mesechta could not be loaded. Check the internet connection and try again.')}const was={books:act,book:cur};say({books:[...new Set([...act,b])],book:b});seen_=b;vBooks();toast(`Today’s study is now from ${CB[b].en}.`,()=>{say(was);vBooks()})},
+      cur(b){const was={book:cur};say({book:b});seen_=b;vBooks();toast(`Today’s study is now from ${CB[b].en}.`,()=>{say(was);vBooks()})},
       off(b){const was={books:act,book:cur},left=act.filter(x=>x!==b);say({books:left,book:b===cur?left[0]:cur});seen_=null;vBooks();toast(`${CB[b].en} is set aside. Your progress is kept.`,()=>{say(was);vBooks()})},
       dl:download,stop(b){if(DL[b])DL[b].stop=true},async rm(b){await SITE.drop(k=>bk(+k.split('-')[1])===b);vBooks();toast('Removed from this device.')}};
     $$('[data-a]').forEach(b=>b.onclick=()=>DO[b.dataset.a](+b.closest('[data-c]').dataset.c))};
@@ -1098,7 +1129,7 @@ function vOptions(){
   main.innerHTML=`<h2>Settings</h2><p class="soft" style="margin-bottom:14px">Everything saves as you change it.</p>
   ${sec('who','Learner',nm,`${shown().length>1?`<label for="who">Now learning</label>${pickWho()}`:''}<label for="nm">Name</label><input id="nm" autocomplete="off" style="width:100%" value="${unnamed(u.name)?'':nm}">
     <div class="row" style="margin-top:14px"><button class="btn" id="al">Add a learner</button>${shown().length>1?`<button class="link" id="rl">Remove ${nm}</button>`:''}</div>`)}
-  ${sec('books','Mesechtos',allNames(),`<p>${BK.length>1?`New lines come from ${B.en}. The others keep coming back for review.`:'Learn another mesechta, or keep one on this device for when there is no internet.'}</p><button class="btn" id="bks">Choose mesechtos</button>`)}
+  ${sec('books','Mesechtos',allNames(),`<p>${BK.length>1?`Today’s study is from ${B.en}. You can turn to another one on Today.`:'Learn another mesechta, or keep one on this device for when there is no internet.'}</p><button class="btn" id="bks">Choose mesechtos</button>`)}
   ${sec('plan','Daily plan',gp?`By ${shortDay(ug.by)}`:`${pace} words`,`<label for="pc">New words each day: <b id="pn">${gp?Math.min(60,Math.max(8,gp)):pace}</b></label><input type="range" id="pc" min="5" max="60" step="5" value="${gp?Math.min(60,gp):pace}"><p class="soft" id="et">${gp?'The goal date sets this. Moving the slider removes the goal.':eta(pace)}</p>
     <h3>Or finish by a date</h3><div class="row"><select id="gp" aria-label="Learn through">${PK[B.b].map((_,i)=>`<option value="${B.b*100+i}">Through perek ${pname(B.b*100+i)}</option>`).join('')}</select><input type="date" id="gd" aria-label="By this date" min="${plus(today(),1)}" value="${ug?.by||''}"><button class="btn" id="gs">Set goal</button>${ug?'<button class="link" id="gx">Remove goal</button>':''}</div>
     ${ug?`<p>${gp>60?`That needs ${gp} new words a day, which is too much. The app will give 60. A later date would be easier.`:gp?`That is about ${Math.max(8,gp)} new words a day. The app sets the daily amount to match.`:ug.by<today()?'That date has passed. Pick a new one.':'You have reached it.'}</p>`:''}
