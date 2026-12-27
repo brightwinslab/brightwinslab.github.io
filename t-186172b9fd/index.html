@@ -308,7 +308,8 @@ const cid=n=>n===41?'tanya41':'tanya-'+String(n).padStart(2,'0');
 const CONTENT_ID=cid(CHAP);
 function switchChapter(n){try{localStorage.setItem('tanya-chap',String(n))}catch(e){}location.reload()}
 let KEY=(location.hash||'').slice(1);
-if(KEY&&/iPhone|iPad|iPod/.test(navigator.userAgent)){const m=document.querySelector('link[rel=manifest]');if(m)m.remove()} // an iPhone home-screen icon then keeps the whole link
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1); // an iPad calls itself a Mac
+if(KEY&&IOS){const m=document.querySelector('link[rel=manifest]');if(m)m.remove()} // an iPhone or iPad home-screen icon then keeps the whole link
 try{if(!KEY)KEY=localStorage.getItem('tanya41-key')||''}catch(e){}
 const H=()=>({apikey:AK,Authorization:'Bearer '+AK,'x-maamar-key':KEY});
 let AUDIO_URL='';
