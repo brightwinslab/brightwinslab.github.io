@@ -124,8 +124,14 @@ dialog{border:0;border-radius:14px;padding:20px;max-width:420px;background:var(-
 const SB='https://mwoiwjtxasuaukducaxo.supabase.co',AK='sb_publishable_OE9nOZC2s79KO69KMRz3Aw_-FSZQ-xW';
 let KEY=(location.hash||'').slice(1);
 try{if(KEY)localStorage.setItem('zev-maamar-key',KEY);else KEY=localStorage.getItem('zev-maamar-key')||''}catch(e){}
+// A home-screen icon on an iPad or iPhone has its own storage, so it must keep the whole link with the code. Without the manifest it does, as long as the code is in the address
+if(KEY&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1))){const m=document.querySelector('link[rel=manifest]');if(m)m.remove();if(!location.hash)try{history.replaceState(null,'','#'+KEY)}catch(e){}}
 const H=()=>({apikey:AK,Authorization:'Bearer '+AK,'x-maamar-key':KEY});
+const soon=ms=>window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(ms):undefined; // give up on a connection that hangs
 let AUDIO_URL='',PAGES={};
+// everything is kept on this device, so the app also works without internet
+if(navigator.serviceWorker)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+const keepEngine=()=>{if(navigator.serviceWorker)navigator.serviceWorker.register('/ear/sw.js').catch(()=>{})}; // the listener's engine has its own keeper
 async function blobOf(path,type){
   const url=SB+'/storage/v1/object/authenticated/maamar/'+path;
   let c=null;try{c=await caches.open('zev-maamar')}catch(e){}
@@ -134,12 +140,12 @@ async function blobOf(path,type){
   return URL.createObjectURL(new Blob([await r.arrayBuffer()],{type}));
 }
 const SBDB={
-  async load(id){const r=await fetch(SB+'/rest/v1/progress?id=eq.'+encodeURIComponent(id)+'&select=data,updated',{headers:H(),cache:'no-store'});if(!r.ok)throw new Error('load '+r.status);return (await r.json())[0]||null},
+  async load(id){const r=await fetch(SB+'/rest/v1/progress?id=eq.'+encodeURIComponent(id)+'&select=data,updated',{headers:H(),cache:'no-store',signal:soon(15000)});if(!r.ok)throw new Error('load '+r.status);return (await r.json())[0]||null},
   // save only if the row is still the one we loaded; false means another device saved first
   async swap(id,obj,row){
     const q=row?'?id=eq.'+encodeURIComponent(id)+'&updated='+(row.updated==null?'is.null':'eq.'+row.updated)+'&select=id':'';
     const stamp=Math.max(Date.now(),((row&&row.updated)||0)+1);
-    const r=await fetch(SB+'/rest/v1/progress'+q,{method:row?'PATCH':'POST',headers:{...H(),'Content-Type':'application/json',Prefer:row?'return=representation':'return=minimal'},body:JSON.stringify({...(row?{}:{id}),data:obj,updated:stamp})});
+    const r=await fetch(SB+'/rest/v1/progress'+q,{method:row?'PATCH':'POST',signal:soon(15000),headers:{...H(),'Content-Type':'application/json',Prefer:row?'return=representation':'return=minimal'},body:JSON.stringify({...(row?{}:{id}),data:obj,updated:stamp})});
     if(r.status===409)return false;if(!r.ok)throw new Error('save '+r.status);
     return row?(await r.json()).length>0:true}
 };
@@ -184,13 +190,13 @@ const OWNEAR=(()=>{
   const close=()=>{text='';F.forEach(f=>f({}))};
   // the list is asked for again each time, so a better listener is picked up; without internet the last one is used
   async function list(){
-    try{const r=await fetch(SB+'/storage/v1/object/authenticated/tanya-ear/app/list.json',{headers:H(),cache:'no-store'});if(!r.ok)throw new Error('list '+r.status);const t=await r.text();JSON.parse(t);try{localStorage.setItem(LIST,t)}catch(e){}return JSON.parse(t)}
-    catch(e){const t=localStorage.getItem(LIST);if(t)return JSON.parse(t);throw e}}
+    try{const r=await fetch(SB+'/storage/v1/object/authenticated/tanya-ear/app/list.json',{headers:H(),cache:'no-store',signal:soon(8000)});if(!r.ok)throw new Error('list '+r.status);const t=await r.text();JSON.parse(t);try{localStorage.setItem(LIST,t)}catch(e){}return JSON.parse(t)}
+    catch(e){const t=localStorage.getItem(LIST+'-here')||localStorage.getItem(LIST);if(t)return JSON.parse(t);throw e}}
   function load(){return up=up||(async()=>{
-    const init=await list(),t0=Date.now();init.files.forEach(f=>f.url=new URL(f.url,location.href).href);
+    const init=await list(),all=JSON.parse(JSON.stringify(init)),t0=Date.now();init.files.forEach(f=>f.url=new URL(f.url,location.href).href);
     w=new Worker('/ear/ear.js?v=1');
     await new Promise((ok,no)=>{w.onerror=e=>no(new Error(e.message||'worker'));w.onmessage=({data:d})=>{if(d.progress!=null&&prog)prog(d.progress);if(d.error)no(new Error(d.error));if(d.ready)ok()};w.postMessage({init})});
-    w.onerror=e=>{hlog('listener error',e.message);dead()};w.onmessage=({data:d})=>got(d);ready=true;hlog('listener ready',init.base+' '+(Date.now()-t0)+'ms');
+    w.onerror=e=>{hlog('listener error',e.message);dead()};w.onmessage=({data:d})=>got(d);ready=true;try{localStorage.setItem(LIST+'-here',JSON.stringify(all))}catch(e){}keepEngine();hlog('listener ready',init.base+' '+(Date.now()-t0)+'ms');
   })().catch(e=>{hlog('listener not loaded',e.message);if(w)w.terminate();w=up=null;ready=false;throw e})}
   const dead=()=>{if(w)w.terminate();w=up=null;ready=false;if(want||ending)halt('failed')};
   function got(d){
@@ -225,15 +231,21 @@ const OWNEAR=(()=>{
 })();
 (async()=>{
   const box=document.getElementById('boot');
-  if(!KEY){box.textContent='This page needs its private link.';return}
+  if(!KEY){ // for example an icon that lost the code
+    box.innerHTML='<label for="lk">This page needs its private link. Paste it here once:</label><input id="lk" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%"><button class="btn pri" id="lkb" style="margin-top:10px">Open</button>';
+    document.getElementById('lkb').onclick=()=>{const k=document.getElementById('lk').value.trim().split('#').pop();if(!/^[\w-]{10,}$/.test(k)){FX.toast('That is not the whole link');return}location.hash=k;location.reload()};return}
   try{
-    const r=await fetch(SB+'/rest/v1/content?id=eq.maamar&select=data',{headers:H()});
-    const j=r.ok?await r.json():[];
+    const KEPT='zev-maamar-text';let j=null,old=null;try{old=JSON.parse(localStorage.getItem(KEPT)||'null')}catch(e){}
+    try{const r=await fetch(SB+'/rest/v1/content?id=eq.maamar&select=data',{headers:H(),signal:old?soon(4000):undefined});if(r.ok||!old)j=r.ok?await r.json():[]}catch(e){if(!old)throw e}
+    if(j&&j.length)try{localStorage.setItem(KEPT,JSON.stringify(j))}catch(e){}
+    if(!j)j=old; // no internet, or a very slow one: the text kept on this device
     if(!j.length){box.textContent='This link is not valid.';return}
     box.textContent='Loading the recording…';
     try{AUDIO_URL=await blobOf('maamar.mp3','audio/mpeg')}catch(e){console.log(e)}
     for(const n of [1,2,3,4])blobOf('page'+n+'.jpg','image/jpeg').then(u=>{PAGES[n]=u}).catch(()=>{});
     main(j[0].data.text,j[0].data.times);
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+    if(OWNEAR)OWNEAR.kept().then(k=>{if(k)keepEngine()});
   }catch(e){box.textContent='Could not load. Check the internet connection and reload.'}
 })();
 function main(RAW,TM){
@@ -307,12 +319,35 @@ async function sync(){
       // write only if nobody saved since we read; otherwise read and combine again
       if(await SBDB.swap('progress/zev',JSON.parse(JSON.stringify(S)),row))break;
     }
-  }catch(e){console.log('sync failed',e)}
+    sendReports();
+  }catch(e){db=null;console.log('sync failed',e)}
   saving=false;setSub();if(pending){pending=false;sync()}
 }
+// the daily email: kept until it is sent, so a day finished without internet is reported later (the server sends one a day)
+const RK='zev-maamar-reports',reports=()=>{try{return JSON.parse(localStorage.getItem(RK)||'{}')}catch(e){return{}}};let sending=false;
+function addReport(b){const q=reports();if(!q[b.day])q[b.day]=b;try{localStorage.setItem(RK,JSON.stringify(q))}catch(e){}sendReports()}
+async function sendReports(){
+  if(sending)return;sending=true;
+  try{for(const [day,b] of Object.entries(reports())){
+    const r=await fetch(SB+'/functions/v1/daily-report',{method:'POST',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify(b)});
+    if(r.status>=500)break;const q=reports();delete q[day];localStorage.setItem(RK,JSON.stringify(q))}}catch(e){}
+  sending=false}
 sync();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
-addEventListener('online',()=>sync());
+addEventListener('online',()=>{sync();if(!AUDIO_URL)blobOf('maamar.mp3','audio/mpeg').then(u=>{AU.src=AUDIO_URL=u;auOK=true}).catch(()=>{})});
+// what is still missing for using the app without internet
+async function offlineState(){
+  const has=async(c,u)=>{try{return !!await(await caches.open(c)).match(u)}catch(e){return false}};
+  const [page,rec,ear]=await Promise.all([has('maamar-page-1','/m-c1df90d985/'),has('zev-maamar',SB+'/storage/v1/object/authenticated/maamar/maamar.mp3'),
+    dict?Promise.all([dict.kept(),has('ear-engine-1','/ear/ort/ort-wasm-simd-threaded.wasm')]).then(x=>x[0]&&x[1]):true]);
+  return{base:page&&rec,ear}}
+async function drawOffline(note){
+  const o=await offlineState(),e=document.getElementById('offl');if(!e)return;
+  e.innerHTML=`<p class="note">${o.base?'✓ The text, the recording and all the practice buttons work without internet.':'Still being saved on this device. Keep the page open with internet for a minute.'}</p>
+  <p class="note">${!dict?'Listening is not available on this device.':o.ear?'✓ Listening works without internet too.':'Listening still needs one download, about 85 MB. Wi-Fi is best.'}</p>${o.ear?'':'<button class="btn" id="offb">Download the listener</button>'}<p class="note" id="offn">${note||''}</p>`;
+  bind('#offb',async()=>{const b=document.getElementById('offb'),n=document.getElementById('offn');b.disabled=true;n.textContent='Downloading…';
+    try{await dict.load(p=>{n.textContent=p<1?'Downloading… '+Math.floor(100*p)+'%':'Almost ready…'});for(let i=0;i<60&&!(await offlineState()).ear;i++)await new Promise(y=>setTimeout(y,500));drawOffline()}
+    catch(e){drawOffline('The download did not finish. Check the internet connection and try again.')}})}
 
 /* ---------- scheduling ---------- */
 const learned=ci=>!!S.ch[ci];
@@ -948,7 +983,7 @@ function runSession(rev,nw,fixes=[]){
     const d=dayLog(); if(nw.length)d.newDone=1; save();
     FX.play('drum');setTimeout(()=>{FX.play('fanfare');FX.confetti(220,.3)},750);
     if(!fixes.length)try{const st=onTrack(),weak=C.map((c,i)=>i).filter(i=>level(i)===1).slice(0,3).map(i=>W.slice(C[i].a,Math.min(C[i].b,C[i].a+4)).map(x=>x.t).join(' ')+'…').join('  ·  ');
-      fetch(SB+'/functions/v1/daily-report',{method:'POST',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify({day:today(),newWords:nw.reduce((s,c)=>s+C[c].b-C[c].a,0),learned:learnedWords(),total:TOTAL,minutes:Math.max(1,Math.round(d.sec/60)),misses:Math.max(0,d.err-(d.fixed||0)),streak:streakN(),status:st?st.t:'',from:nw.length?W.slice(C[nw[0]].a,C[nw[0]].a+6).map(x=>x.t).join(' '):'',weak})}).catch(()=>{});
+      addReport({day:today(),newWords:nw.reduce((s,c)=>s+C[c].b-C[c].a,0),learned:learnedWords(),total:TOTAL,minutes:Math.max(1,Math.round(d.sec/60)),misses:Math.max(0,d.err-(d.fixed||0)),streak:streakN(),status:st?st.t:'',from:nw.length?W.slice(C[nw[0]].a,C[nw[0]].a+6).map(x=>x.t).join(' '):'',weak});
     }catch(e){}
     main.innerHTML=`<p class="done">Well done, Zev!</p><p>${nw.length?`You learned ${nw.reduce((s,c)=>s+C[c].b-C[c].a,0)} new words today. `:''}You now know ${learnedWords()} of ${TOTAL} words.</p><div class="row"><button class="btn pri" id="home">Back to Today</button><button class="btn" id="pr">See progress</button></div>
     ${!fixes.length&&!Object.keys(S.fh||{}).some(k=>ds(new Date(+k))===today())?`<div class="card" style="margin-top:20px"><b>Say it to someone today</b><p style="margin:6px 0 10px">Hand someone the phone and say ${nw.length?"today's words":'a part of the maamar'} to them by heart.</p><button class="btn" id="fh">Say it to someone</button></div>`:''}`;
@@ -1213,11 +1248,12 @@ function vSettings(){
   <p class="note">Read a few phrases for a minute, and the app remembers how the phone writes your voice. It listens on this device only, so your voice is not sent anywhere.</p>
   <div class="row"><button class="btn" id="earb">${EAR.at?'Teach it more words':'Start'}</button>${EAR.at?'<button class="btn" id="earx">Forget what it learned</button>':''}</div>
   <p class="note">Listener: ivrit-ai zipformer2 by Yakov Kolani (CC BY 4.0), trained further.</p>`:''}
+  <h3 style="margin-top:28px">Without internet</h3><div id="offl"><p class="note">Checking…</p></div>
   <h3 style="margin-top:28px">Today's numbers</h3>
   <p class="note">${quota()} new words a day keeps you on schedule. Saving: ${db?'synced to every device that opens this link':'this device only right now (offline)'}.</p>
   <h3 style="margin-top:28px">Start over</h3>
   <button class="btn" id="rs">Erase all progress</button>`;
-  const fr=document.getElementById('fr');fr.value=S.fri;
+  drawOffline();const fr=document.getElementById('fr');fr.value=S.fri;
   bind('#earb',()=>teach('settings'));bind('#earx',()=>ask('Forget how the phone writes your voice? Your learning is not affected.',()=>{try{localStorage.removeItem(earKey())}catch(e){}loadEar();render()}));
   const sn=document.getElementById('snd');sn.onchange=()=>{FX.on=sn.checked;if(sn.checked)FX.play('chime')};
   fr.onchange=()=>{S.fri=fr.value;S.setAt=Date.now();save();setSub()};
