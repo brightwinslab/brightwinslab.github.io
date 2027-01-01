@@ -107,7 +107,10 @@ main a{color:inherit;text-underline-offset:3px}#print{display:none}
 .who{display:grid;gap:12px;margin:14px 0;max-width:480px}.who .btn{display:flex;align-items:center;gap:14px;text-align:start;font-size:1.15rem;min-height:68px}.who i{flex:none;width:42px;height:42px;border-radius:50%;background:var(--go);color:var(--goink);display:grid;place-items:center;font-style:normal;font-weight:800}.who small{display:block;font-weight:400;font-size:.94rem;color:var(--soft)}.who .add i{background:none;border:2px dashed var(--soft);color:inherit}
 .tip p{margin:4px 0 12px}.tip .btn{flex:1 1 130px;min-height:48px;font-size:1.05rem}#vis table{width:100%;border-collapse:collapse}#vis th{font-size:.9rem;font-weight:600;color:var(--mute);vertical-align:bottom}#vis td{border-top:1px solid var(--line)}#vis td,#vis th{padding:7px 4px;text-align:center}#vis :is(td,th):first-child{text-align:start;white-space:nowrap}
 [hidden]{display:none!important}
-@media(min-width:900px){header,main{max-width:1000px}body.sess main{max-width:800px}.split{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:44px;align-items:start;margin-top:14px}.split>.b{order:-1}.dock{position:static;width:340px;margin:0}body.sess .dock{position:sticky;width:auto;margin-top:auto}.sefer{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.asks{display:grid;gap:12px;margin:14px 0}.ask{display:flex;align-items:center;gap:16px;text-align:start;min-height:76px;padding:12px 16px;font-size:1.15rem;font-weight:700;width:100%}.ask>span{min-width:0;flex:1}.ico{flex:none}.ask small{display:block;font-weight:400;font-size:.98rem;line-height:1.35;margin-top:3px}.ask .he{display:block;font-size:1.3rem;line-height:1.5;text-align:start;direction:rtl;unicode-bidi:isolate}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.op.big{font-size:2rem;text-align:center;margin:18px 0}.back3{display:flex;align-items:center;gap:14px;justify-content:space-between;margin:10px 0}.back3 p{margin:0}.back3 .btn{flex:none}
+@media(min-width:900px){header,main{max-width:1000px}body.sess main{max-width:800px}.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start;margin-top:14px}.asks.three{grid-template-columns:repeat(3,minmax(0,1fr))}.three .ask{flex-direction:column;align-items:flex-start;justify-content:flex-start;padding-block:18px}.dock{position:static;width:340px;margin:0}body.sess .dock{position:sticky;width:auto;margin-top:auto}.sefer{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:640px) and (max-height:520px){.asks{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.ask{flex-direction:column;align-items:flex-start;gap:4px;justify-content:flex-start}.ask>span{flex:none;width:100%}}
 /* fitting the screen. Wide: the buttons share one row. Short: smaller buttons. A phone on its side: the words on one side, the rest on the other */
 main input:not([type=range],[type=checkbox]),main select{max-width:min(100%,480px)}[data-c]{width:100%;max-width:480px}
 .fig:has(>:nth-child(4)){grid-template-columns:repeat(auto-fit,minmax(124px,1fr))}
@@ -610,14 +613,14 @@ function track(D){const g=goal(),t=today();if(!g||!g.from||!g.left||g.by<t)retur
 function plan(D=derive(),extra=false){
   const t=today(),pace=Math.min(60,Math.max(goalPace(D),me().goal&&goalPace(D)?8:0)||me().pace||25),fri=!me().fri&&friday(t)&&D.V.some(e=>e.day<t&&['line','know','tested'].includes(e.t)&&evB(e)===BK[0]),cap=Math.max(120,pace*6)*(fri?1.5:1); // Fridays are for review, with room to catch up. The first day always has new lines
   const doneL=D.V.filter(e=>e.t==='line'&&e.day===t&&LN[e.l]&&here(LN[e.l])).map(e=>LN[e.l]);
-  let used=D.V.filter(e=>e.t==='recall'&&here(e)&&e.by==='self'&&e.day===t).reduce((n,e)=>n+(WM[e.m-1]||0),0);if(extra)used=0;
+  let used=D.V.filter(e=>e.t==='recall'&&here(e)&&e.day===t).reduce((n,e)=>n+(WM[e.m-1]||0),0);if(extra)used=0;
   const wOf=s=>cnt(ofM(s.m).filter(l=>s.lines.has(l.id)));
   const part=D.M.filter(s=>here(s)&&!s.full&&s.lines.size&&s.last!==t&&D.V.some(e=>LN[e.l]?.m===s.m&&e.day<t||e.m===s.m&&e.day<t));
   const due=D.M.filter(s=>here(s)&&s.full&&s.due<=t&&s.last!==t).sort((a,b)=>(gap(b.due,t)+1)/IV[b.step]-(gap(a.due,t)+1)/IV[a.step]||a.m-b.m);
   const rev=[...part];let w=used+part.reduce((n,s)=>n+wOf(s),0);const late=[];
   for(const s of due){if((used||rev.length>part.length)&&w+wOf(s)>cap)late.push(s);else{rev.push(s);w+=wOf(s)}}
   const owed=late.reduce((n,s)=>n+wOf(s),0),aim=extra||owed>cap/2?1:late.length?Math.round(pace/2):pace,nw=[];let k=extra?0:cnt(doneL);
-  if(!fri)for(const l of LINES){if(k>=aim||!here(l))break;if(D.M[l.m-1].lines.has(l.id))continue;nw.push(l);k+=l.w.length}
+  if(!fri||extra)for(const l of LINES){if(k>=aim||!here(l))break;if(D.M[l.m-1].lines.has(l.id))continue;nw.push(l);k+=l.w.length}
   const tl=new Set(doneL.map(l=>l.m)),chain=[...tl].filter(m=>{const at=Math.max(...D.V.filter(e=>e.t==='line'&&e.day===t&&LN[e.l]?.m===m).map(e=>e.at));return!D.V.some(e=>(e.t==='chain'||e.t==='recall')&&e.m===m&&e.at>=at)&&!nw.some(l=>l.m===m)});
   const spots=D.spots.filter(id=>here(LN[id])&&!D.V.some(e=>e.day===t&&(e.errs||[]).some(x=>lineOf(x.w)===id))).slice(0,extra?0:4);
   rev.sort((a,b)=>a.m-b.m);
@@ -677,7 +680,7 @@ function stage({m,title,sub='',bar=null,lead=[],R,big,tag='button',note='',keep}
 /* the listener: it hears the words on this device and marks the ones it did not hear. fn(start) runs once it is ready */
 /* an iPhone opens the microphone only right after a tap */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
-const earFirst=()=>!!window.HEAR&&ls.get('ear',false);
+const earFirst=()=>!!window.HEAR&&(HOW?HOW==='app':ls.get('ear',false));
 function earDialog(t,b){const d=document.getElementById('ask');d.innerHTML=`<h2 id="askt">${t}</h2>${b}`;if(!d.open)d.showModal();return d}
 function withEar(fn,quiet){
   if(!SITE.email())return ask('Sign in to use the listener?','It is free. Your place here is kept.','Sign in','Not now',signIn,true);
@@ -686,7 +689,7 @@ function withEar(fn,quiet){
     if(d){d.querySelector('#ec').onclick=()=>d.close();d.onclose=()=>{if(d.open)return;gone=true;d.onclose=null}}
     try{await HEAR.load(p=>{const e=document.getElementById('ep');if(e)e.value=p})}catch(e){if(!gone){if(d){d.onclose=null;d.close()}toast('The listener could not be loaded. Check the internet connection and try again.')}return}
     if(gone)return;if(d)d.onclose=null;
-    if(wait===1)ls.set('ear',true);
+    if(wait===1){ls.set('ear',true);ls.set(howKey(),'app');if(HOW)HOW='app'} // the first time it worked: from now on listening comes first
     if(d&&!quiet&&(wait===1||IOS||Date.now()-t0>4000)){const x=earDialog('The listener is ready','<p>Say the words aloud at your own pace. Your browser may ask to use the microphone.</p><button class="btn go" id="eg">Start</button>');x.querySelector('#eg').onclick=()=>{x.close();fn()};return}
     d?.close();fn()};
   HEAR.kept().then(k=>k?get(2):ask('Let the app listen?','Say it by heart, and the words appear as you say them. The listener is about 85 MB, so Wi-Fi is best. It downloads once. Your voice never leaves this device.','Download','Not now',()=>get(1),true));
@@ -849,9 +852,9 @@ function knowStart(back='today',b=BK[0]){
       $('#kd').onclick=()=>go('today');if($('#kr'))$('#kr').onclick=()=>session({spots:[],rev:[],chain:[],nw:[],rep:red.slice(0,4)});
       if(n){FX.play(nx?'rise':'fanfare');FX.sparks(nx?60:160)}focusH()};
     next()}}
-function endBusy(){hush();busy=false;quit=null;document.body.classList.remove('sess')}
-function session(P){
-  if(window.HEAR&&SITE.email())HEAR.warm();
+function endBusy(){HOW='';hush();busy=false;quit=null;document.body.classList.remove('sess')}
+function session(P,how=''){
+  HOW=how;  if(window.HEAR&&SITE.email())HEAR.warm();
   busy=true;try{location.hash='learning'}catch(e){}
   const steps=[],fresh=new Set(),back=new Set();
   P.spots.forEach(id=>steps.push({k:'fix',l:LN[id]}));P.rev.forEach(s=>steps.push({k:'rev',m:s.m}));P.chain.forEach(m=>steps.push({k:'chain',m}));
@@ -874,20 +877,26 @@ function session(P){
       else{if(whole&&steps[i+1]?.k!=='full')steps.splice(i+1,0,{k:'full',m:s.m});
         const pv=s.m%1000>1?[ofM(s.m-1).at(-1)]:[];recall({ls:R,m:s.m,see:true,where:`Mishnah \u2068${nameOf(s.m)}\u2069`,lead:pv,cue:0,title:'Say it all together',sub:`${pv.length?'Read the end of the last mishnah, then say':'Say'} ${whole?'all of this one':`the ${pl(R.length,'line')} you know of this one`} by heart. Stuck? Tap a blank.`,bar,done:(errs,x)=>after(errs,{t:'chain',m:s.m,errs,...x})})}}
   };
-  const end=()=>{endBusy();ls.set('at',{});FX.play('rise');const D=derive(),lastL=[...fresh].at(-1),m=lastL?LN[lastL].m:(P.rev.at(-1)||LINES[0]).m,ready=D.M.filter(s=>here(s)&&s.full&&!s.known).at(-1),nx=LINES.find(l=>here(l)&&!D.M[l.m-1].lines.has(l.id));
+  const end=()=>{const by=HOW;endBusy();ls.set('at',{});FX.play('rise');const D=derive(),lastL=[...fresh].at(-1),m=lastL?LN[lastL].m:(P.rev.at(-1)||{m:P.chain[0]||LN[P.spots[0]||P.rep?.[0]]?.m||LINES[0].m}).m,ready=D.M.filter(s=>here(s)&&s.full&&!s.known).at(-1),nx=LINES.find(l=>here(l)&&!D.M[l.m-1].lines.has(l.id));
     toastEl.hidden=true;const words=cnt([...fresh].map(id=>LN[id]));
-    main.innerHTML=`<h2>${P.rep?'All fixed':'Done for today'}</h2><p>${P.rep?'These lines come back once more at the next session, to make sure they stay.':words?`${pl(fresh.size,'new line')}, ${words} words.`:'Your review is done.'}${back.size?` ${pl(back.size,'line')} will come back tomorrow for one more try.`:words?' All of it by heart.':''}${nx?'':` You have learned all of ${CB[BK[0]].en}.`}</p>
-    ${leafPage(MI[m-1].p,D,fresh)}${ready?`<p><b>Say mishnah ${nameOf(ready.m)} to someone tonight.</b></p>`:''}
-    <div class="dock"><div class="two"><button class="btn" id="ho">Back to Today</button></div><button class="btn go" id="f">Say it to someone</button></div>`;
-    $('#f').onclick=()=>farher();$('#ho').onclick=()=>go('today');focusH();try{history.replaceState(null,'','#today')}catch(e){}};
+    /* what is left of today: the other half of the plan. Learned for someone who listens: say it to them now */
+    const T_=plan(D),lis=by==='other'&&words,more=P.rep||lis?'':some(half(T_,'rev'))?'rev':some(half(T_,'new'))?'new':'',main_=lis?['lis','Now say it to someone']:more?['mo',more==='rev'?'Review what I learned':'Memorize something new']:['f','Say it to someone'];
+    main.innerHTML=`<h2>${P.rep?'All fixed':!more&&!lis?'Done for today':words?'New lines learned':'Review done'}</h2><p>${P.rep?'These lines come back once more at the next session, to make sure they stay.':words?`${pl(fresh.size,'new line')}, ${words} words.`:'Your review is done.'}${back.size?` ${pl(back.size,'line')} will come back tomorrow for one more try.`:words?' All of it by heart.':''}${nx?'':` You have learned all of ${CB[BK[0]].en}.`}</p>
+    ${leafPage(MI[m-1].p,D,fresh)}${ready&&!lis?`<p><b>Say mishnah ${nameOf(ready.m)} to someone tonight.</b></p>`:''}
+    <div class="dock"><div class="two"><button class="btn" id="ho">Back to Today</button>${more?'<button class="btn" id="f">Say it to someone</button>':''}</div><button class="btn go" id="${main_[0]}">${main_[1]}</button></div>`;
+    if($('#f'))$('#f').onclick=()=>farher();if($('#mo'))$('#mo').onclick=()=>askHow(more,half(T_,more));if($('#lis'))$('#lis').onclick=()=>farher(0,[...new Set([...fresh].map(id=>LN[id].m))]);$('#ho').onclick=()=>go('today');focusH();try{history.replaceState(null,'','#today')}catch(e){}};
   next();
 }
 
 /* farher */
-function farher(m0){
+function farher(m0,list){
   const D=derive(),learned=LINES.filter(l=>here(l)&&D.M[l.m-1].lines.has(l.id)),who=unnamed(me().name)?'':` to ${esc(me().name)}`;
   const wait=D.M.filter(s=>here(s)&&s.full&&(!s.known||s.again)),old=ls.get('far',null),cont=old&&old.who===L&&old.day===today()?old:null,whole=pks().filter(p=>pb(p)===BK[0]).find(p=>{const a=inP(D,p);return a.every(s=>s.full)&&a.some(s=>!s.known)});
   document.body.classList.remove('sess');busy=true;quit=()=>go('today');
+  if(list){const R=learned.filter(l=>list.includes(l.m)),go_on=cont&&cont.ids.every(x=>LN[x]);if(!R.length)return go('today');
+    main.innerHTML=`<h2>Hand them the phone now</h2><p>They see the words and tap any mistake. You say it by heart, starting from:</p><p class="op big" lang="he" dir="rtl">${esc(openW(R[0]))}…</p><p class="soft">${list.length===1?`Mishnah <bdi>${short(list[0])}</bdi>`:nMish(list.length)}, ${pl(R.length,'line')}</p>
+    <div class="dock"><div class="two"><button class="btn" id="cx">Cancel</button>${go_on?'<button class="btn" id="fc">Go on with the last one</button>':''}</div><button class="btn go" id="st">I’m the listener. Start</button></div>`;
+    $('#cx').onclick=()=>go('today');$('#st').onclick=()=>run(R);if(go_on)$('#fc').onclick=()=>run(cont.ids.map(x=>LN[x]),cont.part,cont);focusH();return}
   const ch=[];if(cont&&cont.ids.every(x=>LN[x]))ch.push(['Go on with the last farher',()=>run(cont.ids.map(x=>LN[x]),cont.part,cont)]);
   if(m0)ch.push([`Mishnah ${nameOf(m0)}`,()=>run(ofM(m0))]);
   wait.filter(s=>s.m!==m0).slice(-2).reverse().forEach(s=>ch.push([`Mishnah ${nameOf(s.m)}${s.again?' again':''}`,()=>run(ofM(s.m))]));
@@ -943,14 +952,13 @@ function setup(){
   <label for="sn">Who is learning?</label><input id="sn" autocomplete="off" style="width:100%" value="${unnamed(u.name)?'':esc(u.name)}">
   <fieldset><legend>How much each day?</legend><div class="seg">${PACES.map(([t,n])=>`<button class="btn" data-n="${n}" aria-pressed="${n===pace}">${t}<small>${n} words</small></button>`).join('')}</div></fieldset>
   <fieldset><legend>Which mesechta?</legend><div class="seg">${CAT.map(c=>`<button class="btn" data-b="${c.b}" aria-pressed="${c.b===b0}">${c.en}<small>${c.p} perakim</small></button>`).join('')}</div></fieldset>
-  <label for="sk">Already known by heart</label><select id="sk" style="width:100%">${knownOpts()}</select>
-  <ul style="padding-inline-start:20px;margin:18px 0"><li><b>You</b> say each line aloud as its words lift away.</li><li><b>Someone</b> listens for two minutes when you’re ready: family, a friend or a teacher.</li><li><b>The app</b> brings each mishnah back before you forget it.</li></ul>
-  <div class="dock">${window.SITE&&!SITE.email()?'<button class="btn" id="si">I already have an account</button>':''}<button class="btn go" id="sg">Start with the first line</button></div>`;if($('#si'))$('#si').onclick=signIn;
+  <details><summary>Already know some by heart?</summary><label for="sk">What do you know?</label><select id="sk" style="width:100%">${knownOpts()}</select></details>
+  <div class="dock">${window.SITE&&!SITE.email()?'<button class="btn" id="si">I already have an account</button>':''}<button class="btn go" id="sg">Let’s begin</button></div>`;if($('#si'))$('#si').onclick=signIn;
   $$('[data-n]').forEach(b=>b.onclick=()=>{pace=+b.dataset.n;$$('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $$('[data-b]').forEach(b=>b.onclick=async()=>{const n=+b.dataset.b;if(n===b0)return;b.disabled=true;try{await loadBook(n)}catch(e){toast('That mesechta could not be loaded. Check the internet connection and try again.');return}finally{b.disabled=false}
     if(!b.isConnected)return;b0=n;u.books=[n];u.book=n;useBooks();$$('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#sk').innerHTML=knownOpts();$('#sk').onchange()});
-  $('#sk').onchange=()=>$('#sg').textContent=+$('#sk').value<0?'Test me':+$('#sk').value?'Continue':'Start with the first line';
-  $('#sg').onclick=()=>{Object.assign(u,{name:$('#sn').value.trim()||u.name,pace,setup:true});saveL(u.id);const k=+$('#sk').value;if(k<0)return knowStart('today',b0);if(k)add({t:'know',to:k});if(k)render();else session(plan())};
+  $('#sk').onchange=()=>$('#sg').textContent=+$('#sk').value<0?'Test me':'Let’s begin';
+  $('#sg').onclick=()=>{Object.assign(u,{name:$('#sn').value.trim()||u.name,pace,setup:true});saveL(u.id);const k=+$('#sk').value;if(k<0)return knowStart('today',b0);if(k)add({t:'know',to:k});render();focusH()};
 }
 /* sign in with a code sent by email (own website only) */
 const fresh=()=>{history.replaceState(null,'',location.pathname);location.reload()};
@@ -983,23 +991,55 @@ function signIn(){
 /* the mesechta being learned is not on this device yet */
 function waiting(){main.innerHTML=`<h2>${CB[LACK[0]].en}</h2><p id="wt">${lost?'It could not be loaded. Check the internet connection and try again.':'Getting the words. This takes a moment.'}</p>${lost?'<button class="btn go" id="wa">Try again</button>':''}<p><button class="link" id="wc">Choose a different mesechta</button></p>`;
   if($('#wa'))$('#wa').onclick=()=>{lost=false;render()};$('#wc').onclick=()=>vBooks()}
+/* ---- Today: one question, a few choices. The orange one is what today needs most ---- */
+const ic=d=>`<svg class="ico" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICO={rev:ic('<path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5"/>'),new:ic('<path d="M12 5v14M5 12h14"/>'),know:ic('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>'),hear:ic('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="2"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="2"/>'),
+  app:ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>'),self:ic('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>'),other:ic('<circle cx="8.5" cy="9" r="3.5"/><path d="M2.5 20a6 6 0 0 1 12 0M15.5 5.8a3.5 3.5 0 0 1 0 6.4M17.5 15a6 6 0 0 1 4 5"/>')};
+const choice=(at,id,on,t,d,he='')=>`<button class="btn ask${on?' go':''}" ${at}="${id}"${on&&at==='data-do'?' id="go"':''}>${ICO[id]}<span>${t}${on?'<span class="vh">. Suggested</span>':''}<small>${d}</small>${he?`<span class="he" lang="he" dir="rtl">${esc(he)}…</span>`:''}</span></button>`;
+const nMish=n=>n===1?'1 mishnah':`${n} mishnayos`,about=n=>`about ${pl(Math.max(1,Math.round(n)),'minute')}`;
+/* the two halves of a day's plan. Lines to fix go with the review */
+const half=(P,kind)=>kind==='rev'?{spots:P.spots,rev:P.rev,chain:[],nw:[]}:{spots:[],rev:[],chain:P.chain,nw:P.nw},some=H=>!!(H.spots.length||H.rev.length||H.chain.length||H.nw.length);
+const knownW=(D,s)=>ofM(s.m).filter(l=>s.lines.has(l.id)),revMins=(D,H)=>H.spots.length*.6+H.rev.reduce((n,s)=>n+cnt(knownW(D,s)),0)/45,newMins=H=>H.nw.length*1.2+1;
+/* nothing is due: about 60 words of what was learned, going on from where the last extra review ended */
+const extraKey=()=>'extra-'+L+'-'+BK[0];
+function extraRev(D){const a=D.M.filter(s=>here(s)&&s.lines.size),at=ls.get(extraKey(),0),i=Math.max(0,a.findIndex(s=>s.m>at)),out=[];let w=0;for(const s of [...a.slice(i),...a.slice(0,i)]){const n=cnt(knownW(D,s));if(w&&w+n>60)break;out.push(s);w+=n}return{spots:[],rev:out,chain:[],nw:[],extra:true}}
+/* ---- the second question: who checks? app = it listens, self = check yourself, other = a person holds the phone. The last choice comes first ---- */
+let HOW='';const howKey=()=>'how-'+L,lastHow=()=>{const h=ls.get(howKey(),'')||(window.HEAR&&ls.get('ear',false)?'app':'self');return h==='app'&&!window.HEAR?'self':h};
+function askHow(kind,H){
+  hush();busy=true;document.body.classList.remove('sess');quit=()=>go('today');try{location.hash='learning'}catch(e){}
+  const D=derive(),isNew=kind==='new',was=lastHow(),ms=isNew?[]:H.rev.length?H.rev.map(s=>s.m):[...new Set(H.spots.map(x=>LN[x].m))];
+  const l0=isNew?H.nw[0]||ofM(H.chain[0])[0]:H.spots.length?LN[H.spots[0]]:knownW(D,H.rev[0])[0];
+  const n=isNew?H.nw.length?pl(H.nw.length,'new line'):'The new lines together':[H.spots.length&&`${pl(H.spots.length,'line')} to fix`,H.rev.length&&(H.rev.length===1?`Mishnah <bdi>${short(H.rev[0].m)}</bdi>`:nMish(H.rev.length))].filter(Boolean).join(', ');
+  const t0=performance.now();
+  main.innerHTML=`<div><button class="link" id="ab">Back</button></div><p class="soft" style="margin:0">${isNew?'Memorize something new':'Review what I learned'} · ${n}<br>Starting from <bdi class="op" lang="he">${esc(openW(l0))}</bdi></p><h2 style="margin-top:14px">Who will check you?</h2><p>${isNew?'First you learn it. Then you say it by heart.':'You say it by heart.'}</p>
+  <div class="asks three">${window.HEAR?choice('data-how','app',was==='app','The app listens',`Say it out loud. The app marks the words you missed.${window.SITE&&!SITE.email()?' You sign in first.':''}`):''}${choice('data-how','self',was==='self','I check myself','Say it out loud, then tap what you knew.')}${choice('data-how','other',was==='other','Someone listens to me',isNew?'You learn it first. At the end, hand them the phone.':'Hand them the phone. They tap your mistakes.')}</div>`;
+  $('#ab').onclick=()=>go('today');focusH();
+  $$('[data-how]').forEach(b=>b.onclick=()=>{if(performance.now()-t0<400)return;const v=b.dataset.how;ls.set(howKey(),v);if(H.extra)ls.set(extraKey(),H.rev.at(-1).m);
+    if(v==='other'&&!isNew)farher(0,ms);else session(H,v)})}
 function vToday(){
   if(!me().setup&&!E.length)return setup();
   if(!BK.length)return waiting();
-  const D=derive(),P=plan(D),sk=streak(D),u=me(),nx=LINES.find(l=>here(l)&&!D.M[l.m-1].lines.has(l.id)),cur=P.nw[0]?.m||P.rev[0]?.m||nx?.m||LINES[0].m,lastDay=D.V.filter(e=>e.day<today()).at(-1)?.day,away=lastDay?gap(lastDay,today()):0;
-  const ready=D.M.filter(s=>here(s)&&s.full&&(!s.known||s.again)).at(-1),started=ls.get('at',{}).day===today()&&ls.get('at',{}).who===L;
-  const items=[P.spots.length&&`Fix ${pl(P.spots.length,'line')}`,P.rev.length&&(P.rev.length===1?`Review mishnah <bdi>${short(P.rev[0].m)}</bdi> from memory`:`Review ${P.rev.length} mishnayos from memory: ${P.rev.slice(0,P.rev.length>4?3:4).map(x=>`<bdi>${short(x.m)}</bdi>`).join(', ')}${P.rev.length>4?` and ${P.rev.length-3} more`:''}`),P.nw.length&&`Learn ${pl(P.nw.length,'new line')}`,(P.nw.length||P.chain.length)&&'Say the new lines together'].filter(Boolean);
-  const g=goal(),gl=g&&g.by>=today()&&LINES.some(l=>toGoal(l,g)&&!D.M[l.m-1].lines.has(l.id));
-  main.innerHTML=`${!unnamed(u.name)?`<p class="soft" style="margin:4px 0 -6px">Shalom, ${esc(u.name)}</p>`:''}<h2>${P.any?`Today: about ${pl(P.mins,'minute')}`:'Done for today'}</h2>
-  ${P.any&&away>3?'<p>Good to have you back. Start with a few minutes, and the rest can wait for tomorrow.</p>':''}${gl?`<p class="soft">Goal: perek ${pname(g.p)} by ${parse(g.by).toLocaleDateString('en-US',{month:'long',day:'numeric'})}${track(D)?`. ${track(D)}.`:''}</p>`:''}${sk>1?`<p class="soft">${sk} days in a row</p>`:''}
+  const D=derive(),P=plan(D),X=plan(D,true),R=half(P,'rev'),N=half(P,'new'),sk=streak(D),u=me(),nx=LINES.find(l=>here(l)&&!D.M[l.m-1].lines.has(l.id)),knows=D.M.some(s=>here(s)&&s.lines.size),lastM=D.M.filter(s=>here(s)&&s.lines.size).at(-1)?.m,cur=P.nw[0]?.m||P.rev[0]?.m||nx?.m||lastM,lastDay=D.V.filter(e=>e.day<today()).at(-1)?.day,away=lastDay?gap(lastDay,today()):0;
+  const ready=D.M.filter(s=>here(s)&&s.full&&(!s.known||s.again)).at(-1),at=ls.get('at',{}),started=at.day===today()&&at.who===L&&N.nw.some(l=>l.id===at.l);
+  const g=goal(),gl=g&&g.by>=today()&&LINES.some(l=>toGoal(l,g)&&!D.M[l.m-1].lines.has(l.id)),best=started?'new':some(R)?'rev':some(N)?'new':'';
+  const XN=half(X,'new'),r0=P.rev[0],c=(id,...a)=>choice('data-do',id,best===id,...a);
+  const cards=(some(R)?c('rev','Review what I learned',`${[P.spots.length&&`${pl(P.spots.length,'line')} to fix`,P.rev.length&&(P.rev.length===1?`Mishnah <bdi>${short(r0.m)}</bdi>`:nMish(P.rev.length))].filter(Boolean).join(', ')} · ${about(revMins(D,R))}`,openW(P.spots.length?LN[P.spots[0]]:knownW(D,r0)[0])):'')+
+    (some(N)?c('new','Memorize something new',`${started?'Go on where you stopped · ':''}${N.nw.length?pl(N.nw.length,'line'):'Say the new lines together'} · ${about(newMins(N))}`,openW(N.nw[0]||ofM(N.chain[0])[0])):some(XN)?c('new','Memorize something new',P.fri?'Friday is for review. You can still learn a line.':'Today’s new lines are done. You can learn one more.'):'')+
+    (knows&&!some(R)?c('rev','Review what I learned',ready?`Nothing is due. Mishnah <bdi>${short(ready.m)}</bdi> is ready to say to someone.`:'Nothing is due today. A little extra never hurts.'):'')+
+    (knows?'':c('know','Show what I already know','The app starts from where you are up to.'))+c('hear','Just listen','Hear it and follow the lines.');
+  main.innerHTML=`${!unnamed(u.name)?`<p class="soft" style="margin:4px 0 -6px">Shalom, ${esc(u.name)}</p>`:''}${P.any?'':`<p class="soft" style="margin:10px 0 -6px"><b>${nx?'Done for today.':`You know all of ${CB[BK[0]].en}!`}</b></p>`}<h2>${P.any?'What do you want to do?':'Want to do more?'}</h2>
   ${ls.get('askear',false)&&window.HEAR&&!HEAR.taught()&&P.any?'<div class="page tip"><b>Is the app missing your words?</b><p>Read to it for a minute, and it will learn how you say them.</p><div class="row"><button class="btn go" id="te">Teach it your accent</button><button class="btn" id="tn">Not now</button></div></div>':''}
   ${BK.length>1?`<div class="seg" role="group" aria-label="Which mesechta today" style="margin:10px 0">${[...BK].sort((a,b)=>a-b).map(b=>{const n=b===BK[0]?0:dueIn(D,b);return`<button class="btn" data-tb="${b}" aria-pressed="${b===BK[0]}">${CB[b].en}${b===BK[0]?'<small>today</small>':n?`<small>${n} to review</small>`:''}</button>`}).join('')}</div>`:''}
-  <div class="split"><div>${leafPage(MI[cur-1].p,D)}</div>
-  <div class="b">${P.any?`<ol class="plan">${items.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>`:`<p>${ready?`<b>Say mishnah ${nameOf(ready.m)} to someone tonight.</b>`:nx?'Come back tomorrow for the next lines.':`You know all of ${CB[BK[0]].en}. Come back tomorrow.`}</p>`}${inB(D,BK[0]).every(s=>!s.lines.size)?`<p class="soft">Learned some of ${CB[BK[0]].en} before? <button class="link" id="kw">Test me on it</button></p>`:''}${P.fri&&nx?'<p class="soft">Fridays are for review only.</p>':''}${LACK.length?`<p class="soft">${CB[LACK[0]].en} is not here yet. It needs the internet once.</p>`:''}${window.SITE&&!SITE.email()?'<p class="soft">Your progress is only on this device. <button class="link" id="si">Sign in to save it</button></p>':''}</div></div>
-  <div class="dock"><div class="two">${P.any||nx&&!P.fri?`<button class="btn" id="${P.any?'fr':'more'}">${P.any?'Say it to someone':'One more line'}</button>`:''}${P.any&&away>3&&P.mins>4?'<button class="btn" id="few">Start small</button>':''}</div>${P.any?`<button class="btn go" id="go">${started?'Go on':'Start'}</button>`:'<button class="btn go" id="fr">Say it to someone</button>'}</div>`;
+  ${P.any&&away>3&&P.mins>4?'<div class="back3"><p>Good to have you back. Short on time?</p><button class="btn" id="few">Start small</button></div>':''}
+  <div class="split"><div class="b"><div class="asks">${cards}</div>${knows||ls.get('far',null)?.who===L?'<p class="soft"><button class="link" id="fr">Choose what to say to someone</button></p>':''}${nx?'':'<p class="soft"><button class="link" id="mb_">Choose another mesechta</button></p>'}</div>
+  <div>${leafPage(MI[cur-1].p,D)}${gl?`<p class="soft">Goal: perek ${pname(g.p)} by ${parse(g.by).toLocaleDateString('en-US',{month:'long',day:'numeric'})}${track(D)?`. ${track(D)}.`:''}</p>`:''}${sk>1?`<p class="soft">${sk} days in a row</p>`:''}${LACK.length?`<p class="soft">${CB[LACK[0]].en} is not here yet. It needs the internet once.</p>`:''}${window.SITE&&!SITE.email()?'<p class="soft">Your progress is only on this device. <button class="link" id="si">Sign in to save it</button></p>':''}</div></div>`;
   $$('[data-tb]').forEach(b=>b.onclick=()=>{const n=+b.dataset.tb;if(n===BK[0])return;me().book=n;useBooks();saveL();ls.set('at',{});seen_=n;render();$(`[data-tb="${n}"]`)?.focus()});
-  if($('#kw'))$('#kw').onclick=()=>knowStart();if($('#te')){$('#te').onclick=()=>teach('today');$('#tn').onclick=()=>{ls.set('askear',false);render()}}
-  if($('#si'))$('#si').onclick=signIn;if($('#go'))$('#go').onclick=()=>session(plan());if($('#few'))$('#few').onclick=()=>{const p=plan();session({...p,spots:p.spots.slice(0,2),rev:p.rev.slice(0,2),nw:p.nw.slice(0,1),chain:[]})};$('#fr').onclick=()=>farher();if($('#more'))$('#more').onclick=()=>session(plan(derive(),true));
+  const DO={rev:()=>askHow('rev',some(R)?R:extraRev(D)),new:()=>askHow('new',some(N)?N:XN),know:()=>knowStart(),
+    hear(){const m=(P.nw[0]||nx)?.m||lastM;seen_=BK[0];open_=m;go('mishnayos',MI[m-1].p);$('#he_').click()}};
+  $$('[data-do]').forEach(b=>b.onclick=()=>DO[b.dataset.do]());
+  if($('#te')){$('#te').onclick=()=>teach('today');$('#tn').onclick=()=>{ls.set('askear',false);render()}}
+  if($('#si'))$('#si').onclick=signIn;if($('#mb_'))$('#mb_').onclick=()=>go('mishnayos',-2);if($('#fr'))$('#fr').onclick=()=>farher();
+  if($('#few'))$('#few').onclick=()=>{const p=plan(),h=lastHow();session({...p,spots:p.spots.slice(0,2),rev:p.rev.slice(0,2),nw:p.nw.slice(0,1),chain:[]},h==='other'?'self':h)};
 }
 /* printing: a perek in full or with first letters only, and a siyum page for what was said to a person */
 function printOut(h){let d=document.getElementById('print');if(!d){d=document.createElement('div');d.id='print';document.body.append(d)}d.innerHTML=h;Promise.all([document.fonts.load('700 28px "Frank Ruhl Libre"','א'),document.fonts.load('500 20px "Frank Ruhl Libre"','א')]).catch(()=>{}).then(()=>setTimeout(()=>window.print(),80))}
@@ -1153,7 +1193,7 @@ function vOptions(){
   const set=o=>{Object.assign(me(),o);saveL();applySize();again()};
   oneOpen([...$$('.set')]);$$('.set').forEach(d=>d.ontoggle=()=>{d.open?opened.add(d.dataset.o):opened.delete(d.dataset.o);});
   $$('.seg[data-k] button').forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.k,v=JSON.parse(b.dataset.x);if(k==='look'){ls.set('look',v);applySize();again()}else{set({[k]:v});if(k==='voice'||k==='slow')hear(LINES[0])}});
-  $$('[data-c]').forEach(b=>b.onchange=()=>{const k=b.dataset.c;if(k==='still'){ls.set('still',b.checked);applySize()}else if(k==='snd'){ls.set('snd',b.checked);if(b.checked)FX.play('chime')}else if(k==='ear'){if(!b.checked){ls.set('ear',false);again()}else{b.checked=false;withEar(()=>{ls.set('ear',true);if(view==='options'&&!busy)again()},true)}}else set({[k]:b.checked})});
+  $$('[data-c]').forEach(b=>b.onchange=()=>{const k=b.dataset.c;if(k==='still'){ls.set('still',b.checked);applySize()}else if(k==='snd'){ls.set('snd',b.checked);if(b.checked)FX.play('chime')}else if(k==='ear'){if(!b.checked){ls.set('ear',false);if(lastHow()==='app')ls.set(howKey(),'self');again()}else{b.checked=false;withEar(()=>{ls.set('ear',true);ls.set(howKey(),'app');if(view==='options'&&!busy)again()},true)}}else set({[k]:b.checked})});
   bindWho();$('#nm').onchange=()=>{const n=$('#nm').value.trim();set({name:n||'Learner'});toast('Name saved.')};
   $('#al').onclick=addLearner;
   if($('#rl'))$('#rl').onclick=()=>ask(`Remove ${nameOr(u.name)}?`,'The name leaves this list. Nothing is deleted from the saved progress.','Remove','Keep',()=>{u.removed=true;saveL(u.id);switchTo(shown()[0].id);vOptions()});
