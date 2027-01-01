@@ -30,7 +30,7 @@ const LOOK=(k,v)=>{try{if(v!==undefined)v?localStorage.setItem('tanya-'+k,v):loc
 function applyLook(){const d=document.documentElement,c=LOOK('look'),z=LOOK('size');c?d.dataset.theme=c:delete d.dataset.theme;z?(d.dataset.z=1,d.style.setProperty('--z',z)):(delete d.dataset.z,d.style.removeProperty('--z'))}
 applyLook();
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=27"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=28"><\/script>');
 // on a computer the instructions speak of the computer, not of a phone in the hand
 const PC=!!window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches,PCW={
   en:[[/Hold the phone close/,'Sit close to the microphone'],[/hand over the phone/,'turn the screen to them'],[/Hand someone the phone/,'Let someone see the screen'],[/\bphone\b/g,'computer']],
@@ -125,7 +125,6 @@ h3{margin:16px 0 6px;font-size:16px;font-weight:700}
 .wd.hid{color:transparent;background:var(--slot);box-shadow:inset 0 -2px 0 var(--mute);user-select:none}
 .wd.fl{color:var(--mute)}
 .ctx{color:var(--mute);font-size:.8em}
-.en{display:block;direction:ltr;text-align:center;text-wrap:balance;font:400 17px/1.45 Rubik,sans-serif;color:var(--mute);margin:2px 0 12px}.en[hidden]{display:none}.para .en{text-align:left;font-size:15px;margin:0 0 8px}.trb{align-self:center}
 .one .wd.hid{opacity:.35}.one .wd.now.hid{opacity:1;box-shadow:0 0 0 2px var(--gold)}.one.wait .wd.now.hid{opacity:.35;box-shadow:none}
 .wd.nxt.hid,.one .wd.now.hid{background:#DCA93F;box-shadow:inset 0 -2px 0 #A87718}.wd.cur.nxt.hid,.one .wd.cur.now.hid{background:#FFD768;box-shadow:0 0 0 2px #FFF1C4}.one.wait .wd.now.hid{opacity:.45}.wd.nxt.fl,.one .wd.now.fl{color:#FFD768}
 .wd.pop{animation:glint .5s ease-out}
@@ -1213,7 +1212,7 @@ function startCard(T){const n=T.b-T.a;
 // the whole passage, to read once before saying it by heart
 function lookFirst(T){
   const show=()=>{if(dict&&listening)dict.stop().catch(()=>{});cur=null;stopAudio();
-    slot.innerHTML=`<h2>${tx('Read it first')}</h2><div class="startc"><div class="note">${T.start.at}</div></div><div class="midc"><p class="he mid${T.b-T.a>14?' long':''}" id="lookt">${trText(T.a,T.b)}</p>${trBtn()}</div>
+    slot.innerHTML=`<h2>${tx('Read it first')}</h2><div class="startc"><div class="note">${T.start.at}</div></div><div class="midc"><p class="he mid${T.b-T.a>14?' long':''}" id="lookt">${esc(words(T.a,T.b))}</p></div>
     <div class="acts"><button class="btn" id="hear">${tx('🔊 Hear it')}</button><button class="btn pri" id="nx">${tx('Hide it and say it')}</button></div>`;
     hearBtn('#hear',T.a,T.b);bind('#nx',()=>{startTest(T.a,T.b,{...T.opts,hint:T.hint,peeked:true});scrollTo({top:0})});scrollTo({top:0})};
   if(T.pos>T.a)ask(tx('See the text now? This part starts over from its first word.'),show,tx('See the text'));else show();
@@ -1356,14 +1355,6 @@ function go(v){letGo();
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   render();scrollTo({top:0});
 }
-/* ---- Simple English under each phrase, switched on and off in place. A trial: our own translation, chapter 41 only, and only the app's owner sees it ---- */
-const TRANS={41:["But one must always remember the beginning of serving Hashem, its core and its root.","That is: although fear is the root","of “turn away from evil,” and love is the root of “do good,”","even so,","it is not enough to awaken love alone in order to “do good.”","At the very least, one must first awaken the natural fear hidden in the heart of every Jew,","the fear of rebelling against the King of kings, the Holy One, blessed be He, as mentioned above,","so that it is felt openly in one’s heart, or at least in one’s mind.","This means to reflect, at least in one’s thoughts,","on the greatness of the Infinite One, blessed be He,","and on His kingship, “the kingship of all worlds,” higher and lower,","and that He “fills all worlds” and “surrounds all worlds,” as it is written:","“Do I not fill the heavens and the earth?”","Yet He sets aside the higher and the lower worlds","and gives His kingship uniquely to His people Israel as a whole, and to this person in particular,","for a person must say:","“The world was created for me.”","And this person, in turn, accepts His kingship,","to have Him as King,","to serve Him and do His will in every kind of service a servant does.","And Hashem stands over this person,","and “the whole world is full of His glory,” and He looks at this person","and searches the mind and heart, to see if they serve Him as they should.","Therefore, one must serve before Him with awe and with fear,","like someone standing before the king."]};
-const ownKey=()=>'tanya-own-'+uk(),trOK=()=>{try{return!!TRANS[CHAP]&&localStorage.getItem(ownKey())==='1'}catch(e){return false}},trOn=()=>trOK()&&LOOK('trans')==='1';
-async function trOwner(){try{if(!TRANS[CHAP]||!SESS||localStorage.getItem(ownKey()))return;const k=ownKey(),r=await fetch(SB+'/rest/v1/rpc/tanya_visits',{method:'POST',headers:{...await AH(),'Content-Type':'application/json'},body:'{}'});if(r.ok)localStorage.setItem(k,Array.isArray(await r.json())?'1':'0')}catch(e){}}
-const trLine=ci=>trOK()&&TRANS[CHAP][ci]?`<span class="en" dir="ltr" lang="en" ${trOn()?'':'hidden'}>${esc(TRANS[CHAP][ci])}</span>`:'';
-const trBtn=()=>trOK()?`<button class="link trb">${trOn()?tx('Hide translation'):tx('Show translation')}</button>`:'';
-const trText=(a,b)=>{if(!trOK())return esc(words(a,b));let h='';C.forEach((c,i)=>{const x=Math.max(a,c.a),y=Math.min(b,c.b);if(x<y)h+=esc(words(x,y))+' '+trLine(i)});return h};
-document.addEventListener('click',e=>{if(!e.target.closest('.trb'))return;LOOK('trans',trOn()?'':'1');const on=trOn();document.querySelectorAll('.en').forEach(x=>x.hidden=!on);document.querySelectorAll('.trb').forEach(x=>x.textContent=on?tx('Hide translation'):tx('Show translation'))});
 /* ---- A quick tour of the main buttons: once for a new person, and again from Settings. Flag per person on the device: '0' = waiting, '1' = seen ---- */
 const tourSeen=v=>{const k='tanya-tour-'+uk();try{if(v===undefined)return localStorage.getItem(k);if(v==='1'||!localStorage.getItem(k)&&![S,...OTHERS].some(x=>Object.keys(x.ch||{}).length))localStorage.setItem(k,v)}catch(e){return'1'}};
 const TOUR=()=>[
@@ -1596,7 +1587,7 @@ function vToday(){
     h+=`<p class="done" style="margin-top:20px">${allDone?CHAP===41?tx('You know the opening of chapter 41!'):tx('You know the whole chapter!'):tx('All done for today.')}</p>
     <p>${allDone?tx('Reviews will keep it fresh. Ready for the next one?'):isLearnDay(t)?tx('Come back tomorrow for the next lamps.'):tx('Friday is review only: no new words.')}</p>
     ${allDone&&!allPassed()?siyumCard():''}<div class="row eq"><button class="btn${allDone?'':' pri'}" id="extra">${tx('Extra practice')}</button>${allDone?`<button class="btn${allPassed()?' pri':''}" ${nextCh?`data-go="${nextCh}"`:'id="pick"'}>${nextCh?tx('Start chapter {n}',{n:chn(nextCh)}):tx('Pick another chapter')}</button>`:`<button class="btn" id="ahead">${tx('Learn ahead')}</button>`}</div>`+(allDone&&allPassed()?siyumCard():'')+(allDone&&!allPassed()?'':listenBtn)+otherCard;
-    show(h,pathCard);nearLamp();bindOther();tourSoon();trOwner();bind('#sy',siyumPrint);bind('#pick',()=>go('chapters'));bind('#newgoal',()=>go('settings'));
+    show(h,pathCard);nearLamp();bindOther();tourSoon();bind('#sy',siyumPrint);bind('#pick',()=>go('chapters'));bind('#newgoal',()=>go('settings'));
     bind('#extra',()=>go('practice'));
     bind('#ahead',()=>runSession([],newChunksFor(Math.max(8,quota()))));
     return;
@@ -1610,7 +1601,7 @@ function vToday(){
   </div>
   <button class="btn pri" id="go" style="width:100%;font-size:19px;min-height:58px">${nw.length?tn(nw.length,"Light today's lamp ✨","Light today's lamps ✨"):tx('Start review ✨')}</button>
   ${dw===5&&!isLearnDay(t)?'<p class="note">'+tx('Friday is review only: no new words.')+'</p>':''}`+(Object.keys(S.ch).length?'':`<div class="card"><b>${tx('Do you already know some of this chapter?')}</b><p style="margin:6px 0 10px">${tx('Say what you remember, and the app starts from where you are up to.')}</p><button class="btn" id="know" style="width:100%">${tx('Test me')}</button></div>`)+listenBtn+otherCard;
-  show(h,pathCard);bindOther();tourSoon();trOwner();bind('#know',()=>knowStart());bind('#easy',()=>{FX.play('whoosh');runSession(rev.slice(0,1),nw.slice(0,1))});if(back){const g=document.getElementById('go');g.classList.remove('pri')}
+  show(h,pathCard);bindOther();tourSoon();bind('#know',()=>knowStart());bind('#easy',()=>{FX.play('whoosh');runSession(rev.slice(0,1),nw.slice(0,1))});if(back){const g=document.getElementById('go');g.classList.remove('pri')}
   nearLamp();
   bind('#newgoal',()=>go('settings'));bind('#go',()=>{FX.play('whoosh');runSession(rev,nw)});
 }
@@ -1686,7 +1677,7 @@ function missedIn(x){const m={};for(let k=x.a;k<x.b;k++)if(x.res[k]==='miss')(m[
 function fixStep({c:ci,ws},done){
   const c=C[ci],prevC=ci>0&&C[ci-1].p===c.p?C[ci-1]:null;cur=null;
   slot.innerHTML=`<h2>${tx('Fix this phrase')}</h2><p class="note how">${ws.length?tx('Look at the marked words, and say the whole phrase aloud twice.'):tx('Say the whole phrase aloud twice.')}</p><div class="midc">${prevC?`<p class="he ctx mid">${esc(words(prevC.a,prevC.b))}</p>`:''}
-    <p class="he big" id="fz">${W.slice(c.a,c.b).map((x,i)=>`<span class="wd${ws.includes(c.a+i)?' miss':''}">${esc(x.t)}</span>`).join(' ')}</p>${trLine(ci)}${trBtn()}</div>
+    <p class="he big" id="fz">${W.slice(c.a,c.b).map((x,i)=>`<span class="wd${ws.includes(c.a+i)?' miss':''}">${esc(x.t)}</span>`).join(' ')}</p></div>
     <div class="acts"><div class="row"><button class="btn" id="hear">${tx('🔊 Hear it')}</button><button class="btn" id="slow">${tx('🐢 Slowly')}</button></div><button class="btn pri" id="nx">${tx('Hide it and say it')}</button></div>`;
   hearBtn('#hear',c.a,c.b);hearBtn('#slow',c.a,c.b,true);
   bind('#nx',()=>{document.getElementById('nx').disabled=true;FX.play('whoosh');PG.base=.5;PG.span=.5;
@@ -1704,7 +1695,7 @@ function learnStep(ci,done){
     if(stage===0){
       slot.innerHTML=`<h2>${tx('New words · hear and repeat')}</h2><p class="note how">${tx('Read it out loud 3 times. Tap a circle each time.')}</p><div class="midc">${isHag(ci)?'<p style="margin:0 0 6px;text-align:center"><span class="tag">'+tx('הגהה · a note inside the chapter')+'</span></p>':''}
       ${prevC?`<p class="he ctx mid" style="margin:0">${esc(words(prevC.a,prevC.b))}</p>`:''}
-      <p class="he big fly" id="fz" style="margin:4px 0 ${trOK()?8:22}px">${fly(W.slice(c.a,c.b).map(x=>`<span class="wd">${esc(x.t)}</span>`))}</p>${trLine(ci)}${trBtn()}
+      <p class="he big fly" id="fz" style="margin:4px 0 22px">${fly(W.slice(c.a,c.b).map(x=>`<span class="wd">${esc(x.t)}</span>`))}</p>
       <div class="reps">${[1,2,3].map(n=>`<button class="${reps>=n?'d':''}" data-n="${n}" aria-label="${tx('Time {n}',{n})}">${n}</button>`).join('')}</div></div>
       <div class="acts"><div class="row"><button class="btn" id="hear">${tx('🔊 Hear it')}</button><button class="btn" id="slow">${tx('🐢 Slowly')}</button></div><button class="btn pri" id="nx" ${reps<3?'disabled':''}>${tx('Hide some words →')}</button></div>`;
       if(reps)slot.querySelector('.fly').classList.remove('fly');
@@ -1715,7 +1706,7 @@ function learnStep(ci,done){
       const ws=W.slice(c.a,c.b).map((x,i)=>i%2===1?`<span class="wd fl">${esc(first(x.t))}…</span>`:`<span class="wd">${esc(x.t)}</span>`).join(' ');
       const ws2=W.slice(c.a,c.b).map((x,i)=>i===0?`<span class="wd">${esc(x.t)}</span>`:`<span class="wd fl">${esc(first(x.t))}…</span>`).join(' ');
       slot.innerHTML=`<h2>${tx('Fill in the missing words')}</h2><p class="note how">${tx('Say the whole phrase out loud. Then try it with only first letters.')}</p><div class="midc">
-      <p class="he big" id="fz">${ws}</p>${trLine(ci)}${trBtn()}</div>
+      <p class="he big" id="fz">${ws}</p></div>
       <div class="acts"><div class="row"><button class="btn" id="peek">${tx('👀 Peek')}</button><button class="btn" id="hear">${tx('🔊 Hear it')}</button></div><button class="btn pri" id="nx">${tx('Only first letters →')}</button></div>`;
       let s2=false;
       bind('#peek',()=>{document.getElementById('fz').innerHTML=W.slice(c.a,c.b).map((x,i)=>`<span class="wd${(s2?i>0:i%2===1)?' land':''}" style="--i:${Math.min(i,14)}">${esc(x.t)}</span>`).join(' ');setTimeout(()=>{const f=document.getElementById('fz');if(f)f.innerHTML=s2?ws2:ws},1500)});
@@ -1980,7 +1971,7 @@ function vText(){
   const key=(c,t)=>`<span><i style="background:${c}"></i>${t}</span>`;
   let h=`<div class="ttl"><h2>תניא · פרק ${HEB[CHAP]}</h2><button class="btn" id="prn" title="${tx('Two versions print: the full text, and first letters only.')}">${tx('🖨 Print this chapter')}</button></div><p class="note" style="margin:8px 0 0">${tx('Tap a section to practice it. The sections are only for learning; the printed Tanya has no such breaks.')}</p>
   <div class="keys">${key('var(--mute)',tx('Not learned yet'))}${key('var(--warn)',tx('New'))}${key('var(--good)',tx('Still settling'))}${key('var(--bad)',tx('Needs review'))}${key('none',tx('Solid'))}</div>`;
-  P.forEach((p,i)=>{if(!i)h+=trBtn();h+=`<div class="para he mid" data-p="${i}" role="button" tabindex="0">${p.ot==='הגהה'?'<span class="tag">הגהה</span> ':''}${W.slice(p.a,p.b).map((w,j)=>{const l=level(w.c),w0=p.a+j;return `<span class="${missed(w.c)?'s9':l===0?'s0':l===1?'s1':l===2?'s2':''}${weak(w0)?' weak':''}">${esc(w.t)}</span>${w0+1===C[w.c].b?trLine(w.c):''}`}).join(' ')}</div>`});
+  P.forEach((p,i)=>{h+=`<div class="para he mid" data-p="${i}" role="button" tabindex="0">${p.ot==='הגהה'?'<span class="tag">הגהה</span> ':''}${W.slice(p.a,p.b).map((w,j)=>{const l=level(w.c),w0=p.a+j;return `<span class="${missed(w.c)?'s9':l===0?'s0':l===1?'s1':l===2?'s2':''}${weak(w0)?' weak':''}">${esc(w.t)}</span>`}).join(' ')}</div>`});
   mainEl.innerHTML=h;bind('#prn',printSheets);
   mainEl.querySelectorAll('[data-p]').forEach(e=>{e.onclick=()=>{pendingRange='p:'+e.dataset.p;go('practice')};e.onkeydown=k=>{if(k.key==='Enter')e.onclick()}});
 }

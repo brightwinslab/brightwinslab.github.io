@@ -535,6 +535,4 @@ window.TXT = {
 "Skip": "דילוג",
 "Let's start": "מתחילים",
 "See the tour": "לסיור באפליקציה",
-"Show translation": "הצגת תרגום",
-"Hide translation": "הסתרת התרגום",
 };
