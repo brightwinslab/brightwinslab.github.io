@@ -30,7 +30,7 @@ const LOOK=(k,v)=>{try{if(v!==undefined)v?localStorage.setItem('tanya-'+k,v):loc
 function applyLook(){const d=document.documentElement,c=LOOK('look'),z=LOOK('size');c?d.dataset.theme=c:delete d.dataset.theme;z?(d.dataset.z=1,d.style.setProperty('--z',z)):(delete d.dataset.z,d.style.removeProperty('--z'))}
 applyLook();
 document.documentElement.lang=LANG==='xx'?'en':LANG;document.documentElement.dir=RTL?'rtl':'ltr';
-if(RTL)document.write('<script src="lang-'+LANG+'.js?v=25"><\/script>');
+if(RTL)document.write('<script src="lang-'+LANG+'.js?v=26"><\/script>');
 // on a computer the instructions speak of the computer, not of a phone in the hand
 const PC=!!window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches,PCW={
   en:[[/Hold the phone close/,'Sit close to the microphone'],[/hand over the phone/,'turn the screen to them'],[/Hand someone the phone/,'Let someone see the screen'],[/\bphone\b/g,'computer']],
@@ -208,6 +208,10 @@ input,select,textarea{font:inherit;font-size:16px;padding:10px;border:2px solid 
 .face{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 20px Rubik,sans-serif;color:#fff}#who .face{width:34px;height:34px;font-size:16px;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
 dialog{border:0;border-radius:18px;padding:20px;max-width:min(420px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(5,10,30,.5)}
+#tour{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;background:none;overflow:hidden;border-radius:0}#tour::backdrop{background:none}
+#tour .hole{position:absolute;border-radius:16px;border:3px solid var(--gold);box-shadow:0 0 0 200vmax rgba(5,10,30,.72);transition:all .25s}
+#tour .tc{position:absolute;box-sizing:border-box;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 20px);overflow:auto;background:var(--card);color:var(--ink);border-radius:18px;padding:16px 18px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#tour h2{margin:0 0 4px;font-size:20px}#tour p{margin:0 0 14px;font-size:17px;line-height:1.45}#tour .tb{display:flex;align-items:center;gap:10px}#tour .tb .note{flex:1;margin:0;white-space:nowrap}#tour .btn{min-height:48px}
 .card,#slot>*{animation:fade .35s ease-out}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:50}
@@ -293,6 +297,7 @@ body.sess .toast{bottom:auto;top:52px}
 <div class="msg" id="msg" role="status" aria-live="polite"></div>
 <dialog id="earD" aria-labelledby="earT"><p id="earT" style="font-size:18px;line-height:1.5;margin-top:0"></p><div class="bar" id="earB" hidden style="margin-bottom:14px"><i style="width:0"></i></div><button class="btn pri" id="earY" style="width:100%"></button><button class="btn" id="earN" style="width:100%;margin-top:10px"></button></dialog>
 <dialog id="tip" aria-labelledby="tipT"><p id="tipT" style="font-size:19px;line-height:1.5;margin-top:0"></p><button class="btn pri" id="tipY" style="width:100%"></button><button class="btn" id="tipA" style="width:100%;margin-top:10px"></button></dialog>
+<dialog id="tour" aria-labelledby="tourT"></dialog>
 <dialog id="dlg" aria-labelledby="dlgT"><p id="dlgT"></p><div class="row"><button class="btn" id="dlgN" data-t="Cancel">Cancel</button><button class="btn pri" id="dlgY">Yes</button></div></dialog>
 <script>
 /* ---------- private loader: content and progress sit in Supabase behind the code in the link ---------- */
@@ -1346,9 +1351,37 @@ let view='today';
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{FX.play('tap');go(b.dataset.v)});
 function go(v){letGo();
   if(listening&&dict)dict.stop().catch(()=>{});
-  busy=false;cur=null;TR=null;view=v;stopAudio();for(const x of ['tip','earD']){const d=document.getElementById(x);if(d.open)d.close()}document.body.classList.remove('sess');document.querySelectorAll('.toast').forEach(t=>t.remove());
+  busy=false;cur=null;TR=null;view=v;stopAudio();for(const x of ['tip','earD','tour']){const d=document.getElementById(x);if(d.open)d.close()}document.body.classList.remove('sess');document.querySelectorAll('.toast').forEach(t=>t.remove());
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   render();scrollTo({top:0});
+}
+/* ---- A quick tour of the main buttons: once for a new person, and again from Settings. Flag per person on the device: '0' = waiting, '1' = seen ---- */
+const tourSeen=v=>{const k='tanya-tour-'+uk();try{if(v===undefined)return localStorage.getItem(k);if(v==='1'||!localStorage.getItem(k)&&![S,...OTHERS].some(x=>Object.keys(x.ch||{}).length))localStorage.setItem(k,v)}catch(e){return'1'}};
+const TOUR=()=>[
+  ['#go',tx('Start here every day'),tx('You get a few new words at a time. Hear them, repeat them, and say them by heart.')],
+  ['#main .path',tx('Every phrase is a lamp'),tx('It lights up when you learn it. The app brings it back for review, so you remember it.')],
+  ['nav.tabs [data-v=practice]',tx('Practice any time'),tx('Pick any part and say it by heart. The app can listen and mark the words you missed.')],
+  ['nav.tabs [data-v=chapters]',tx('Choose a chapter'),tx('Switch whenever you like. Each chapter keeps your place.')],
+  ['nav.tabs [data-v=settings]',tx('Make it yours'),tx('Change the voice, the words a day, the language or the size of the text. You can see this tour again there.')]];
+function tourSoon(){const due=()=>{const f=tourSeen();return f==='0'||f!=='1'&&![S,...OTHERS].some(x=>Object.keys(x.ch||{}).length)};if(!due())return;
+  setTimeout(()=>{if(due()&&view==='today'&&!busy&&!document.body.classList.contains('sess')&&document.querySelector('#main #go,#main .path')&&!document.querySelector('dialog[open]'))tour()},500)}
+function tour(){
+  const d=document.getElementById('tour'),L=TOUR().filter(x=>document.querySelector(x[0]));let i=0;if(!L.length||d.open)return;
+  d.innerHTML='<div class="hole"></div><div class="tc"><div aria-live="polite"><h2 id="tourT"></h2><p></p></div><div class="tb"><span class="note"></span><button class="btn" id="tsk"></button><button class="btn pri" id="tnx"></button></div></div>';
+  const hole=d.firstChild,c=d.lastChild,nx=c.querySelector('#tnx');
+  const place=()=>{const e=document.querySelector(L[i][0]);if(!e){d.close();return}
+    const nav=document.querySelector('nav.tabs').getBoundingClientRect(),inNav=!!e.closest('nav'),atTop=nav.top<innerHeight/2;
+    if(!inNav){scrollBy({top:e.getBoundingClientRect().top-(innerHeight<480?(atTop?nav.bottom:0)+12:Math.max(90,innerHeight*.22)),behavior:'instant'})}
+    const b=e.getBoundingClientRect(),top=Math.max(inNav?0:atTop?nav.bottom:0,b.top-5),low=inNav?innerHeight:atTop?innerHeight:nav.top,h=Math.min(b.bottom+5,low-4)-top,hh=inNav?h:Math.min(h,innerHeight<480?84:innerHeight*.34);
+    Object.assign(hole.style,{left:Math.max(2,b.left-5)+'px',top:top+'px',width:Math.min(innerWidth-4,b.width+10)+'px',height:hh+'px'});
+    const w=c.offsetWidth,ch=c.offsetHeight,x=Math.min(innerWidth-w-12,Math.max(12,b.left+b.width/2-w/2)),under=top+hh+12,over=top-ch-12;
+    let y=under,xx=x;if(under+ch>innerHeight-8){if(over>=8)y=over;else{y=Math.max(8,Math.min(innerHeight-ch-8,top));if(b.right+w+16<innerWidth)xx=b.right+14;else if(b.left-w-16>0)xx=b.left-w-14;else y=innerHeight-ch-8}}
+    c.style.left=xx+'px';c.style.top=y+'px'};
+  const draw=()=>{c.querySelector('h2').textContent=L[i][1];c.querySelector('p').textContent=L[i][2];c.querySelector('.note').textContent=tx('{n} of {k}',{n:i+1,k:L.length});
+    const last=i===L.length-1,sk=c.querySelector('#tsk');sk.textContent=tx('Skip');sk.hidden=last;nx.textContent=last?tx("Let's start"):tx('Next');place();requestAnimationFrame(()=>d.open&&place());nx.focus({preventScroll:true})};
+  nx.onclick=()=>{FX.play('tap');if(++i<L.length)draw();else d.close()};c.querySelector('#tsk').onclick=()=>d.close();
+  addEventListener('resize',place);d.onclose=()=>{removeEventListener('resize',place);d.innerHTML='';tourSeen('1');if(view==='today')scrollTo({top:0})};
+  d.showModal();draw();
 }
 function vSetup(){
   mainEl.innerHTML=`<div class="stage" style="margin-top:6px"><h2 style="font-size:26px;color:#ffd768;margin-top:0">${tx('Start chapter {n}',{n:chn(CHAP)})}</h2>
@@ -1359,7 +1392,7 @@ function vSetup(){
    <button class="btn" id="sknow" style="width:100%;margin-top:10px">${tx('I already know some of it')}</button>
    <button class="btn" id="sback" style="width:100%;margin-top:10px">${tx('Pick a different chapter')}</button></div>`;
   pace();
-  const begin=then=>{const d=document.getElementById('pd').value;if(!goalOK(d)){flash(tx('Pick a date at least 3 days from now.'));return}S.target=d;S.start=today();S.setup=1;needSetup=false;save();FX.play('rise');then()};
+  const begin=then=>{const d=document.getElementById('pd').value;if(!goalOK(d)){flash(tx('Pick a date at least 3 days from now.'));return}S.target=d;S.start=today();S.setup=1;needSetup=false;save();tourSeen('0');FX.play('rise');then()};
   bind('#sgo',()=>begin(()=>go('today')));bind('#sknow',()=>begin(()=>{go('today');knowStart()}));
   bind('#sback',()=>{needSetup=false;go('chapters')});
 }
@@ -1554,7 +1587,7 @@ function vToday(){
     h+=`<p class="done" style="margin-top:20px">${allDone?CHAP===41?tx('You know the opening of chapter 41!'):tx('You know the whole chapter!'):tx('All done for today.')}</p>
     <p>${allDone?tx('Reviews will keep it fresh. Ready for the next one?'):isLearnDay(t)?tx('Come back tomorrow for the next lamps.'):tx('Friday is review only: no new words.')}</p>
     ${allDone&&!allPassed()?siyumCard():''}<div class="row eq"><button class="btn${allDone?'':' pri'}" id="extra">${tx('Extra practice')}</button>${allDone?`<button class="btn${allPassed()?' pri':''}" ${nextCh?`data-go="${nextCh}"`:'id="pick"'}>${nextCh?tx('Start chapter {n}',{n:chn(nextCh)}):tx('Pick another chapter')}</button>`:`<button class="btn" id="ahead">${tx('Learn ahead')}</button>`}</div>`+(allDone&&allPassed()?siyumCard():'')+(allDone&&!allPassed()?'':listenBtn)+otherCard;
-    show(h,pathCard);nearLamp();bindOther();bind('#sy',siyumPrint);bind('#pick',()=>go('chapters'));bind('#newgoal',()=>go('settings'));
+    show(h,pathCard);nearLamp();bindOther();tourSoon();bind('#sy',siyumPrint);bind('#pick',()=>go('chapters'));bind('#newgoal',()=>go('settings'));
     bind('#extra',()=>go('practice'));
     bind('#ahead',()=>runSession([],newChunksFor(Math.max(8,quota()))));
     return;
@@ -1568,7 +1601,7 @@ function vToday(){
   </div>
   <button class="btn pri" id="go" style="width:100%;font-size:19px;min-height:58px">${nw.length?tn(nw.length,"Light today's lamp ✨","Light today's lamps ✨"):tx('Start review ✨')}</button>
   ${dw===5&&!isLearnDay(t)?'<p class="note">'+tx('Friday is review only: no new words.')+'</p>':''}`+(Object.keys(S.ch).length?'':`<div class="card"><b>${tx('Do you already know some of this chapter?')}</b><p style="margin:6px 0 10px">${tx('Say what you remember, and the app starts from where you are up to.')}</p><button class="btn" id="know" style="width:100%">${tx('Test me')}</button></div>`)+listenBtn+otherCard;
-  show(h,pathCard);bindOther();bind('#know',()=>knowStart());bind('#easy',()=>{FX.play('whoosh');runSession(rev.slice(0,1),nw.slice(0,1))});if(back){const g=document.getElementById('go');g.classList.remove('pri')}
+  show(h,pathCard);bindOther();tourSoon();bind('#know',()=>knowStart());bind('#easy',()=>{FX.play('whoosh');runSession(rev.slice(0,1),nw.slice(0,1))});if(back){const g=document.getElementById('go');g.classList.remove('pri')}
   nearLamp();
   bind('#newgoal',()=>go('settings'));bind('#go',()=>{FX.play('whoosh');runSession(rev,nw)});
 }
@@ -2000,6 +2033,7 @@ function vSettings(){
   <p class="note" style="margin:0 0 10px"><bdi>${tx('Text: Kehot (via Sefaria)')}</bdi> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color:inherit"><bdi>CC BY-NC 4.0</bdi></a> · ${tx('Not for sale')}</p>
   <p class="note" style="margin:0 0 10px">${tx('The voices of Eitan, Feivel and Tamar are made with {name}, from the LibriTTS-R recordings by Koizumi and others (CC BY 4.0).',{name:'<a href="https://github.com/maxmelichov/BlueTTS" style="color:inherit">BlueTTS</a>'})}</p>
   <p class="note" style="margin:0">${tx('The listener is based on {name} by Yakov Kolani (CC BY 4.0), trained further.',{name:'<a href="https://huggingface.co/ivrit-ai/zipformer2-66m-streaming-he" style="color:inherit">zipformer2-66m-streaming-he</a>'})}</p>`);
+  mainEl.insertAdjacentHTML('beforeend',`<button class="btn" id="tourb" style="width:100%;margin-top:14px">${tx('See the tour')}</button>`);bind('#tourb',()=>{go('today');tour()});
   const hints=()=>{const H={look:[LOOK('size')==='1.3'?tx('Largest'):LOOK('size')?tx('Large'):tx('Regular'),LOOK('look')==='dark'?tx('Dark'):LOOK('look')?tx('Light'):tx('Like the phone')].join(' · '),lang:LANG==='en'?Object.values(LNAMES).map(x=>'\u2068'+x+'\u2069').join(' · '):LNAMES[LANG],plan:tx('By {date} · {n} new words a day',{date:dateText(new Date(S.target+'T12:00'),{month:'short',day:'numeric',year:'numeric'}),n:quota()}),sound:VOICES[S.voice]?vLabel(S.voice,VOICES[S.voice]):'',me:NAME(),ear:EAR.at?tx('Last taught {date}',{date:fmtS(EAR.at)}):tx('One minute, once'),people:PEOPLE.length>1?PEOPLE.map(p=>p.name).join(', '):tx('Add your family'),share:tx('Send the link'),fb:tx('Tell us what to fix or add'),cred:tx('Text, voice and listener')};
     for(const k in H){const e=document.getElementById('h-'+k);if(e)e.textContent=H[k]}document.getElementById('tgq').textContent=quota()};
   hints();oneOpen([...mainEl.querySelectorAll('details.set')]);mainEl.querySelectorAll('details.set').forEach(d=>d.ontoggle=()=>{d.open?SETOPEN.add(d.dataset.s):SETOPEN.delete(d.dataset.s)});
