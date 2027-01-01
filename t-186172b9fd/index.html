@@ -747,7 +747,9 @@ function isYT(s){if(s in ytMemo)return ytMemo[s];let y=false;try{const o={};HFMT
   y=/^Tish/.test(m)?[1,2,10,15,22].includes(d)||!IL&&(d===16||d===23):/^Nis/.test(m)?d===15||d===21||!IL&&(d===16||d===22):/^Siv/.test(m)?d===6||!IL&&d===7:false}catch(e){}return ytMemo[s]=y}
 const isRest=s=>dow(s)===6||isYT(s);
 const restHTML=()=>`<p class="done">${dow(today())===6?tx('Good Shabbos!'):tx('Good Yom Tov!')}</p><p>${tx('Nothing is scheduled today. Your place is kept, and your streak is safe.')}</p><div class="card path">${pathSVG()}</div>`;
-const isLearnDay=s=>{const d=dow(s);return !isRest(s)&&!(d===5&&S.fri!=='learn')};
+// nothing learned in this chapter before today: the first day always has new words, also on a Friday, Shabbos or Yom Tov
+const firstDay=()=>{const t=today();return !Object.entries(S.days).some(([k,d])=>k<t&&(d.nw>0||d.rv>0))};
+const isLearnDay=s=>{const d=dow(s);return !isRest(s)&&!(d===5&&S.fri!=='learn')||s===today()&&firstDay()};
 /* words a day <-> goal date, with what that adds up to */
 const CWORDS=[621,585,308,601,442,484,687,392,488,496,324,692]; // words in chapters 1-12
 const paceHTML=()=>`<label for="pw">${tx('New words a day')}</label>
@@ -1532,7 +1534,7 @@ function planToday(){
 function away(){if(!Object.keys(S.ch).length)return 0;const on=s=>{const d=dayAll(s);return d.sec>30||d.nw>0||d.rv>0};if(on(today()))return 0;let n=0,s=add(today(),-1);for(let i=0;i<90&&s>=S.start;i++,s=add(s,-1)){if(isRest(s))continue;if(on(s))break;n++}return n}
 function vToday(){
   const t=today(),dw=dow(t);
-  if(isRest(t)){mainEl.innerHTML=restHTML();return}
+  if(isRest(t)&&!firstDay()){mainEl.innerHTML=restHTML();return}
   const {rev,nw}=planToday();
   const nWords=nw.reduce((s,c)=>s+C[c].b-C[c].a,0);
   const rWords=rev.reduce((s,p)=>{const r=learnedRange(p);return s+(r?r[1]-r[0]:0)},0);
@@ -1550,8 +1552,8 @@ function vToday(){
   const bindOther=()=>mainEl.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>switchChapter(+b.dataset.go));
   if(!rev.length&&!nw.length){
     h+=`<p class="done" style="margin-top:20px">${allDone?CHAP===41?tx('You know the opening of chapter 41!'):tx('You know the whole chapter!'):tx('All done for today.')}</p>
-    <p>${allDone?tx('Reviews will keep it fresh. Ready for the next one?'):tx('Come back tomorrow for the next lamps.')}</p>
-    ${allDone&&!allPassed()?siyumCard():''}<div class="row eq"><button class="btn${allDone?'':' pri'}" id="extra">${tx('Extra practice')}</button>${allDone?`<button class="btn${allPassed()?' pri':''}" ${nextCh?`data-go="${nextCh}"`:'id="pick"'}>${nextCh?tx('Start chapter {n}',{n:chn(nextCh)}):tx('Pick another chapter')}</button>`:isLearnDay(t)?`<button class="btn" id="ahead">${tx('Learn ahead')}</button>`:''}</div>`+(allDone&&allPassed()?siyumCard():'')+(allDone&&!allPassed()?'':listenBtn)+otherCard;
+    <p>${allDone?tx('Reviews will keep it fresh. Ready for the next one?'):isLearnDay(t)?tx('Come back tomorrow for the next lamps.'):tx('Friday is review only: no new words.')}</p>
+    ${allDone&&!allPassed()?siyumCard():''}<div class="row eq"><button class="btn${allDone?'':' pri'}" id="extra">${tx('Extra practice')}</button>${allDone?`<button class="btn${allPassed()?' pri':''}" ${nextCh?`data-go="${nextCh}"`:'id="pick"'}>${nextCh?tx('Start chapter {n}',{n:chn(nextCh)}):tx('Pick another chapter')}</button>`:`<button class="btn" id="ahead">${tx('Learn ahead')}</button>`}</div>`+(allDone&&allPassed()?siyumCard():'')+(allDone&&!allPassed()?'':listenBtn)+otherCard;
     show(h,pathCard);nearLamp();bindOther();bind('#sy',siyumPrint);bind('#pick',()=>go('chapters'));bind('#newgoal',()=>go('settings'));
     bind('#extra',()=>go('practice'));
     bind('#ahead',()=>runSession([],newChunksFor(Math.max(8,quota()))));
@@ -1565,7 +1567,7 @@ function vToday(){
   ${nw.length?`<p class="he mid" style="margin:12px 0 0">${esc(words(C[nw[0]].a,Math.min(C[nw[0]].a+7,C[nw[nw.length-1]].b)))}…</p>`:''}
   </div>
   <button class="btn pri" id="go" style="width:100%;font-size:19px;min-height:58px">${nw.length?tn(nw.length,"Light today's lamp ✨","Light today's lamps ✨"):tx('Start review ✨')}</button>
-  ${dw===5&&S.fri==='review'?'<p class="note">'+tx('Friday is review only: no new words.')+'</p>':''}`+(Object.keys(S.ch).length?'':`<div class="card"><b>${tx('Do you already know some of this chapter?')}</b><p style="margin:6px 0 10px">${tx('Say what you remember, and the app starts from where you are up to.')}</p><button class="btn" id="know" style="width:100%">${tx('Test me')}</button></div>`)+listenBtn+otherCard;
+  ${dw===5&&!isLearnDay(t)?'<p class="note">'+tx('Friday is review only: no new words.')+'</p>':''}`+(Object.keys(S.ch).length?'':`<div class="card"><b>${tx('Do you already know some of this chapter?')}</b><p style="margin:6px 0 10px">${tx('Say what you remember, and the app starts from where you are up to.')}</p><button class="btn" id="know" style="width:100%">${tx('Test me')}</button></div>`)+listenBtn+otherCard;
   show(h,pathCard);bindOther();bind('#know',()=>knowStart());bind('#easy',()=>{FX.play('whoosh');runSession(rev.slice(0,1),nw.slice(0,1))});if(back){const g=document.getElementById('go');g.classList.remove('pri')}
   nearLamp();
   bind('#newgoal',()=>go('settings'));bind('#go',()=>{FX.play('whoosh');runSession(rev,nw)});
