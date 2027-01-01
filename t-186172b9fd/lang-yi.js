@@ -535,4 +535,6 @@ window.TXT = {
 "Skip": "איבערהיפן",
 "Let's start": "לאמיר אנהייבן",
 "See the tour": "זעט די טור",
+"Show translation": "ווייזט די איבערזעצונג",
+"Hide translation": "באהאלט די איבערזעצונג",
 };
