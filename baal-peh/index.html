@@ -608,7 +608,7 @@ function streak(D){let n=0,s=today();if(!D.days.has(s))s=plus(s,-1);for(let i=0;
 function track(D){const g=goal(),t=today();if(!g||!g.from||!g.left||g.by<t)return'';const now=cnt(LINES.filter(l=>toGoal(l,g)&&!D.M[l.m-1].lines.has(l.id)));if(!now)return'';const d=Math.round(g.left-now-g.left*learnDays(g.from,t)/Math.max(1,learnDays(g.from,g.by)));
   return d>10?`${d} words ahead`:d>=-10?'On track':`${-d} words behind. The daily amount already makes up for it`}
 function plan(D=derive(),extra=false){
-  const t=today(),pace=Math.min(60,Math.max(goalPace(D),me().goal&&goalPace(D)?8:0)||me().pace||25),fri=!me().fri&&friday(t)&&D.M.some(s=>here(s)&&s.lines.size),cap=Math.max(120,pace*6)*(fri?1.5:1); // Fridays are for review, with room to catch up
+  const t=today(),pace=Math.min(60,Math.max(goalPace(D),me().goal&&goalPace(D)?8:0)||me().pace||25),fri=!me().fri&&friday(t)&&D.V.some(e=>e.day<t&&['line','know','tested'].includes(e.t)&&evB(e)===BK[0]),cap=Math.max(120,pace*6)*(fri?1.5:1); // Fridays are for review, with room to catch up. The first day always has new lines
   const doneL=D.V.filter(e=>e.t==='line'&&e.day===t&&LN[e.l]&&here(LN[e.l])).map(e=>LN[e.l]);
   let used=D.V.filter(e=>e.t==='recall'&&here(e)&&e.by==='self'&&e.day===t).reduce((n,e)=>n+(WM[e.m-1]||0),0);if(extra)used=0;
   const wOf=s=>cnt(ofM(s.m).filter(l=>s.lines.has(l.id)));
